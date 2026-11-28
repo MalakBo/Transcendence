@@ -56,7 +56,7 @@ db-migrate:
 db-init: db-emit db-migrate
 
 test:
-	docker compose exec backend node --test tests/auth.e2e.test.js
+	docker compose exec backend node --test tests/auth.test.js
 
 db-shell:
 	docker compose exec database sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_NAME"'

@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'22a33fad166540f47d9117be4d78ffb07300eb0b66097015a321a580f6624ee3'>;
+  StorageHashBase<'6839e4bdfa8201bf94bd5fab8539be1d83a73cbb1bf3e6ae7d6ca58cbf21eb25'>;
 export type ExecutionHash =
   ExecutionHashBase<'fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d'>;
 export type ProfileHash =
@@ -291,9 +291,9 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Friendship: {
-      readonly addresseeId: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly receiverId: CodecTypes['pg/text@1']['output'];
       readonly requesterId: CodecTypes['pg/text@1']['output'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -413,9 +413,9 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Friendship: {
-      readonly addresseeId: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly receiverId: CodecTypes['pg/text@1']['input'];
       readonly requesterId: CodecTypes['pg/text@1']['input'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -535,9 +535,9 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Friendship: {
-      readonly addresseeId: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly receiverId: CodecTypes['pg/text@1']['output'];
       readonly requesterId: CodecTypes['pg/text@1']['output'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -657,9 +657,9 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Friendship: {
-      readonly addresseeId: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly receiverId: CodecTypes['pg/text@1']['input'];
       readonly requesterId: CodecTypes['pg/text@1']['input'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -794,15 +794,15 @@ export namespace Models {
     readonly [RelationKeys]?: 'category' | 'event';
   };
   export type public_Friendship = {
-    addresseeId: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
+    receiverId: CodecTypes['pg/text@1']['output'];
     requesterId: CodecTypes['pg/text@1']['output'];
     status: 'PENDING' | 'ACCEPTED';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    addressee: public_User;
+    receiver: public_User;
     requester: public_User;
-    readonly [RelationKeys]?: 'addressee' | 'requester';
+    readonly [RelationKeys]?: 'receiver' | 'requester';
   };
   export type public_Message = {
     content: CodecTypes['pg/text@1']['output'];
@@ -1266,11 +1266,6 @@ type ContractBase = Omit<
             };
             readonly Friendship: {
               columns: {
-                readonly addresseeId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1278,6 +1273,11 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                 };
                 readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly receiverId: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1303,18 +1303,18 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['requesterId', 'addresseeId'] }];
+              uniques: readonly [{ readonly columns: readonly ['requesterId', 'receiverId'] }];
               indexes: readonly [
                 {
-                  readonly name: 'Friendship_addresseeId_idx_d745efab';
-                  readonly prefix: 'Friendship_addresseeId_idx';
-                  readonly columns: readonly ['addresseeId'];
+                  readonly name: 'Friendship_receiverId_idx_fe124f44';
+                  readonly prefix: 'Friendship_receiverId_idx';
+                  readonly columns: readonly ['receiverId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Friendship_addresseeId_status_idx_d22a50cb';
-                  readonly prefix: 'Friendship_addresseeId_status_idx';
-                  readonly columns: readonly ['addresseeId', 'status'];
+                  readonly name: 'Friendship_receiverId_status_idx_1f8f1a2b';
+                  readonly prefix: 'Friendship_receiverId_status_idx';
+                  readonly columns: readonly ['receiverId', 'status'];
                   readonly unique: false;
                 },
                 {
@@ -1347,7 +1347,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Friendship';
-                    readonly columns: readonly ['addresseeId'];
+                    readonly columns: readonly ['receiverId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -2341,10 +2341,6 @@ type ContractBase = Omit<
           };
           readonly Friendship: {
             readonly fields: {
-              readonly addresseeId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2353,6 +2349,10 @@ type ContractBase = Omit<
                 };
               };
               readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly receiverId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2373,12 +2373,12 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly addressee: {
+              readonly receiver: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['addresseeId'];
+                  readonly localFields: readonly ['receiverId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -2396,9 +2396,9 @@ type ContractBase = Omit<
               readonly table: 'Friendship';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly addresseeId: { readonly column: 'addresseeId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly receiverId: { readonly column: 'receiverId' };
                 readonly requesterId: { readonly column: 'requesterId' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -3014,7 +3014,7 @@ type ContractBase = Omit<
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['addresseeId'];
+                  readonly targetFields: readonly ['receiverId'];
                 };
               };
               readonly sentFriendRequests: {

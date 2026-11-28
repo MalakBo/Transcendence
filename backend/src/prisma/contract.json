@@ -732,13 +732,6 @@
           },
           "Friendship": {
             "fields": {
-              "addresseeId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -747,6 +740,13 @@
                 }
               },
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "receiverId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -782,12 +782,12 @@
               }
             },
             "relations": {
-              "addressee": {
+              "receiver": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "addresseeId"
+                    "receiverId"
                   ],
                   "targetFields": [
                     "id"
@@ -817,14 +817,14 @@
             },
             "storage": {
               "fields": {
-                "addresseeId": {
-                  "column": "addresseeId"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "id": {
                   "column": "id"
+                },
+                "receiverId": {
+                  "column": "receiverId"
                 },
                 "requesterId": {
                   "column": "requesterId"
@@ -1766,7 +1766,7 @@
                     "id"
                   ],
                   "targetFields": [
-                    "addresseeId"
+                    "receiverId"
                   ]
                 },
                 "to": {
@@ -2271,11 +2271,6 @@
                 }
               ],
               "columns": {
-                "addresseeId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -2286,6 +2281,11 @@
                   "nullable": false
                 },
                 "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "receiverId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
@@ -2338,7 +2338,7 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "addresseeId"
+                      "receiverId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Friendship"
@@ -2355,19 +2355,19 @@
               "indexes": [
                 {
                   "columns": [
-                    "addresseeId"
+                    "receiverId"
                   ],
-                  "name": "Friendship_addresseeId_idx_d745efab",
-                  "prefix": "Friendship_addresseeId_idx",
+                  "name": "Friendship_receiverId_idx_fe124f44",
+                  "prefix": "Friendship_receiverId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "addresseeId",
+                    "receiverId",
                     "status"
                   ],
-                  "name": "Friendship_addresseeId_status_idx_d22a50cb",
-                  "prefix": "Friendship_addresseeId_status_idx",
+                  "name": "Friendship_receiverId_status_idx_1f8f1a2b",
+                  "prefix": "Friendship_receiverId_status_idx",
                   "unique": false
                 },
                 {
@@ -2397,7 +2397,7 @@
                 {
                   "columns": [
                     "requesterId",
-                    "addresseeId"
+                    "receiverId"
                   ]
                 }
               ]
@@ -3168,7 +3168,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "22a33fad166540f47d9117be4d78ffb07300eb0b66097015a321a580f6624ee3"
+    "storageHash": "6839e4bdfa8201bf94bd5fab8539be1d83a73cbb1bf3e6ae7d6ca58cbf21eb25"
   },
   "execution": {
     "executionHash": "fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d",

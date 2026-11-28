@@ -46,27 +46,6 @@ You should see `Up to date`. If you see pending migrations, run:
 docker compose run --rm backend npx prisma db migrate --to 22a33fad166540f47d9117be4d78ffb07300eb0b66097015a321a580f6624ee3
 ```
 
-### Open the app
-
-| Service  | URL / Address             |
-|----------|---------------------------|
-| Frontend | http://localhost:5173     |
-| Backend  | http://localhost:3000     |
-| Postgres | localhost:5433 (host port)|
-
-## Useful commands
-
-| Command          | What it does                          |
-|------------------|---------------------------------------|
-| `make up`        | Start all containers                  |
-| `make down`      | Stop all containers                   |
-| `make restart`   | Restart all containers                |
-| `make ps`        | Show container status                 |
-| `make logs`      | Show container logs                   |
-| `make db-status` | Show migration status                 |
-| `make db-shell`  | Open a `psql` shell in the database   |
-| `make db-emit`   | Regenerate the Prisma contract        |
-
 ## Working with the database schema
 
 The schema lives in `backend/prisma/` (single file, starts with `// use prisma-8`). Migrations live in `backend/migrations/`.

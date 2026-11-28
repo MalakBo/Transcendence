@@ -351,20 +351,20 @@ model Review {
 model Friendship {
   id String @id @default(uuid())
 
-  requesterId String
-  requester   User
-    @relation("SentFriendRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  senderId String
+  sender   User
+    @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
 
-  addresseeId String
-  addressee   User
-    @relation("ReceivedFriendRequests", fields: [addresseeId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver   User
+    @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
 
   status FriendshipStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt temporal.updatedAt()
 
-  @@unique([requesterId, addresseeId])
-  @@index([addresseeId, status])
-  @@index([requesterId, status])
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
 }

@@ -233,22 +233,6 @@
               }
             },
             "relations": {
-              "conversation": {
-                "cardinality": "1:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "bookingId"
-                  ]
-                },
-                "to": {
-                  "model": "Conversation",
-                  "namespace": "public"
-                }
-              },
               "event": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -334,13 +318,6 @@
           },
           "Conversation": {
             "fields": {
-              "bookingId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -361,25 +338,23 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
+              },
+              "userHighId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userLowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
-              "booking": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "bookingId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Booking",
-                  "namespace": "public"
-                }
-              },
               "messages": {
                 "cardinality": "1:N",
                 "on": {
@@ -398,9 +373,6 @@
             },
             "storage": {
               "fields": {
-                "bookingId": {
-                  "column": "bookingId"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -409,6 +381,12 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "userHighId": {
+                  "column": "userHighId"
+                },
+                "userLowId": {
+                  "column": "userLowId"
                 }
               },
               "namespaceId": "public",
@@ -1810,11 +1788,6 @@
             },
             "Conversation": {
               "columns": {
-                "bookingId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -1833,27 +1806,19 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "userHighId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "userLowId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [
-                {
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "bookingId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Conversation"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Booking"
-                  }
-                }
-              ],
+              "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -1863,7 +1828,8 @@
               "uniques": [
                 {
                   "columns": [
-                    "bookingId"
+                    "userLowId",
+                    "userHighId"
                   ]
                 }
               ]
@@ -2864,7 +2830,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f406e2ea6dfb8debc580a339c44ed8c035226311d27cb7b9c10ceb9bd0ae74d7"
+    "storageHash": "6bab69799970fc25c23dcb74c424ad3d9958b9bfd3d2c9db1dbad00e3f1732ea"
   },
   "execution": {
     "executionHash": "fd6898b6bdcc7a8d42ef4920f5c41e9234d4103bdd11c127b8228d1573e0362f",

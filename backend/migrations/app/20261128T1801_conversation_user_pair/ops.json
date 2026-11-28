@@ -1,0 +1,350 @@
+[
+  {
+    "id": "dropConstraint.Conversation.Conversation_bookingId_fkey",
+    "label": "Drop constraint \"Conversation_bookingId_fkey\" on \"Conversation\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Conversation_bookingId_fkey",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_bookingId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_bookingId_fkey",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Conversation_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" DROP CONSTRAINT \"Conversation_bookingId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Conversation_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_bookingId_fkey",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Conversation.Conversation_bookingId_key",
+    "label": "Drop constraint \"Conversation_bookingId_key\" on \"Conversation\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Conversation_bookingId_key",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_bookingId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_bookingId_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Conversation_bookingId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" DROP CONSTRAINT \"Conversation_bookingId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Conversation_bookingId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_bookingId_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Conversation.bookingId",
+    "label": "Drop column \"bookingId\" from \"Conversation\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "bookingId",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"bookingId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "bookingId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"bookingId\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" DROP COLUMN \"bookingId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"bookingId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "bookingId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Conversation.userHighId",
+    "label": "Add column \"userHighId\" to \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userHighId",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userHighId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userHighId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userHighId\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD COLUMN \"userHighId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userHighId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userHighId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Conversation.userHighId",
+    "label": "Set NOT NULL on \"Conversation\".\"userHighId\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userHighId",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userHighId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userHighId"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"userHighId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Conversation\" WHERE \"userHighId\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"userHighId\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ALTER COLUMN \"userHighId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userHighId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userHighId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Conversation.userLowId",
+    "label": "Add column \"userLowId\" to \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userLowId",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userLowId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userLowId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userLowId\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD COLUMN \"userLowId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userLowId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userLowId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Conversation.userLowId",
+    "label": "Set NOT NULL on \"Conversation\".\"userLowId\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userLowId",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userLowId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userLowId"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"userLowId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Conversation\" WHERE \"userLowId\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"userLowId\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ALTER COLUMN \"userLowId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userLowId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Conversation",
+          "userLowId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Conversation.Conversation_userLowId_userHighId_key",
+    "label": "Add unique constraint on \"Conversation\" (userLowId, userHighId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Conversation_userLowId_userHighId_key",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Conversation_userLowId_userHighId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_userLowId_userHighId_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Conversation_userLowId_userHighId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_userLowId_userHighId_key\" UNIQUE (\"userLowId\", \"userHighId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Conversation_userLowId_userHighId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_userLowId_userHighId_key",
+          "public",
+          "\"public\".\"Conversation\""
+        ]
+      }
+    ]
+  }
+]

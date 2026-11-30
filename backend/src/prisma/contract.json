@@ -753,7 +753,7 @@
                   "kind": "scalar"
                 }
               },
-              "requesterId": {
+              "senderId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -798,12 +798,12 @@
                   "namespace": "public"
                 }
               },
-              "requester": {
+              "sender": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "requesterId"
+                    "senderId"
                   ],
                   "targetFields": [
                     "id"
@@ -826,8 +826,8 @@
                 "receiverId": {
                   "column": "receiverId"
                 },
-                "requesterId": {
-                  "column": "requesterId"
+                "senderId": {
+                  "column": "senderId"
                 },
                 "status": {
                   "column": "status"
@@ -1781,7 +1781,7 @@
                     "id"
                   ],
                   "targetFields": [
-                    "requesterId"
+                    "senderId"
                   ]
                 },
                 "to": {
@@ -2290,7 +2290,7 @@
                   "nativeType": "text",
                   "nullable": false
                 },
-                "requesterId": {
+                "senderId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
@@ -2321,7 +2321,7 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "requesterId"
+                      "senderId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Friendship"
@@ -2372,19 +2372,19 @@
                 },
                 {
                   "columns": [
-                    "requesterId"
+                    "senderId"
                   ],
-                  "name": "Friendship_requesterId_idx_a5f4af92",
-                  "prefix": "Friendship_requesterId_idx",
+                  "name": "Friendship_senderId_idx_4689c490",
+                  "prefix": "Friendship_senderId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "requesterId",
+                    "senderId",
                     "status"
                   ],
-                  "name": "Friendship_requesterId_status_idx_d3ddea37",
-                  "prefix": "Friendship_requesterId_status_idx",
+                  "name": "Friendship_senderId_status_idx_4d7d6199",
+                  "prefix": "Friendship_senderId_status_idx",
                   "unique": false
                 }
               ],
@@ -2396,7 +2396,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "requesterId",
+                    "senderId",
                     "receiverId"
                   ]
                 }
@@ -3168,7 +3168,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6839e4bdfa8201bf94bd5fab8539be1d83a73cbb1bf3e6ae7d6ca58cbf21eb25"
+    "storageHash": "265d6a6bf98169b766c15cd6242b187e7f87f131d4fcc51d468af61ac274d26b"
   },
   "execution": {
     "executionHash": "fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d",

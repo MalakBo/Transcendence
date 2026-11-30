@@ -61,7 +61,6 @@ const register = async (req, res) => {
 };
 
 const login = async (req, res) => {
-
   const { email, password } = req.body;
   const user = await findUserByEmail(email);
   const isPasswordValid = user && (await bcrypt.compare(password, user.password));

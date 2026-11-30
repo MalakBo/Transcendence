@@ -3,7 +3,8 @@ import ProviderCard from '../components/ProviderCard';
 import { apiRequest } from '../../../services/api';
 import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
-import {Logout} from '../../auth/components/logout/Logout';
+// import {Logout} from '../../auth/components/logout/Logout';
+import { Navbar } from "../../../components/layout/navbar";
 
 export default function ProviderListPage() {
     const [providers, setProviders] = useState([]);
@@ -73,7 +74,7 @@ export default function ProviderListPage() {
 
 return (
   <main className="!block min-h-screen bg-white px-5 py-12 sm:px-8">
-    <Logout>LOGOUT</Logout>
+    <Navbar />
     <div className="mx-auto w-full max-w-6xl">
         <section className="relatsive mb-4 overflow-hidden rounded-3xl bg-neutral-950 px-6 py-3 text-white sm:px-8 sm:py-4">
             <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border border-white/15" />

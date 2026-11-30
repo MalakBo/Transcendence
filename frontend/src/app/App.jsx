@@ -9,6 +9,10 @@ import { SignUp } from "../features/auth/components/form/SignUp";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 
+import { ListFriends } from "../features/friends/pages/friendsList";
+
+import { AppLayout } from "../components/layout/AppLayout";
+
 function Placeholder({ title }) {
     return (
         <main>
@@ -30,8 +34,11 @@ export default function App() {
             {/* Should be just authenticated */}
             <Route element={<ProtectedRoute/>}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
-                <Route path="/bookings" element={<Placeholder title="Bookings" />} />
-                <Route path="/chat" element={<Placeholder title="Chat" />} />
+                <Route element={<AppLayout />}>
+                    <Route path="/friends" element={<ListFriends />} />
+                    <Route path="/bookings" element={<Placeholder title="Bookings" />} />
+                    <Route path="/chat" element={<Placeholder title="Chat" />} />
+                </Route>
             </Route>
             
 

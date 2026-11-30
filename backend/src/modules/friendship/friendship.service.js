@@ -1,105 +1,132 @@
-import prisma from '../prismaClient.js';
-import { AppError } from '../utils/errors.js';
+import { and, or} from "@prisma/orm-postgres/orm-client";
+import { db } from "../auth/auth.config.db.js";
 
-export async function friendshipConditions(senderId, receiverId) {
-    if (senderId === receiverId)
-        throw new AppError(400, "You cannot send a friendship request to yourself");
+export async function findUser(userId)
+{
+    const user = await db.orm.public.User
+        .whereUnique({ id: userId })
+        .first();
 
-    const sender = await prisma.user.findUnique({ where: { id: senderId } });
-    const receiver = await prisma.user.findUnique({ where: { id: receiverId } });
+    return user;
+}
 
-    if (!sender || !receiver)
-        throw new AppError(404, "User not found");
+export async function findFriendship(friendshipId)
+{
+    const friendship = await db.orm.public.Friendship
+        .whereUnique({ id: friendshipId })
+        .first();
 
+    return friendship;
+}
+
+export function canBeFriends(sender, receiver)
+{
     const isOrganizerProvider =
         (sender.role === 'ORGANIZER' && receiver.role === 'PROVIDER') ||
         (sender.role === 'PROVIDER' && receiver.role === 'ORGANIZER');
 
     if (!isOrganizerProvider)
-        throw new AppError(403, "Friendship is only allowed between an organizer and a provider");
-
-    return { sender, receiver };
+        return false;
+    return true;
 }
 
-export async function AreTheyFriendsBefore(senderId, receiverId) {
-    const bond = await prisma.friendship.findFirst({
-        where: {
-            OR: [
-                { senderId, receiverId },
-                { senderId: receiverId, receiverId: senderId },
-            ],
-        },
-    });
+export async function AreTheyFriendsBefore(senderId, receiverId)
+{
+    const bond = await db.orm.public.Friendship
+        .where((friendship) => or(
+            and(
+                friendship.senderId.eq(senderId),
+                friendship.receiverId.eq(receiverId)
+            ),
+            and(
+                friendship.senderId.eq(receiverId),
+                friendship.receiverId.eq(senderId)
+            )
+        ))
+        .first();
 
     if (bond)
-        throw new AppError(409, "A friendship or request already exists between these users");
+        return true;
+    return false;
 }
 
-export async function sendRequest(senderId, receiverId) {
-    await friendshipConditions(senderId, receiverId);
-    await AreTheyFriendsBefore(senderId, receiverId);
-
-    return prisma.friendship.create({
-        data: { senderId, receiverId },
-    });
-}
-
-export async function listPendingRequest(userId)
+export async function getUserFriend(userId)
 {
-    const sent = await prisma.friendship.findMany({
-        where: { senderId: userId, status: "PENDING" },
-        include: { sender: { select: { id: true, name: true } } },
-        orderBy: { createdAt: 'desc' },
-    });
-    const received = await prisma.friendship.findMany({
-        where: { receiverId: userId, status: "PENDING" },
-        include: { receiver: { select: { id: true, name: true } } },
-        orderBy: { createdAt: 'desc' },
-    });
+    const friendships = await db.orm.public.Friendship
+        .where({ status: "ACCEPTED" })
+        .where((friendship) => or(
+            friendship.senderId.eq(userId),
+            friendship.receiverId.eq(userId)
+        ))
+        .all();
 
-    return ({sent, received});
+    const friends = [];
+    for (const friendship of friendships) {
+        let friendId;
+
+        if (friendship.senderId === userId) {
+            friendId = friendship.receiverId;
+        } else {
+            friendId = friendship.senderId;
+        }
+
+        const friend = await db.orm.public.User
+            .where({ id: friendId })
+            .first();
+
+        if (friend) {
+            friends.push({
+                id: friend.id,
+                name: friend.name,
+                email: friend.email,
+                avatarUrl: friend.avatarUrl
+            });
+        }
+    }
+    return friends;
 }
 
-export async function acceptRequest(friendshipId, userId)
+export async function sendRequest(senderId, receiverId)
 {
-    const friendship = await prisma.friendship.findUnique({
-        where: { id: friendshipId },
+    const request = await db.orm.public.Friendship.create({
+        senderId: senderId,
+        receiverId: receiverId,
     });
 
-    if (!friendship)
-        throw new AppError(404, "Friendship request not fount");
-
-    if (friendship.receiverId !== userId)
-        throw new AppError(403, "Only receiver can accept this request");
-
-    if (friendship.status !== 'PENDING')
-        throw new AppError(409, "This request is no longer pending");
-
-    return prisma.friendship.update({
-        where: { id: friendshipId },
-        data: {status: "ACCEPTED"},
-    })
+    return request;
 }
 
-export async function removeFriend(friendshipId, userId)
+export async function listPendingRequests(userId)
 {
-    const friendship = await prisma.friendship.findUnique({
-        where: { id: friendshipId },
-    });
+    const sent = await db.orm.public.Friendship
+        .where({ senderId: userId })
+        .where({ status: "PENDING" })
+        .include("sender", (sender) => sender.select("id", "name"))
+        .orderBy((friendship) => friendship.createdAt.desc())
+        .all();
 
-    if (!friendship)
-        throw new AppError(404, "Friendship not found");
+    const received = await db.orm.public.Friendship
+        .where({ receiverId: userId })
+        .where({ status: "PENDING" })
+        .include("receiver", (receiver) => receiver.select("id", "name"))
+        .orderBy((friendship) => friendship.createdAt.desc())
+        .all();
 
-    const isParticipant =
-        friendship.senderId === userId || friendship.receiverId === userId;
+    return { sent, received };
+}
 
-    if (!isParticipant)
-        throw new AppError(403, "You are not part of this friendship");
+export async function acceptRequest(friendshipId)
+{
+    const friendship = await db.orm.public.Friendship
+        .where({ id: friendshipId })
+        .update({ status: "ACCEPTED" });
 
-    if (friendship.status !== 'ACCEPTED')
-        throw new AppError(409, "Only accepted friendships can be removed");
+    return friendship;
+}
 
-    await prisma.friendship.delete({
-        where: { id: friendshipId },
-    });
+export async function removeFriend(friendshipId)
+{
+    await db.orm.public.Friendship
+        .where({ id: friendshipId })
+        .delete();
 }

@@ -9,7 +9,10 @@ import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
 
 import ProtectedRoute from "./ProtectedRoute";
+
 import ChatPage from "../features/chat/pages/ChatPage";
+import ConversationPage from "../features/chat/pages/ConversationPage";
+
 
 function Placeholder({ title }) {
     return (
@@ -37,6 +40,7 @@ export default function App() {
                 <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
             </Route>
                 <Route path="/chat" element={<ChatPage />} />
+                <Route path="/chat/:conversationId" element={<ConversationPage />} />
             </Route>
 
 

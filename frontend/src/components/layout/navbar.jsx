@@ -7,8 +7,8 @@ import { Logout } from "../../features/auth/components/logout/Logout";
 
 const links = [
   { label: "Home", href: "/" },
-  { label: "Projects", href: "/projects" },
-  { label: "About", href: "/about" },
+  { label: "Friends", href: "/friends" },
+  { label: "Requests", href: "/requests" },
 ];
 
 function NavItem({ href, label, onClick, className = "" }) {

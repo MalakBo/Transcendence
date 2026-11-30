@@ -470,7 +470,7 @@ hr,
 }
 
 .login-card-description {
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 14px;
 }
 
@@ -493,7 +493,7 @@ hr,
 
 .login-card-footer {
   text-align: center;
-  color: var(--muted);
+  color: var(--muted-foreground);
   font-size: 13px;
 }
 

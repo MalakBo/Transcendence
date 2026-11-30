@@ -1,52 +1,30 @@
-// const chatService = require('./chat.service');
+import jwt from "jsonwebtoken";
+import { getForMember, saveMessage } from "./chat.service.js";
 
-// function registerChatSocket(io) {
-//   io.on('connection', (socket) => {
-    
-//     socket.user = socket.user || { id: 1 };
+export function registerChat(io) {
+  io.use((socket, next) => {
+    try {
+      const token = socket.handshake.auth.token;
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      socket.userId = payload.userId;
+      next();
+    } catch {
+      next(new Error("unauthorized"));
+    }
+  });
 
-//     socket.on('join booking', async ({ bookingId, afterId = 0 }) => {
-//       socket.join(`booking:${bookingId}`);
-//       const history = await chatService.getMessages(bookingId, afterId);
-//       socket.emit('chat history', history);
-//     });
-
-//     socket.on('chat message', async ({ bookingId, content }) => {
-//       if (typeof content !== 'string' || !content.trim()) return;
-//       const msg = await chatService.saveMessage(bookingId, socket.user.id, content.trim());
-//       io.to(`booking:${bookingId}`).emit('chat message', msg);
-//     });
-//   });
-// }
-
-// module.exports = { registerChatSocket };
-
-
-import * as chatService from "./chat.service.js";
-
-export function registerChatSocket(io) {
   io.on("connection", (socket) => {
-    // TEMP until P1's auth works: use a real user id from your database
-    socket.user = socket.user || { id: "PUT-A-USER-UUID-HERE" };
-
-    socket.on("join booking", async ({ bookingId, after }) => {
-      try {
-        const conversation = await chatService.getOrCreateConversation(bookingId);
-        socket.join(`conversation:${conversation.id}`);
-        const messages = await chatService.getMessages(conversation.id, after);
-        socket.emit("chat history", { conversationId: conversation.id, messages });
-      } catch (e) {
-        console.error("join booking failed:", e);
-      }
+    socket.on("conversation:join", async (conversationId) => {
+      if (!(await getForMember(conversationId, socket.userId))) return;
+      socket.join(`conv:${conversationId}`);
     });
 
-    socket.on("chat message", async ({ conversationId, content }) => {
-      if (typeof content !== "string" || !content.trim()) return;
+    socket.on("message:send", async ({ conversationId, content }) => {
       try {
-        const msg = await chatService.saveMessage(conversationId, socket.user.id, content.trim());
-        io.to(`conversation:${conversationId}`).emit("chat message", msg);
+        const message = await saveMessage(conversationId, socket.userId, content);
+        io.to(`conv:${conversationId}`).emit("message:new", message);
       } catch (e) {
-        console.error("chat message failed:", e);
+        console.error(e.message);
       }
     });
   });

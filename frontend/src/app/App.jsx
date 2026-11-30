@@ -10,6 +10,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 
 import { ListFriends } from "../features/friends/pages/friendsList";
+import { FriendRequests } from "../features/friends/pages/friendsRequest";
 
 import { AppLayout } from "../components/layout/AppLayout";
 
@@ -36,6 +37,7 @@ export default function App() {
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
                 <Route element={<AppLayout />}>
                     <Route path="/friends" element={<ListFriends />} />
+                    <Route path="/requests" element={<FriendRequests />} />
                     <Route path="/bookings" element={<Placeholder title="Bookings" />} />
                     <Route path="/chat" element={<Placeholder title="Chat" />} />
                 </Route>

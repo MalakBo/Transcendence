@@ -12,11 +12,11 @@ export async function findUser(userId)
 
 export async function findFriendship(friendshipId)
 {
-    const friendship = await db.orm.public.Friendship
-        .whereUnique({ id: friendshipId })
-        .first();
+    const rows = await db.orm.public.Friendship
+        .where({ id: friendshipId })
+        .all();
 
-    return friendship;
+    return rows[0] ?? null;
 }
 
 export function canBeFriends(sender, receiver)
@@ -96,7 +96,7 @@ export async function sendRequest(senderId, receiverId)
     return request;
 }
 
-export async function listPendingRequests(userId)
+export async function listSentRequests(userId)
 {
     const sent = await db.orm.public.Friendship
         .where({ senderId: userId })
@@ -105,14 +105,17 @@ export async function listPendingRequests(userId)
         .orderBy((friendship) => friendship.createdAt.desc())
         .all();
 
-    const received = await db.orm.public.Friendship
+    return sent;
+}
+
+export async function listReceivedRequests(userId)
+{
+    return db.orm.public.Friendship
         .where({ receiverId: userId })
         .where({ status: "PENDING" })
-        .include("receiver", (receiver) => receiver.select("id", "name"))
+        .include("sender", (sender) => sender.select("id", "name", "avatarUrl"))
         .orderBy((friendship) => friendship.createdAt.desc())
         .all();
-
-    return { sent, received };
 }
 
 export async function acceptRequest(friendshipId)

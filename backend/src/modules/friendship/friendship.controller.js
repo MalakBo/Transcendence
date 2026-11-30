@@ -50,11 +50,13 @@ export async function listReceivedRequests(req, res)
 {
     try
     {
-        const receivedRequests = await friendshipService.listPendingRequests(req.user.id);
+        const receivedRequests = await friendshipService.listReceivedRequests(req.user.id);
+        console.log("pending for:", req.user.id);
         return sendSuccess(res, 200, { receivedRequests });
     }
     catch (error)
     {
+        console.error("listReceivedRequests failed:", error);
         return serverError(res, error);
     }
 }
@@ -63,7 +65,7 @@ export async function listSentRequests(req, res)
 {
     try
     {
-        const sentRequests = await friendshipService.listPendingRequests(req.user.id);
+        const sentRequests = await friendshipService.listSentRequests(req.user.id);
         return sendSuccess(res, 200, { sentRequests });
     }
     catch (error)
@@ -87,8 +89,8 @@ export async function acceptRequest(req, res)
         if (friendship.status !== "PENDING")
             return sendError(res, 409, "This request is no longer pending");
 
-        const request = await friendshipService.acceptRequest(friendship.id);
-        return sendSuccess(res, 200, { request });
+        const requests = await friendshipService.acceptRequest(friendship.id);
+        return sendSuccess(res, 200, { requests });
     }
     catch (error)
     {

@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { userFriends } from "../services/friendshipService";
 import { FriendsList } from "../components/FriendsList";
 
-export function ListFriends() {
+export function ListFriends()
+{
     const [friends, setFriends] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");

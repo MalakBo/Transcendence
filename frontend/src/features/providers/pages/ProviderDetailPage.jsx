@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Globe, BadgeCheck } from "lucide-react";
 import { apiRequest } from "../../../services/api";
 import ProviderServiceForm from "../components/ProviderServiceForm";
+import ProviderProfileForm from "../components/ProviderProfileForm";
 
 export default function ProviderDetailPage() {
     const { id } = useParams();
@@ -15,6 +16,7 @@ export default function ProviderDetailPage() {
     const [editingService, setEditingService] = useState(null);
     const [deletingServiceId, setDeletingServiceId] = useState(null);
     const [deleteError, setDeleteError] = useState("");
+    const [isEditingProfile, setIsEditingProfile] = useState(false);
 
     useEffect(() => {
     async function loadCurrentUser() {
@@ -134,6 +136,12 @@ export default function ProviderDetailPage() {
                                             <Globe size={16} /> Visit website
                                         </a>
                                     )}
+                                    {isOwner && (
+                                        <button type="button" onClick={() => setIsEditingProfile(true)}
+                                        className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 px-5 py-3 text-sm font-medium hover:bg-neutral-100">
+                                            Edit Profile
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </section>
@@ -145,6 +153,20 @@ export default function ProviderDetailPage() {
                                         {provider.description || "This provider hasn't added a description yet. "}
                                     </p>
                                 </section>
+                                {isOwner && isEditingProfile && (
+                                    <section className="rounded-2xl border border-neutral-200 p-7">
+                                        <ProviderProfileForm
+                                        profileToEdit={provider}
+                                        onProfileUpdated={(updatedProfile) => {
+                                            setProvider((previous) => ({
+                                                ...previous,
+                                                ...updatedProfile,
+                                            }));
+                                            setIsEditingProfile(false);
+                                        }}
+                                        onCancel={() => setIsEditingProfile(false)} />
+                                    </section>
+                                )}
                                 {isOwner && (
                                     <section className="rounded-2xl border border-neutral-200 p-7">
                                         <ProviderServiceForm

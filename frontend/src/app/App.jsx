@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProviderListPage from "../features/providers/pages/ProviderListPage";
 import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
+import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
 
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
@@ -28,6 +29,7 @@ export default function App() {
       <Route path="/login" element={<LoginForm />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/providers" element={<ProviderListPage />} />
+      <Route path="/providers/me" element={<MyProviderProfilePage />} />
       <Route path="/events" element={<EventListPage />} />
       <Route path="/events" element={<Placeholder title="Events" />} />
       <Route path="/bookings" element={<Placeholder title="Bookings" />} />

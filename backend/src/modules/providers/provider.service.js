@@ -7,6 +7,21 @@ export async function findProviderById(id) {
     .first();
   return provider;
 }
+export async function findProviderByUserId(userId) {
+  const provider = await db.orm.public.ProviderProfile
+  .where({ userId })
+  .select(
+    "id",
+    "userId",
+    "businessName",
+    "description",
+    "location",
+    "websiteUrl",
+    "verified"
+  )
+  .first();
+  return provider;
+}
 export async function createProviderProfile(userId, data) {
   const user = await db.orm.public.User.where({ id: userId })
     .select("id", "role")

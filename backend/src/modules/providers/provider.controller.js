@@ -3,6 +3,7 @@ import {
   createProviderProfile,
   updateProviderProfile,
   findProviders,
+  findProviderByUserId,
 } from "./provider.service.js";
 
 export async function getProviderById(req, res) {
@@ -302,6 +303,23 @@ export async function getProviders(req, res) {
     return res.status(500).json({
       success: false,
       message: "Internal server error",
+    });
+  }
+}
+export async function getMyProvider(req, res) {
+  try {
+    const userId = req.user.id;
+    const provider = await findProviderByUserId(userId);
+
+    return res.status(200).json({
+      success: true,
+      data: provider ?? null,
+    });
+  } catch(error) {
+    console.error("Error retrieving provider profile:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve provider profile",
     });
   }
 }

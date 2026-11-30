@@ -256,7 +256,7 @@ model Booking {
   updatedAt temporal.updatedAt()
 
   // Relations
-  conversation Conversation?
+  //conversation Conversation?
   review       Review?
 
   @@index([eventId])

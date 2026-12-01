@@ -1,9 +1,8 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
-import { MyEvents } from "../features/events/components/MyEvents.jsx";
+import { MyEvents } from "../features/events/components/MyEvents";
 
 import BookingsPage from "../features/bookings/pages/BookingsPage";
 import BookingRequestPage from "../features/bookings/pages/BookingRequestPage";
@@ -13,70 +12,67 @@ import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
 
-import ProtectedRoute from "./ProtectedRoute";
-import GuestRoute from "./GuestRoute";
-
 import { ListFriends } from "../features/friends/pages/friendsList";
 import { FriendRequests } from "../features/friends/pages/friendsRequest";
 
+import ProtectedRoute from "./ProtectedRoute";
+import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
 function Placeholder({ title }) {
-  return (
-    <main>
-      <h1>{title}</h1>
-      <p>EventMatch — {title} module</p>
-    </main>
-  );
+    return (
+        <main>
+            <h1>{title}</h1>
+        </main>
+    );
 }
 
 export default function App() {
-  return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/login" element={<LoginForm />} />
-      <Route path="/signup" element={<SignUp />} />
+    return (
+        <Routes>
+            {/* Public */}
+            <Route element={<GuestRoute />}>
+                <Route path="/login" element={<LoginForm />} />
+                <Route path="/signup" element={<SignUp />} />
+            </Route>
 
-      {/* Authenticated users */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/chat" element={<Placeholder title="Chat" />} />
-        <Route path="/providers/:id" element={<ProviderDetailPage />} />
+            {/* Authenticated users */}
+            <Route element={<ProtectedRoute />}>
+                <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
 
-        {/* Bookings */}
-        <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
-          <Route path="/bookings" element={<BookingsPage />} />
-        </Route>
+                <Route element={<AppLayout />}>
+                    <Route path="/friends" element={<ListFriends />} />
+                    <Route path="/requests" element={<FriendRequests />} />
+                    <Route path="/chat" element={<Placeholder title="Chat" />} />
+                    <Route path="/providers/:id" element={<ProviderDetailPage />} />
 
-        {/* Provider booking requests */}
-        <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-          <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
-        </Route>
-      </Route>
+                    {/* Provider + organizer */}
+                    <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
+                        <Route path="/bookings" element={<BookingsPage />} />
+                    </Route>
 
-      {/* Provider and admin routes */}
-      <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ADMIN"]} />}>
-        <Route path="/" element={<Navigate to="/events" replace />} />
-        <Route path="/events" element={<EventListPage />} />
-      </Route>
+                    {/* Provider only */}
+                    <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
+                        <Route path="/" element={<Navigate to="/events" replace />} />
+                        <Route path="/events" element={<EventListPage />} />
+                        <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
+                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
+                    </Route>
 
-      {/* Provider-only routes */}
-      <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-        <Route path="/providers/me" element={<MyProviderProfilePage />} />
-      </Route>
+                    {/* Organizer only*/}
+                    <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
+                        <Route path="/my-events" element={<MyEvents />} />
+                        <Route path="/services" element={<ProviderListPage />} />
+                    </Route>
 
-      {/* Organizer and admin routes */}
-      <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]} />}>
-        <Route path="/my-events" element={<MyEvents />} />
-        <Route path="/services" element={<ProviderListPage />} />
-      </Route>
+                    {/* Provider directory: everyone */}
+                    <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>
+                        <Route path="/providers" element={<ProviderListPage />} />
+                    </Route>
+                </Route>
+            </Route>
 
-      {/* Provider directory */}
-      <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>
-        <Route path="/providers" element={<ProviderListPage />} />
-      </Route>
-
-      {/* Page not found */}
-      <Route path="*" element={<Placeholder title="Page not found" />} />
-    </Routes>
-  );
+            <Route path="*" element={<Placeholder title="Page not found" />} />
+        </Routes>
+    );
 }

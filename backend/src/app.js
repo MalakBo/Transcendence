@@ -12,6 +12,8 @@ import 'temporal-polyfill/full/global'
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
+//chat
+import chatRoutes from "./modules/chat/chat.routes.js";
 
 
 const app = express();
@@ -29,6 +31,10 @@ app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
+
+
+///chat
+app.use("/api/chat", chatRoutes);
 
 // Test route
 app.get("/api/health", (req, res) => {
@@ -49,6 +55,7 @@ app.use("/friends", friendshipRoutes);
 //Profiles routes
 app.use("/api/providers", providerRoutes);
 app.use("/provider-area", providerAreaRoutes);
+app.use("/api/organiser", organiserRoutes);
 app.use("/organiser", organiserRoutes);
 
 

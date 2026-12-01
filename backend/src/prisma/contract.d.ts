@@ -262,10 +262,11 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Conversation: {
-      readonly bookingId: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userHighId: CodecTypes['pg/text@1']['output'];
+      readonly userLowId: CodecTypes['pg/text@1']['output'];
     };
     readonly Event: {
       readonly budget: CodecTypes['pg/numeric@1']['output'];
@@ -384,10 +385,11 @@ export type FieldInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Conversation: {
-      readonly bookingId: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userHighId: CodecTypes['pg/text@1']['input'];
+      readonly userLowId: CodecTypes['pg/text@1']['input'];
     };
     readonly Event: {
       readonly budget: CodecTypes['pg/numeric@1']['input'];
@@ -506,10 +508,11 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Conversation: {
-      readonly bookingId: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userHighId: CodecTypes['pg/text@1']['output'];
+      readonly userLowId: CodecTypes['pg/text@1']['output'];
     };
     readonly Event: {
       readonly budget: CodecTypes['pg/numeric@1']['output'];
@@ -628,10 +631,11 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Conversation: {
-      readonly bookingId: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userHighId: CodecTypes['pg/text@1']['input'];
+      readonly userLowId: CodecTypes['pg/text@1']['input'];
     };
     readonly Event: {
       readonly budget: CodecTypes['pg/numeric@1']['input'];
@@ -748,20 +752,19 @@ export namespace Models {
     providerServiceId: CodecTypes['pg/text@1']['output'];
     status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    conversation: public_Conversation | null;
     event: public_Event;
     providerService: public_ProviderService;
     review: public_Review | null;
-    readonly [RelationKeys]?: 'conversation' | 'event' | 'providerService' | 'review';
+    readonly [RelationKeys]?: 'event' | 'providerService' | 'review';
   };
   export type public_Conversation = {
-    bookingId: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    booking: public_Booking;
+    userHighId: CodecTypes['pg/text@1']['output'];
+    userLowId: CodecTypes['pg/text@1']['output'];
     messages: public_Message[];
-    readonly [RelationKeys]?: 'booking' | 'messages';
+    readonly [RelationKeys]?: 'messages';
   };
   export type public_Event = {
     budget: CodecTypes['pg/numeric@1']['output'];
@@ -1043,11 +1046,6 @@ type ContractBase = Omit<
             };
             readonly Conversation: {
               columns: {
-                readonly bookingId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1064,24 +1062,21 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                 };
+                readonly userHighId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userLowId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['bookingId'] }];
+              uniques: readonly [{ readonly columns: readonly ['userLowId', 'userHighId'] }];
               indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Conversation';
-                    readonly columns: readonly ['bookingId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Booking';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
+              foreignKeys: readonly [];
             };
             readonly Event: {
               columns: {
@@ -2024,18 +2019,6 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly conversation: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Conversation';
-                };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['bookingId'];
-                };
-              };
               readonly event: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2091,10 +2074,6 @@ type ContractBase = Omit<
           };
           readonly Conversation: {
             readonly fields: {
-              readonly bookingId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2113,20 +2092,16 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly userHighId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userLowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
-              readonly booking: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Booking';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['bookingId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly messages: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2143,10 +2118,11 @@ type ContractBase = Omit<
               readonly table: 'Conversation';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly bookingId: { readonly column: 'bookingId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userHighId: { readonly column: 'userHighId' };
+                readonly userLowId: { readonly column: 'userLowId' };
               };
             };
           };

@@ -3,15 +3,23 @@ import { and } from "@prisma/orm-postgres/orm-client";
 
 export async function findProviderById(id) {
   const provider = await db.orm.public.ProviderProfile.where({ id })
-    .select(
-      "id",
-      "businessName",
-      "description",
-      "location",
-      "websiteUrl",
-      "verified",
-    )
+    .select("id", "userId", "businessName", "description", "location", "websiteUrl", "verified")
     .first();
+  return provider;
+}
+export async function findProviderByUserId(userId) {
+  const provider = await db.orm.public.ProviderProfile
+  .where({ userId })
+  .select(
+    "id",
+    "userId",
+    "businessName",
+    "description",
+    "location",
+    "websiteUrl",
+    "verified"
+  )
+  .first();
   return provider;
 }
 export async function createProviderProfile(userId, data) {
@@ -30,15 +38,14 @@ export async function createProviderProfile(userId, data) {
   if (existingProvider) {
     return { status: "already_exists" };
   }
+  //hm
   const newProvider = await db.orm.public.ProviderProfile.create({
-    data: {
-      userId: userId,
-      businessName: data.businessName,
-      description: data.description,
-      location: data.location,
-      websiteUrl: data.websiteUrl,
-    },
-  });
+  userId: userId,
+  businessName: data.businessName,
+  description: data.description,
+  location: data.location,
+  websiteUrl: data.websiteUrl,
+});
   return { status: "success", provider: newProvider };
 }
 export async function updateProviderProfile(providerId, userId, data) {

@@ -3,4 +3,6 @@ node_modules/
 .env.*
 !.env.example
 .DS_Store
-dist/
+dist/backend/cookies.txt
+backend/cookies.txt
+/frontend/dist/

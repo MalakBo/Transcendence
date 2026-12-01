@@ -1,0 +1,16 @@
+import { apiRequest } from "@/services/api";
+
+export async function getMyEvents() {
+    const data = await apiRequest("api/organiser/profile/events");
+    return (data);
+}
+
+export async function getUpComingEvents() {
+    const data = await apiRequest("api/organiser/profile/upcoming");
+    return data;
+}
+
+export async function getPastEvents() {
+    const data = await apiRequest("api/organiser/profile/past");
+    return data;
+}

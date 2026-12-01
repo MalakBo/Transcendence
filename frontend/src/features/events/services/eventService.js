@@ -6,11 +6,11 @@ export async function getMyEvents() {
 }
 
 export async function getUpComingEvents() {
-    const data = await apiRequest("api/organiser/profile/upcoming");
+    const data = await apiRequest("api/organiser/profile/events/upcoming");
     return data;
 }
 
 export async function getPastEvents() {
-    const data = await apiRequest("api/organiser/profile/past");
+    const data = await apiRequest("api/organiser/profile/events/past");
     return data;
 }

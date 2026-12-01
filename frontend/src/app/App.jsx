@@ -39,8 +39,9 @@ export default function App() {
             <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
                 <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
             </Route>
-                <Route path="/chat" element={<ChatPage />} />
-                <Route path="/chat/:conversationId" element={<ConversationPage />} />
+                <Route path="/chat" element={<ChatPage />}>
+                <Route path=":conversationId" element={<ConversationPage />} />
+                </Route>
             </Route>
 
 

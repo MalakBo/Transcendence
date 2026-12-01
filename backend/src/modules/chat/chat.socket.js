@@ -5,25 +5,18 @@ import { getForMember, saveMessage } from "./chat.service.js";
 
 export function registerChat(io) {
 
-  // Socket.IO authentication middleware
   io.use((socket, next) => {
     try {
-      // 1. Read cookies from the handshake request
       const cookies = cookie.parse(
         socket.handshake.headers.cookie || ""
       );
-
-      // 2. Extract JWT
       const token = cookies.jwt;
 
       if (!token) {
         return next(new Error("unauthorized"));
       }
 
-      // 3. Verify JWT
       const payload = jwt.verify(token, process.env.JWT_SECRET);
-
-      // 4. Attach authenticated user ID
       socket.userId = payload.id;
 
       next();
@@ -33,7 +26,6 @@ export function registerChat(io) {
     }
   });
 
-  // Handle authenticated connections
   io.on("connection", (socket) => {
 
     console.log("Authenticated user connected:", socket.userId);
@@ -42,7 +34,6 @@ export function registerChat(io) {
       console.log("User disconnected:", socket.userId);
     });
 
-    // Join a conversation
     socket.on("conversation:join", async (conversationId) => {
       try {
         const isMember = await getForMember(
@@ -59,10 +50,8 @@ export function registerChat(io) {
       }
     });
 
-    // Send a message
     socket.on("message:send", async ({ conversationId, content } = {}) => {
       try {
-        // Verify conversation membership before saving
         const isMember = await getForMember(
           conversationId,
           socket.userId

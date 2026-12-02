@@ -39,14 +39,16 @@ export default function App() {
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
-
-                <Route element={<AppLayout />}>
+                <Route path="*" element={<Placeholder title="Page not found" />} />
+                <Route element={<AppLayout />}> 
+                    {/* add navbar to your page  */}
                     <Route path="/friends" element={<ListFriends />} />
                     <Route path="/requests" element={<FriendRequests />} />
                     <Route path="/chat" element={<Placeholder title="Chat" />} />
                     <Route path="/providers/:id" element={<ProviderDetailPage />} />
 
                     {/* Provider + organizer */}
+                    {/* to be changed */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
                         <Route path="/bookings" element={<BookingsPage />} />
                     </Route>
@@ -71,8 +73,6 @@ export default function App() {
                     </Route>
                 </Route>
             </Route>
-
-            <Route path="*" element={<Placeholder title="Page not found" />} />
         </Routes>
     );
 }

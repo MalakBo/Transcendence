@@ -4,7 +4,7 @@ import { apiRequest } from '../../../services/api';
 import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
 // import {Logout} from '../../auth/components/logout/Logout';
-import { Navbar } from "../../../components/layout/navbar";
+
 
 export default function ProviderListPage() {
     const [providers, setProviders] = useState([]);
@@ -92,7 +92,6 @@ export default function ProviderListPage() {
 
 return (
   <main className="!block min-h-screen bg-white px-5 py-12 sm:px-8">
-    <Navbar />
     <div className="mx-auto w-full max-w-6xl">
       <button
     type="button"

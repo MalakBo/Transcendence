@@ -14,13 +14,14 @@ export function SendRequestButton({ receiverId })
         setStatus("sending");
         setError(null);
 
-        const { ok, data } = await sendRequest(receiverId);
-
-        if (ok)
-            setStatus("sent");
-        else
+        try
         {
-            setError(data.message ?? "Failed to send request");
+            await sendRequest(receiverId);
+            setStatus("sent");
+        }
+        catch (e)
+        {
+            setError(e.message ?? "Failed to send request");
             setStatus("idle");
         }
     }

@@ -1,39 +1,71 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Check, User, Users } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, X, Users } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { Card, CardContent } from "../../../components/ui/card";
-import { userRequests, acceptRequest } from "../services/friendshipService";
-import { Page, IconLink, getInitials } from "../components/PageLayout";
+import { userRequests, acceptRequest, declineRequest } from "../services/friendshipService";
+import { Page, getInitials } from "../components/PageLayout";
 
-function RequestCard({ request, onAccept, busy })
+function profilePath(userId)
 {
+    // TODO: fill the profile link here
+    return "";
+}
+
+function RequestCard({ request, onAccept, onDecline, busy })
+{
+    const navigate = useNavigate();
     const { id, name, email, avatarUrl } = request.sender;
 
+    function openProfile()
+    {
+        navigate(profilePath(id));
+    }
+
+    function handleKeyDown(event)
+    {
+        if (event.key === "Enter" && event.target === event.currentTarget)
+            openProfile();
+    }
+
+    function withoutOpening(action)
+    {
+        return (event) =>
+        {
+            event.stopPropagation();
+            action(request.id);
+        };
+    }
+
     return (
-        <Card className="w-full sm:w-80">
-            <CardContent className="flex items-center gap-3 p-4">
-                <Avatar>
-                    <AvatarImage src={avatarUrl} alt={name} />
-                    <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                </Avatar>
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium">{name}</span>
-                    <span className="truncate text-sm text-muted-foreground">{email}</span>
+        <Card
+            role="link"
+            tabIndex={0}
+            className="w-full cursor-pointer transition-colors hover:bg-muted/50"
+            onClick={openProfile}
+            onKeyDown={handleKeyDown}
+        >
+            <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar>
+                        <AvatarImage src={avatarUrl} alt={name} />
+                        <AvatarFallback>{getInitials(name)}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex min-w-0 flex-col">
+                        <span className="truncate font-medium">{name}</span>
+                        <span className="truncate text-sm text-muted-foreground">{email}</span>
+                    </div>
                 </div>
-                <div className="flex items-center">
-                    <IconLink to={`/profile/${id}`} label="View profile" icon={User} />
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Accept request"
-                        title="Accept request"
-                        disabled={busy}
-                        onClick={() => onAccept(request.id)}
-                    >
-                        <Check className="size-5" />
+                <div className="flex gap-2">
+                    <Button size="sm" disabled={busy} onClick={withoutOpening(onAccept)}>
+                        <Check />
+                        Confirm
+                    </Button>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={withoutOpening(onDecline)}>
+                        <X />
+                        Cancel
                     </Button>
                 </div>
             </CardContent>
@@ -86,13 +118,13 @@ export function FriendRequests()
         fetchRequests();
     }, []);
 
-    async function handleAccept(friendshipId)
+    async function runAction(friendshipId, action)
     {
         setBusyId(friendshipId);
         setActionError(null);
         try
         {
-            await acceptRequest(friendshipId);
+            await action(friendshipId);
             setRequests((current) => current.filter((r) => r.id !== friendshipId));
         }
         catch (e)
@@ -105,18 +137,22 @@ export function FriendRequests()
         }
     }
 
+    const handleAccept = (friendshipId) => runAction(friendshipId, acceptRequest);
+    const handleDecline = (friendshipId) => runAction(friendshipId, declineRequest);
+
     function renderContent()
     {
         if (loading) return <Message>Loading...</Message>;
         if (error) return <Message className="text-destructive">{error}</Message>;
         if (requests.length === 0) return <Message>No pending requests.</Message>;
         return (
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
                 {requests.map((request) => (
                     <RequestCard
                         key={request.id}
                         request={request}
                         onAccept={handleAccept}
+                        onDecline={handleDecline}
                         busy={busyId === request.id}
                     />
                 ))}

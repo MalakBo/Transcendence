@@ -125,11 +125,31 @@ export async function listFriends(req, res)
     }
 }
 
-export async function removeFriend(req, res)
+export async function declineRequest(req, res)
 {
     try
     {
         const friendship = await friendshipService.findFriendship(req.params.id);
+
+        if (!friendship)
+            return sendError(res, 404, "Request not found");
+        if (friendship.receiverId !== req.user.id || friendship.status !== "PENDING")
+            return sendError(res, 403, "You cannot decline this request");
+
+        await friendshipService.removeFriend(friendship.id);
+        return sendSuccess(res, 200, {});
+    }
+    catch(error)
+    {
+        return serverError(res, error);
+    }
+}
+
+export async function removeFriend(req, res)
+{
+    try
+    {
+        const friendship = await friendshipService.findFriendshipBetween(req.user.id, req.params.userId);
 
         if (!friendship)
             return sendError(res, 404, "Friendship not found");
@@ -142,6 +162,37 @@ export async function removeFriend(req, res)
 
         await friendshipService.removeFriend(friendship.id);
         return sendSuccess(res, 200, { message: "Friend removed successfully" });
+    }
+    catch (error)
+    {
+        return serverError(res, error);
+    }
+}
+
+export async function getRelationship(req, res)
+{
+    try
+    {
+        const friendship = await friendshipService.findFriendshipBetween(req.user.id, req.params.userId);
+
+        if (!friendship)
+            return sendSuccess(res, 200, { friendship: null });
+
+        if (req.params.userId === req.user.id)
+            return sendError(res, 400, "That is your own profile");
+
+        const sender = await friendshipService.findUser(friendship.senderId);
+        const receiver = await friendshipService.findUser(friendship.receiverId);
+
+        return sendSuccess(res, 200, {
+            friendship: {
+                id: friendship.id,
+                status: friendship.status,
+                sentByMe: friendship.senderId === req.user.id,
+                sender: { id: sender.id, name: sender.name },
+                receiver: { id: receiver.id, name: receiver.name }
+            }
+        });
     }
     catch (error)
     {

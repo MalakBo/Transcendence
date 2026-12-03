@@ -13,11 +13,10 @@ export async function userRequests()
     return response.data.receivedRequests;
 }
 
-export async function acceptRequest(friendshipId)
+export async function friendshipWith(userId)
 {
-    return await apiRequest(`/friends/${friendshipId}/accept`, {
-        method: "PUT"
-    });
+    const response = await apiRequest(`/friends/with/${userId}`);
+    return response.data.friendship;
 }
 
 export async function sendRequest(receiverId)
@@ -25,5 +24,26 @@ export async function sendRequest(receiverId)
     return await apiRequest("/friends", {
         method: "POST",
         body: { receiverId }
+    });
+}
+
+export async function acceptRequest(friendshipId)
+{
+    return await apiRequest(`/friends/${friendshipId}/accept`, {
+        method: "PUT"
+    });
+}
+
+export async function declineRequest(friendshipId)
+{
+    return await apiRequest(`/friends/${friendshipId}/decline`, {
+        method: "DELETE"
+    });
+}
+
+export async function removeRequest(userId)
+{
+    return await apiRequest(`/friends/${userId}`, {
+        method: "DELETE"
     });
 }

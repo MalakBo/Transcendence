@@ -3,11 +3,7 @@ import { db } from "../auth/auth.config.db.js";
 
 export async function findUser(userId)
 {
-    const user = await db.orm.public.User
-        .whereUnique({ id: userId })
-        .first();
-
-    return user;
+    return await db.orm.public.User.where({ id: userId }).first();
 }
 
 export async function findFriendship(friendshipId)
@@ -30,24 +26,25 @@ export function canBeFriends(sender, receiver)
     return true;
 }
 
-export async function AreTheyFriendsBefore(senderId, receiverId)
+export async function findFriendshipBetween(userA, userB)
 {
-    const bond = await db.orm.public.Friendship
+    return await db.orm.public.Friendship
         .where((friendship) => or(
             and(
-                friendship.senderId.eq(senderId),
-                friendship.receiverId.eq(receiverId)
+                friendship.senderId.eq(userA),
+                friendship.receiverId.eq(userB)
             ),
             and(
-                friendship.senderId.eq(receiverId),
-                friendship.receiverId.eq(senderId)
+                friendship.senderId.eq(userB),
+                friendship.receiverId.eq(userA)
             )
         ))
         .first();
+}
 
-    if (bond)
-        return true;
-    return false;
+export async function AreTheyFriendsBefore(senderId, receiverId)
+{
+    return (await findFriendshipBetween(senderId, receiverId)) !== null;
 }
 
 export async function getUserFriend(userId)

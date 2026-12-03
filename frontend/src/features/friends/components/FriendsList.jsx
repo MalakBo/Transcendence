@@ -1,15 +1,46 @@
-import { User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
+import { Button } from "../../../components/ui/button";
 import { Card, CardContent } from "../../../components/ui/card";
-import { IconLink, getInitials } from "./PageLayout";
+import { getInitials } from "./PageLayout";
+
+function profilePath(userId)
+{
+    return `/profile/${userId}`;
+}
+
+function chatPath(userId)
+{
+    // TODO: fill the chat link here
+    return "";
+}
 
 function FriendCard({ friend })
 {
+    const navigate = useNavigate();
     const { id, name, email, avatarUrl } = friend;
 
+    function openProfile()
+    {
+        navigate(profilePath(id));
+    }
+
+    function handleKeyDown(event)
+    {
+        if (event.key === "Enter" && event.target === event.currentTarget)
+            openProfile();
+    }
+
     return (
-        <Card className="w-full sm:w-80">
+        <Card
+            role="link"
+            tabIndex={0}
+            className="w-full cursor-pointer transition-colors hover:bg-muted/50"
+            onClick={openProfile}
+            onKeyDown={handleKeyDown}
+        >
             <CardContent className="flex items-center gap-3 p-4">
                 <Avatar>
                     <AvatarImage src={avatarUrl} alt={name} />
@@ -19,7 +50,17 @@ function FriendCard({ friend })
                     <span className="truncate font-medium">{name}</span>
                     <span className="truncate text-sm text-muted-foreground">{email}</span>
                 </div>
-                <IconLink to={`/profile/${id}`} label="View profile" icon={User} />
+                <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Open conversation"
+                    title="Open conversation"
+                >
+                    <Link to={chatPath(id)} onClick={(event) => event.stopPropagation()}>
+                        <MessageCircle className="size-5" />
+                    </Link>
+                </Button>
             </CardContent>
         </Card>
     );
@@ -28,7 +69,7 @@ function FriendCard({ friend })
 export function FriendsList({ friends })
 {
     return (
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
             {friends.map((friend) => (
                 <FriendCard key={friend.id} friend={friend} />
             ))}

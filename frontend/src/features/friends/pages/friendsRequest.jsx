@@ -1,30 +1,61 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Check, User, Users } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
+import { Button } from "../../../components/ui/button";
+import { Card, CardContent } from "../../../components/ui/card";
 import { userRequests, acceptRequest } from "../services/friendshipService";
+import { Page, IconLink, getInitials } from "../components/PageLayout";
 
-function RequestItem({ request, onAccept, busy })
+function RequestCard({ request, onAccept, busy })
 {
-    const { name, avatarUrl } = request.sender;
+    const { id, name, email, avatarUrl } = request.sender;
 
     return (
-        <li className="flex items-center gap-3 rounded-lg border p-3">
-            {avatarUrl ? (
-                <img src={avatarUrl} alt={name} className="h-10 w-10 rounded-full object-cover" />
-            ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-semibold">
-                    {name.slice(0, 2).toUpperCase()}
+        <Card className="w-full sm:w-80">
+            <CardContent className="flex items-center gap-3 p-4">
+                <Avatar>
+                    <AvatarImage src={avatarUrl} alt={name} />
+                    <AvatarFallback>{getInitials(name)}</AvatarFallback>
+                </Avatar>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{name}</span>
+                    <span className="truncate text-sm text-muted-foreground">{email}</span>
                 </div>
-            )}
-            <span className="flex-1">{name}</span>
-            <button
-                className="rounded-md border px-3 py-1 disabled:opacity-50"
-                disabled={busy}
-                onClick={() => onAccept(request.id)}
-            >
-                Accept
-            </button>
-        </li>
+                <div className="flex items-center">
+                    <IconLink to={`/profile/${id}`} label="View profile" icon={User} />
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Accept request"
+                        title="Accept request"
+                        disabled={busy}
+                        onClick={() => onAccept(request.id)}
+                    >
+                        <Check className="size-5" />
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
     );
+}
+
+function BackToFriendsLink()
+{
+    return (
+        <Button asChild variant="outline" size="sm">
+            <Link to="/friends">
+                <Users />
+                Back to friends
+            </Link>
+        </Button>
+    );
+}
+
+function Message({ children, className = "text-muted-foreground" })
+{
+    return <p className={`text-center ${className}`}>{children}</p>;
 }
 
 export function FriendRequests()
@@ -74,27 +105,29 @@ export function FriendRequests()
         }
     }
 
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>{error}</p>;
+    function renderContent()
+    {
+        if (loading) return <Message>Loading...</Message>;
+        if (error) return <Message className="text-destructive">{error}</Message>;
+        if (requests.length === 0) return <Message>No pending requests.</Message>;
+        return (
+            <div className="flex flex-wrap justify-center gap-3">
+                {requests.map((request) => (
+                    <RequestCard
+                        key={request.id}
+                        request={request}
+                        onAccept={handleAccept}
+                        busy={busyId === request.id}
+                    />
+                ))}
+            </div>
+        );
+    }
 
     return (
-        <section>
-            <h2 className="mb-4 text-2xl font-semibold">Friend requests</h2>
-            {actionError && <p className="mb-2 text-red-600">{actionError}</p>}
-            {requests.length === 0 ? (
-                <p>No pending requests.</p>
-            ) : (
-                <ul className="space-y-2">
-                    {requests.map((request) => (
-                        <RequestItem
-                            key={request.id}
-                            request={request}
-                            onAccept={handleAccept}
-                            busy={busyId === request.id}
-                        />
-                    ))}
-                </ul>
-            )}
-        </section>
+        <Page title="Friend requests" action={<BackToFriendsLink />}>
+            {actionError && <p className="mb-3 text-center text-sm text-destructive">{actionError}</p>}
+            {renderContent()}
+        </Page>
     );
 }

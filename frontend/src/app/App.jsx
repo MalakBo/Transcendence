@@ -19,6 +19,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
+import { SendRequestButton } from "../features/friends/components/sendRequestButton";
+
 function Placeholder({ title }) {
     return (
         <main>
@@ -40,21 +42,20 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
                 <Route path="*" element={<Placeholder title="Page not found" />} />
-                <Route element={<AppLayout />}> 
+                <Route element={<AppLayout />}>
                     {/* add navbar to your page  */}
-                    <Route path="/friends" element={<ListFriends />} />
-                    <Route path="/requests" element={<FriendRequests />} />
-                    <Route path="/chat" element={<Placeholder title="Chat" />} />
-                    <Route path="/providers/:id" element={<ProviderDetailPage />} />
-
-                    {/* Provider + organizer */}
-                    {/* to be changed */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
+                        <Route path="/friends" element={<ListFriends />} />
+                        <Route path="/friends/requests" element={<FriendRequests />} />
+                        <Route path="/chat" element={<Placeholder title="Chat" />} />
                         <Route path="/bookings" element={<BookingsPage />} />
+
+                        <Route path="/send" element={<SendRequestButton />} />
                     </Route>
 
                     {/* Provider only */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
+                        <Route path="/providers/:id" element={<ProviderDetailPage />} />                  
                         <Route path="/" element={<Navigate to="/events" replace />} />
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />

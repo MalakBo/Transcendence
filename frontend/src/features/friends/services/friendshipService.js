@@ -16,6 +16,14 @@ export async function userRequests()
 export async function acceptRequest(friendshipId)
 {
     return await apiRequest(`/friends/${friendshipId}/accept`, {
-        method: "PATCH"
+        method: "PUT"
+    });
+}
+
+export async function sendRequest(receiverId)
+{
+    return await apiRequest("/friends", {
+        method: "POST",
+        body: { receiverId }
     });
 }

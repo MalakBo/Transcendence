@@ -1,5 +1,5 @@
-import { Message, MessageContent } from "../../../../components/ui/message";
-import { Bubble, BubbleContent } from "../../../../components/ui/bubble";
+import { Message, MessageContent } from "../../../components/ui/message";
+import { Bubble, BubbleContent } from "../../../components/ui/bubble";
 import {
   MessageScrollerProvider,
   MessageScroller,
@@ -7,7 +7,7 @@ import {
   MessageScrollerContent,
   MessageScrollerItem,
   MessageScrollerButton,
-} from "../../../../components/ui/message-scroller";
+} from "../../../components/ui/message-scroller";
 
 export default function MessagePanel({ messages, myId }) {
   return (

@@ -57,10 +57,10 @@ model User {
   avatarUrl    String?
   role         Role
   isActive     Boolean @default(true)
-
+  emailVerified   Boolean   @default(false) @map("email_verified")
   createdAt DateTime @default(now())
   updatedAt temporal.updatedAt()
-
+  emailVerifiedAt DateTime? @map("email_verified_at")
   // Relations
   providerProfile  ProviderProfile?
   events           Event[]
@@ -68,8 +68,22 @@ model User {
   organizerReviews Review[] @relation("OrganizerReviews")
   sentFriendRequests      Friendship[] @relation("SentFriendRequests")
   receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
+  emailVerification EmailVerification?
 }
 
+model EmailVerification {
+  id         String   @id @default(uuid())
+  userId     String   @unique @map("user_id")
+  codeHash   String   @map("code_hash")
+  expiresAt  DateTime @map("expires_at")
+  attempts   Int      @default(0)
+  lastSentAt DateTime @map("last_sent_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verifications")
+}
 
 // ======================================================
 // PROVIDER PROFILES

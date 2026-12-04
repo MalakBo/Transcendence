@@ -9,5 +9,3 @@ router.get("/conversations/:id/messages", auth, c.messages);
 router.post("/conversations", auth, c.open);
 
 export default router;
-
-export default router;

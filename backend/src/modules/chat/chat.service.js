@@ -1,5 +1,5 @@
 import { db } from "../../prisma/db.ts";
-import { AreTheyFriendsBefore } from "../friendships/friendship.service.js";
+import { AreTheyFriendsBefore } from "../friendship/friendship.service.js";
 
 const Conversations = db.orm.public.Conversation;
 const Messages = db.orm.public.Message;

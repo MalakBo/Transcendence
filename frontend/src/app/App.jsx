@@ -4,6 +4,11 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
 import { MyEvents } from "../features/events/components/MyEvents.jsx";
+import { CreateEvent } from "../features/events/components/createEvent.jsx"
+import { OrganizerProfile } from "../features/events/components/getprofile.jsx"
+import { EditProfile } from "../features/events/components/editProfile.jsx"
+import { EditEvent } from "../features/events/components/editEvent.jsx"
+import { ViewEvent } from "../features/events/components/viewEvent.jsx"
 
 import BookingsPage from "../features/bookings/pages/BookingsPage";
 import BookingRequestPage from "../features/bookings/pages/BookingRequestPage";
@@ -12,6 +17,7 @@ import ProviderListPage from "../features/providers/pages/ProviderListPage";
 import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
+
 
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -50,7 +56,7 @@ export default function App() {
       {/* Provider and admin routes */}
       <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ADMIN"]} />}>
         <Route path="/" element={<Navigate to="/events" replace />} />
-        <Route path="/events" element={<EventListPage />} />
+        {/* <Route path="/events" element={<EventListPage />} /> */}
       </Route>
 
       {/* Provider-only routes */}
@@ -60,10 +66,15 @@ export default function App() {
 
       {/* Organizer and admin routes */}
       <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]} />}>
-        <Route path="/my-events" element={<MyEvents />} />
+        <Route path="organizer/my-events" element={<MyEvents />} />
+        <Route path="/create-event" element={<CreateEvent />} />
         <Route path="/services" element={<ProviderListPage />} />
+        <Route path="/organizer/me" element={<OrganizerProfile />} />
+        <Route path="/organizer/edit-profile" element={<EditProfile />} />
+        <Route path="/organizer/edit-event" element={<EditEvent />} />
+        <Route path="/events" element={<EventListPage />} />
+        <Route path="/view-event/:id" element={<ViewEvent />} />
       </Route>
-
       {/* Provider directory */}
       <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>
         <Route path="/providers" element={<ProviderListPage />} />

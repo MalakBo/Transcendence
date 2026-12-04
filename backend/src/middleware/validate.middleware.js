@@ -7,18 +7,18 @@ export default function checkEvent(req, res, next) {
         const { eventDate } = req.body;
         const date = new Date(eventDate).getTime();
         if (typeof eventDate !== "string" || !eventDate.trim() ||
-            Number.isNaN(date) || date < Date.now() + 24 * 3600 * 1000)
+            Number.isNaN(date) || date < Date.now())
             throw new Error("bad request");
-        if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
-            throw new Error("bad request");
-        if (req.body.budget < 0 || req.body.guestCount <= 0)
-            throw new Error("bad request");
+        // if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
+        //     throw new Error("bad request");
+        // if (req.body.budget < 0 || req.body.guestCount <= 0)
+        //     throw new Error("bad request");
         next();
     }
     catch(error)
     {
         return res.status(400).json({
-            message : error.message
+            message : "Event date must be in the future."
         });
     }
 }
@@ -53,8 +53,8 @@ export function checkData(req, res, next) {
             if (!isNonemptyString(req.body.name))
                 throw new Error("bad request");
         }
-        if (req.body.number !== undefined) {
-            if (!isNonemptyString(req.body.number) || !isValideNumder(req.body.number))
+        if (req.body.phone !== undefined) {
+            if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
                 throw new Error("bad request");
         }
         if (req.body.avatarUrl !== undefined) {

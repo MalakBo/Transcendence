@@ -6,12 +6,12 @@ export const createEvent = async (req, res) => {
         const createdEvent = await createEventService(req.body, req.user.id);
         res.status(201).json(createdEvent);
     }
-    catch (error)
-    {
-        res.status(400).json({
-            message : error.message
-        });
-    }
+    catch (error) {
+    console.error("Create event failed:", error);
+    return res.status(400).json({
+        message: error.message
+    });
+}
 }
 export const getEvent = async (req, res) => {
     try

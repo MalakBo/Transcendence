@@ -5,7 +5,6 @@ import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
 
 export default function EventListPage() {
-    const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
@@ -14,6 +13,7 @@ export default function EventListPage() {
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [page, setPage] = useState(1);
+    const [events, setEvents] = useState([]);
 
     useEffect(() => {
         let cancelled = false;

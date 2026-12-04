@@ -1897,6 +1897,21 @@
                   "namespace": "public"
                 }
               },
+              "receivedNotifications": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipientId"
+                  ]
+                },
+                "to": {
+                  "model": "Notification",
+                  "namespace": "public"
+                }
+              },
               "sentFriendRequests": {
                 "cardinality": "1:N",
                 "on": {

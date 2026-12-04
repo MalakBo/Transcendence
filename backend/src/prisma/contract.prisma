@@ -74,6 +74,9 @@ model User {
   organizerReviews Review[] @relation("OrganizerReviews")
   sentFriendRequests      Friendship[] @relation("SentFriendRequests")
   receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
+
+  // notifications
+  receivedNotifications Notification[]
 }
 
 

@@ -959,6 +959,7 @@ export namespace Models {
     organizerReviews: public_Review[];
     providerProfile: public_ProviderProfile | null;
     receivedFriendRequests: public_Friendship[];
+    receivedNotifications: public_Notification[];
     sentFriendRequests: public_Friendship[];
     readonly [RelationKeys]?:
       | 'events'
@@ -966,6 +967,7 @@ export namespace Models {
       | 'organizerReviews'
       | 'providerProfile'
       | 'receivedFriendRequests'
+      | 'receivedNotifications'
       | 'sentFriendRequests';
   };
 }
@@ -3216,6 +3218,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['receiverId'];
+                };
+              };
+              readonly receivedNotifications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Notification';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['recipientId'];
                 };
               };
               readonly sentFriendRequests: {

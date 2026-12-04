@@ -39,6 +39,10 @@ enum BookingStatus {
   COMPLETED
 }
 
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
 
 // ======================================================
 // USERS
@@ -62,6 +66,8 @@ model User {
   events           Event[]
   messages         Message[]
   organizerReviews Review[] @relation("OrganizerReviews")
+  sentFriendRequests      Friendship[] @relation("SentFriendRequests")
+  receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
 }
 
 
@@ -256,6 +262,7 @@ model Booking {
   updatedAt temporal.updatedAt()
 
   // Relations
+  //conversation Conversation?
   review       Review?
 
   @@index([eventId])
@@ -338,4 +345,25 @@ model Review {
   updatedAt temporal.updatedAt()
 
   @@index([providerId])
+}
+
+model Friendship {
+  id String @id @default(uuid())
+
+  senderId String
+  sender   User
+    @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiverId String
+  receiver   User
+    @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  status FriendshipStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
 }

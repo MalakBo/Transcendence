@@ -7,7 +7,6 @@ import {
     TabsContent
 } from "@/components/ui/tabs";
 import { useState, useEffect } from "react";
-// import { apiRequest } from "@/services/api";
 import { getMyEvents, getUpComingEvents, getPastEvents } from "../services/eventService";
 
 
@@ -15,23 +14,26 @@ export function MyEvents () {
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
     const [pastEvents, setPastEvents] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect (() => {
-        // try
-        // {
             const loadEvents = async () => {
-                const allEvents = await getMyEvents();
-                const upCominEveents = await getUpComingEvents();
-                const pastEvents = await getPastEvents();
-        
-                setEvents(allEvents);
-                setUpcomingEvents(upCominEveents);
-                setPastEvents(pastEvents);
-        // }
-        // catch (error)
-        // {
-
-        // }
+                try
+                {
+                    const allEvents = await getMyEvents();
+                    const upCominEveents = await getUpComingEvents();
+                    const pastEvents = await getPastEvents();
+                    setEvents(allEvents);
+                    setUpcomingEvents(upCominEveents);
+                    setPastEvents(pastEvents);
+                }
+                catch (error) {
+                    setError(error.message);
+                }
+                finally {
+                    setLoading(false);
+                }
         };
         loadEvents();
     }, [])

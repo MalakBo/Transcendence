@@ -6,11 +6,21 @@ import { getProfile } from "../services/eventService.js";
 
 export function OrganizerProfile () {
     const [profileInfo, setProfile] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     
         useEffect (() => {
             const loadProfile = async () => {
-                const profile = await getProfile();
-                setProfile(profile);
+                try {
+                    const profile = await getProfile();
+                    setProfile(profile);
+                }
+                catch(error) {
+                    setError(error.message);
+                }
+                finally {
+                    setLoading(false);
+                }
             }
             loadProfile();
         },[]);

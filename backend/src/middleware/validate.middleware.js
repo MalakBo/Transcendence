@@ -8,17 +8,19 @@ export default function checkEvent(req, res, next) {
         const date = new Date(eventDate).getTime();
         if (typeof eventDate !== "string" || !eventDate.trim() ||
             Number.isNaN(date) || date < Date.now())
-            throw new Error("bad request");
-        // if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
-        //     throw new Error("bad request");
-        // if (req.body.budget < 0 || req.body.guestCount <= 0)
-        //     throw new Error("bad request");
+            throw new Error("Event date must be in the future.");
+        if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
+            throw new Error("invalide title.");
+        if (req.body.budget < 0)
+            throw new Error("the budget must be positif.");
+        if (req.body.guestCount <= 0)
+            throw new Error("the number of guest must be more than 0.");
         next();
     }
     catch(error)
     {
         return res.status(400).json({
-            message : "Event date must be in the future."
+            message : error.message
         });
     }
 }
@@ -51,15 +53,15 @@ export function checkData(req, res, next) {
     {
         if (req.body.name !== undefined) {
             if (!isNonemptyString(req.body.name))
-                throw new Error("bad request");
+                throw new Error("invalide name");
         }
         if (req.body.phone !== undefined) {
             if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
-                throw new Error("bad request");
+                throw new Error("the number phone must be 06X XXX XXXX");
         }
         if (req.body.avatarUrl !== undefined) {
             if (!isNonemptyString(req.body.avatarUrl) || !isValidAvatarUrl(req.body.avatarUrl))
-                    throw new Error("bad request");
+                    throw new Error("invalide avatar");
         }
         next();
     }
@@ -70,4 +72,31 @@ export function checkData(req, res, next) {
         });
     }
 
+}
+
+export function checkUpdateEvent(req, res, next) {
+    try {
+        const { title, eventType, location, eventDate, budget, guestCount } = req.body;
+        if (title !== undefined && !isNonemptyString(title))
+            throw new Error("Invalid title.");
+        if (eventType !== undefined && !isNonemptyString(eventType))
+            throw new Error("Invalid event type.");
+        if (location !== undefined && !isNonemptyString(location))
+            throw new Error("Invalid location.");
+        if (eventDate !== undefined) {
+            const date = new Date(eventDate).getTime();
+            if (typeof eventDate !== "string" || !eventDate.trim() || Number.isNaN(date) || date < Date.now())
+                throw new Error("Event date must be in the future.");
+        }
+        if (budget !== undefined && (budget === "" || !Number.isFinite(Number(budget)) || Number(budget) < 0))
+            throw new Error("The budget must be positive.");
+        if (guestCount !== undefined && (!Number.isInteger(Number(guestCount)) || Number(guestCount) <= 0))
+            throw new Error("The number of guests must be more than 0.");
+        next();
+    }
+    catch(error) {
+        return res.status(400).json({
+            message: error.message
+        });
+    }
 }

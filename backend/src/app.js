@@ -53,7 +53,6 @@ app.use("/auth", authRoutes);
 app.use("/api/providers", providerRoutes);
 app.use("/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
-app.use("/api/organiser", organiserRoutes);
 
 
 export default app;

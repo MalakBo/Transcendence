@@ -66,12 +66,12 @@ export default function App() {
 
       {/* Organizer and admin routes */}
       <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "ADMIN"]} />}>
-        <Route path="organizer/my-events" element={<MyEvents />} />
-        <Route path="/create-event" element={<CreateEvent />} />
-        <Route path="/services" element={<ProviderListPage />} />
-        <Route path="/organizer/me" element={<OrganizerProfile />} />
+        <Route path="organizer/my-events" element={<MyEvents />} /> {/*check done*/}
+        <Route path="/create-event" element={<CreateEvent />} /> 
+        <Route path="/services" element={<ProviderListPage />} /> {/*check done*/}
+        <Route path="/organizer/me" element={<OrganizerProfile />} /> {/*check done*/}
         <Route path="/organizer/edit-profile" element={<EditProfile />} />
-        <Route path="/organizer/edit-event" element={<EditEvent />} />
+        <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
         <Route path="/events" element={<EventListPage />} />
         <Route path="/view-event/:id" element={<ViewEvent />} />
       </Route>

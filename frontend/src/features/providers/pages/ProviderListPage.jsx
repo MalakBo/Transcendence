@@ -51,13 +51,10 @@ export default function ProviderListPage() {
                 }
             } catch (err) {
                 if(!cancelled) 
-                {
                     setError(err.message || "Failed to load providers.");
-                }
             } finally {
-                if(!cancelled) {
+                if(!cancelled)
                     setLoading(false);
-                }
             }
         }
         loadProviders();

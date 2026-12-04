@@ -5,13 +5,25 @@ import { useParams } from "react-router-dom";
 
 
 export function EditEvent () {
-    // const { id } = useParams();
+    const { id } = useParams();
     const navigate = useNavigate();
     const [eventInfo, setEventInfo] = useState({});
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     async function handleSubmet(event) {
         event.preventDefault();
-        await PatchEvent(eventInfo);
+        setLoading(true);
+        setError(null);
+        try {
+            await PatchEvent(eventInfo, id);
+        }
+        catch(error) {
+            setError(error.message);
+        }
+        finally {
+            setLoading(false);
+        }
     }
 
     return (

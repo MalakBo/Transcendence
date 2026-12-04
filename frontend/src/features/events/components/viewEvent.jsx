@@ -7,11 +7,21 @@ import { useParams } from "react-router-dom";
 export function ViewEvent () {
     const { id } = useParams();
     const [eventDetail, setEventDetail] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     useEffect (() => {
         const loadEvents = async () => {
-            const Event = await getMyEvents(id);
-            console.log("heereeeee");
-            setEventDetail(Event);
+            try {
+                const Event = await getMyEvents(id);
+                console.log("heereeeee");
+                setEventDetail(Event);
+            }
+            catch (error) {
+                setError(error.message);
+            }
+            finally {
+                setLoading(false);
+            }
         }
         loadEvents();
     }, [id]);

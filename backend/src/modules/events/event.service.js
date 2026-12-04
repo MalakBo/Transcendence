@@ -43,8 +43,16 @@ export const updatedEventService = async (userId, eventId, data) => {
             throw Error("bad request");
     }
     const event = db.orm.public.Event;
-    const updatedEvent = await event.where({id: eventId, organizerId: userId}).update(data);
-    return updatedEvent;
+
+    const existingEvent = await event.where({
+        id: eventId,
+        organizerId: userId
+    }).first();
+    if (!existingEvent)
+        throw Error("Event not found");
+
+    await event.where({id: eventId, organizerId: userId}).update(data);
+    return "The event has been updated successfully.";
 }
 
 export const deletedEeventSErvice = async (userId, eventId) => {

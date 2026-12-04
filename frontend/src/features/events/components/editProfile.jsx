@@ -5,18 +5,22 @@ import { patchProfile } from "../services/updateProfile.js";
 export function EditProfile () {
     const navigate = useNavigate(); // React hook
     const [profileInfo, setProfileInfo] = useState({});
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     async function handleSubmet(event) {
-        console.log("Submit clicked");
-        console.log("Data being sent:", profileInfo);
+        event.preventDefault();
+        setLoading(true);
+        setError(null);
         try{
-            event.preventDefault();
-            await patchProfile(
-                profileInfo
-            );
+            await patchProfile(profileInfo);
+            navigate("/events");
         }
-        catch(error){
-            console.log("i catch this error", error);
+        catch (error) {
+            setError(error.message);
+        }
+        finally {
+            setLoading(false);
         }
     }
     return (

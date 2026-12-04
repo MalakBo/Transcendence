@@ -12,7 +12,7 @@
 
 :root {
   /* Colors */
-  --background: oklch(1 0 0);
+  --background: #F7F4F0;
   --foreground: oklch(0.145 0 0);
 
   --surface: #f7f7f7;

@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { Camera, ChevronLeft, ChevronRight, ImagePlus, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { getImageUrl } from "@/services/api";
+
+const priceSuffix = { FIXED: "fixed price", PER_HOUR: "/ hour", PER_GUEST: "/ guest", CUSTOM: "custom pricing" };
+const priceFormat = new Intl.NumberFormat("en-MA", { maximumFractionDigits: 2 });
+
+export default function ProviderServices({ services, categories, isOwner, onEdit, onPhoto, onDelete, onAdd }) {
+    const [carouselRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: "auto", containScroll: "trimSnaps" });
+    const [pagination, setPagination] = useState({ index: 0, count: 0, prev: false, next: false });
+    useEffect(() => {
+        if (!api) return;
+        function sync() {
+            setPagination({ index: api.selectedScrollSnap(), count: api.scrollSnapList().length, prev: api.canScrollPrev(), next: api.canScrollNext() });
+        }
+        sync();
+        api.on("select", sync);
+        api.on("reInit", sync);
+        return () => { api.off("select", sync); api.off("reInit", sync); };
+    }, [api]);
+
+    if (!services.length) return (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-[#ded5d8] bg-[#fcfbfb] px-5 py-12 text-center">
+            <ImagePlus className="size-8 stroke-[1.3] text-[#9b8189]" />
+            <p className="font-medium text-[#30282b]">{isOwner ? "Show clients what you offer" : "No services listed yet"}</p>
+            {isOwner && <><p className="text-sm text-neutral-600">Add your first service to build your business portfolio.</p><Button type="button" variant="outline" className="provider-secondary mt-1" onClick={onAdd}>Add your first service</Button></>}
+        </div>
+    );
+
+    return (
+        <div>
+            <div className="mb-4 flex justify-end gap-2">
+                {pagination.count > 1 && <>
+                    <Button type="button" size="icon" variant="outline" className="provider-secondary rounded-full" onClick={() => api?.scrollPrev()} disabled={!pagination.prev} aria-label="Previous services"><ChevronLeft className="size-4" /></Button>
+                    <Button type="button" size="icon" variant="outline" className="provider-secondary rounded-full" onClick={() => api?.scrollNext()} disabled={!pagination.next} aria-label="Next services"><ChevronRight className="size-4" /></Button>
+                </>}
+            </div>
+            <div className="overflow-hidden" ref={carouselRef} aria-label="Services carousel">
+                <div className="-ml-4 flex touch-pan-y">
+                    {services.map(service => {
+                        const category = categories.find(item => item.id === service.categoryId);
+                        return (
+                            <div key={service.id} className="min-w-0 shrink-0 grow-0 basis-full pl-4 sm:basis-1/2 lg:basis-1/3">
+                                <article className="flex h-full flex-col overflow-hidden rounded-xl border border-[#e6e0e2] bg-white">
+                                    <div className="aspect-[16/10] overflow-hidden bg-[#f5f1f2]">
+                                        {service.imageUrl ? <img src={getImageUrl(service.imageUrl)} alt={service.name} loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full flex-col items-center justify-center gap-2 text-[#96878c]"><ImagePlus className="size-8 stroke-[1.3]" /><span className="text-xs">No service photo</span></div>}
+                                    </div>
+                                    <div className="flex flex-1 flex-col gap-2 p-4">
+                                        {category && <p className="text-xs font-medium tracking-wide text-[#78666d]">{category.name}</p>}
+                                        <h3 className="break-words !text-lg !font-semibold text-[#242124]">{service.name || "Service"}</h3>
+                                        {service.description && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">{service.description}</p>}
+                                        {service.price != null && <p className="mt-auto pt-2"><span className="font-semibold text-[#65152d]">{priceFormat.format(Number(service.price))} MAD</span><span className="ml-2 text-xs text-neutral-600">{priceSuffix[service.pricingType]}</span></p>}
+                                    </div>
+                                    {isOwner && <div className="flex flex-wrap gap-x-3 gap-y-2 border-t border-[#e6e0e2] px-4 py-3 text-xs">
+                                        <button type="button" className="inline-flex items-center gap-1.5 text-neutral-700 hover:text-[#65152d]" onClick={() => onPhoto(service)}><Camera className="size-3.5" /> Change photo</button>
+                                        <button type="button" className="inline-flex items-center gap-1.5 text-neutral-700 hover:text-[#65152d]" onClick={() => onEdit(service)}><Pencil className="size-3.5" /> Edit</button>
+                                        <button type="button" className="inline-flex items-center gap-1.5 text-red-700 hover:text-red-900" onClick={() => onDelete(service)}><Trash2 className="size-3.5" /> Delete</button>
+                                    </div>}
+                                </article>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+            {pagination.count > 1 && <div className="mt-4 flex items-center justify-center gap-2">{Array.from({ length: pagination.count }, (_, i) => <button key={i} type="button" aria-label={`Go to services page ${i + 1}`} aria-current={pagination.index === i ? "true" : undefined} className={`flex size-7 items-center justify-center rounded-full focus-visible:outline-[#65152d]`} onClick={() => api?.scrollTo(i)}><span className={`h-2 rounded-full transition-all ${pagination.index === i ? "w-5 bg-[#65152d]" : "w-2 bg-[#d8cbd0]"}`} /></button>)}</div>}
+        </div>
+    );
+}

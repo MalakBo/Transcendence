@@ -86,6 +86,8 @@ model ProviderProfile {
   description  String?
   location     String
   websiteUrl   String?
+  logoUrl      String?
+  coverUrl     String?
   verified     Boolean @default(false)
 
   createdAt DateTime @default(now())
@@ -134,6 +136,7 @@ model ProviderService {
 
   name        String
   description String?
+  imageUrl    String?
 
   price       Decimal
   pricingType PricingType

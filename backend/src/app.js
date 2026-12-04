@@ -12,9 +12,11 @@ import 'temporal-polyfill/full/global'
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
-//chat
+// chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+// photos
+import { PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 
 const app = express();
 
@@ -26,6 +28,16 @@ app.use(cors({
 // thats what enables express to parse incoming JSON into req.body
 app.use(cookieParser());
 app.use(express.json());
+// Serve public provider photos
+app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, {
+  dotfiles: "deny",
+  index: false,
+  redirect: false,
+  maxAge: "1d",
+  setHeaders: (res) => {
+    res.setHeader("X-Content-type-Options", "nosniff");
+  },
+}));
 // by basma
 app.use("/api/bookings", bookingRoutes);
 

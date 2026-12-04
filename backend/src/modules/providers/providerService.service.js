@@ -1,5 +1,6 @@
 
 import { db } from "../../prisma/db.ts";
+import { deleteProviderPhoto } from "./providerPhoto.service.js";
 
 // Pricing types defined in contract.prisma
 const allowedPricingTypes = [
@@ -156,6 +157,7 @@ export async function getProviderServices(providerId) {
       "categoryId",
       "name",
       "description",
+      "imageUrl",
       "price",
       "pricingType",
       "isActive",
@@ -297,7 +299,7 @@ export async function deleteProviderService(
   // 3. Check service exists under this provider
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
-    .select("id")
+    .select("id", "imageUrl")
     .first();
 
   if (!service) {
@@ -308,7 +310,12 @@ export async function deleteProviderService(
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
-
+  try {
+    // 5. Clean up the service photo if it exists
+    await deleteProviderPhoto(service.imageUrl);
+  } catch (error) {
+    console.error("Deleted service photo cleanup error:", error);
+  }
   return { status: "success" };
 }
 export async function getServiceCategories() {

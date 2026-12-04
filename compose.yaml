@@ -27,9 +27,11 @@ services:
       ADMIN_NAME: ${ADMIN_NAME}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      UPLOAD_DIR: /app/uploads
     volumes:
       - ./backend:/app
       - /app/node_modules
+      - uploads_data:/app/uploads
     command: npm run dev
 
   frontend:
@@ -48,3 +50,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:

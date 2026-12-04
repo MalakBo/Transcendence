@@ -1,0 +1,177 @@
+/* Scoped EventMatch provider theme. No global/auth/layout overrides. */
+.provider-page,
+.provider-dialog,
+.provider-form {
+    color-scheme: light;
+    --background: #fff;
+    --foreground: #242124;
+    --card: #fff;
+    --card-foreground: #242124;
+    --popover: #fff;
+    --popover-foreground: #242124;
+    --primary: #65152d;
+    --primary-foreground: #fff;
+    --secondary: #f6f2f3;
+    --secondary-foreground: #65152d;
+    --muted: #f6f2f3;
+    --muted-foreground: #6d6366;
+    --accent: #f7eff2;
+    --accent-foreground: #65152d;
+    --border: #e6e0e2;
+    --input: #d9d2d5;
+    --ring: #65152d;
+    --destructive: #b91c1c;
+    background-color: #fff;
+    color: #242124;
+}
+.provider-page .provider-display,
+.provider-form .provider-display,
+.provider-dialog .provider-dialog-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+    color: #242124;
+}
+.provider-dialog.provider-dialog {
+    background: #fff;
+    border: 1px solid #e6e0e2;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 80px rgb(36 20 25 / 14%);
+}
+.provider-dialog .provider-dialog-title { font-size: 27px; }
+.provider-dialog [data-slot="dialog-header"] { text-align: left; }
+.provider-dialog [data-slot="dialog-description"] { color: #6d6366; margin-top: 4px; font-size: 13px; }
+.provider-dialog-icon {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%; background: #f7eff2; color: #65152d;
+}
+.provider-form label, .provider-dialog label { display: block; margin-bottom: 6px; color: #30282b; font-size: 13px; font-weight: 500; }
+.provider-form input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.provider-form textarea, .provider-form select {
+    width: 100%; min-width: 0; min-height: 42px;
+    border: 1px solid #d9d2d5; border-radius: 8px;
+    background: #fff; color: #242124; padding: 10px 12px; font-size: 14px;
+    transition: border-color 150ms, box-shadow 150ms;
+}
+.provider-form textarea { min-height: 88px; resize: vertical; }
+.provider-form input::placeholder, .provider-form textarea::placeholder { color: #81767a; }
+.provider-form input:focus-visible, .provider-form textarea:focus-visible, .provider-form select:focus-visible { outline: none; border-color: #65152d; box-shadow: 0 0 0 3px rgb(101 21 45 / 8%); }
+.provider-primary.provider-primary { background: #65152d; border: 1px solid #65152d; color: #fff; font-weight: 500; }
+.provider-primary.provider-primary:hover:not(:disabled) { background: #490e20; border-color: #490e20; color: #fff; }
+.provider-secondary.provider-secondary { background: #fff; border: 1px solid #d9d2d5; color: #44383d; font-weight: 500; }
+.provider-secondary.provider-secondary:hover:not(:disabled) { background: #f7eff2; border-color: #b99ca6; color: #65152d; }
+.provider-page button:disabled, .provider-dialog button:disabled, .provider-form button:disabled { opacity: .5; cursor: not-allowed; }
+.provider-dialog .border-dashed, .provider-form .border-dashed { border-color: #c9afb7; background: #faf8f8; }
+.provider-form .service-price-field { display: flex; align-items: stretch; overflow: hidden; border: 1px solid #d9d2d5; border-radius: 8px; }
+.provider-form .service-price-field input[type="number"] { flex: 1; min-width: 0; border: none; border-radius: 0; }
+.provider-form .service-price-field span { display: flex; align-items: center; padding: 0 12px; border-left: 1px solid #d9d2d5; background: #f6f2f3; color: #65545a; font-size: 12px; }
+.provider-form .service-price-field:focus-within { border-color: #65152d; }
+.provider-form .service-price-field input:focus-visible { box-shadow: none; }
+@media (max-width: 480px) { .provider-dialog.provider-dialog { padding: 18px; border-radius: 14px; } .provider-dialog .provider-dialog-title { font-size: 24px; } }
+/* Provider page background */
+.provider-page {
+    --background: #F7F4F0;
+    background-color: var(--background);
+}
+
+/* Refined form inputs */
+.provider-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #48343d;
+    margin-bottom: 8px;
+}
+
+.provider-form input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.provider-form textarea,
+.provider-form select {
+    width: 100%;
+    min-height: 44px;
+    background-color: #faf7f6;
+    border: 1px solid #e0d4d8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #34242a;
+    font-size: 14px;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.provider-form input::placeholder,
+.provider-form textarea::placeholder {
+    color: #96858b;
+}
+
+.provider-form input:hover:not(:disabled),
+.provider-form textarea:hover:not(:disabled),
+.provider-form select:hover:not(:disabled) {
+    border-color: #b99ca6;
+}
+
+.provider-form input:focus,
+.provider-form textarea:focus,
+.provider-form select:focus {
+    outline: none;
+    background-color: #fff;
+    border-color: #65152d;
+    box-shadow: 0 0 0 3px rgb(101 21 45 / 8%);
+}
+
+.provider-form textarea {
+    min-height: 100px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+/* Inputs containing icons */
+.provider-form .field-with-icon {
+    position: relative;
+}
+
+.provider-form .field-with-icon > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: #96727e;
+    pointer-events: none;
+}
+
+.provider-form .field-with-icon input {
+    padding-left: 42px;
+}
+
+/* Price input */
+.provider-form .service-price-field {
+    background: #faf7f6;
+    border: 1px solid #e0d4d8;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.provider-form .service-price-field input[type="number"] {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.provider-form .service-price-field span {
+    background: #f1e7eb;
+    color: #65152d;
+    border-left: 1px solid #e0d4d8;
+    font-weight: 500;
+}
+
+.provider-form .service-price-field:focus-within {
+    border-color: #65152d;
+    box-shadow: 0 0 0 3px rgb(101 21 45 / 8%);
+}

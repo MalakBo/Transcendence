@@ -58,12 +58,13 @@ export default function App() {
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
 
                 <Route element={<AppLayout />}>
-                    {/* Friends, bookings and chat */}
+                    {/* Friends, bookings ,chat and provider details */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
                         <Route path="/friends" element={<ListFriends />} />
                         <Route path="/friends/requests" element={<FriendRequests />} />
                         <Route path="/bookings" element={<BookingsPage />} />
                         <Route path="/send" element={<SendRequestButton />} />
+                        <Route path="/providers/:id" element={<ProviderDetailPage />} />
 
                         <Route path="/chat" element={<ChatPage />}>
                             <Route path=":conversationId" element={<ConversationPage />} />
@@ -74,7 +75,7 @@ export default function App() {
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
                         <Route path="/" element={<Navigate to="/events" replace />} />
                         <Route path="/events" element={<EventListPage />} />
-                        <Route path="/providers/:id" element={<ProviderDetailPage />} />
+                        {/* <Route path="/providers/:id" element={<ProviderDetailPage />} /> */}
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
                     </Route>
@@ -85,6 +86,7 @@ export default function App() {
                         <Route path="/my-events" element={<MyEvents />} />
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
+                        <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />

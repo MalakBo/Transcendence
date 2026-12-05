@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, Globe, BadgeCheck } from "lucide-react";
 import { apiRequest } from "../../../services/api";
+// by basma
+import { useAuth } from "../../../context/AuthContext";
 import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderProfileForm from "../components/ProviderProfileForm";
 
@@ -12,24 +14,13 @@ export default function ProviderDetailPage() {
     const [services, setServices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [currentUser, setCurrentUser] = useState(null);
+    // const [currentUser, setCurrentUser] = useState(null);
+    const { user: currentUser } = useAuth();
     const [editingService, setEditingService] = useState(null);
     const [deletingServiceId, setDeletingServiceId] = useState(null);
     const [deleteError, setDeleteError] = useState("");
     const [isEditingProfile, setIsEditingProfile] = useState(false);
 
-    useEffect(() => {
-    async function loadCurrentUser() {
-        try {
-            const response = await apiRequest("/auth/me");
-            setCurrentUser(response.user);
-        } catch {
-            setCurrentUser(null);
-        }
-    }
-
-    loadCurrentUser();
-}, []);
     useEffect(() => {
         let cancelled = false;
         async function loadProvider() {
@@ -64,6 +55,9 @@ export default function ProviderDetailPage() {
     const isOwner =
         currentUser?.role === "PROVIDER" &&
         currentUser?.id === provider?.userId;
+
+    // by basma to allow us to display the booking buttons only to organizers
+    const isOrganizer = currentUser?.role === "ORGANIZER";
     async function handleDeleteService(serviceId) {
         if(!isOwner || deletingServiceId) 
             return;
@@ -230,6 +224,18 @@ export default function ProviderDetailPage() {
                                                         <p className="mt-3 text-sm font-semibold text-neutral-950">
                                                             {service.price} MAD
                                                         </p>
+                                                    )}
+
+                                                    {/* by basma */}
+
+                                                    {/* Booking request action for organizers */}
+                                                    {isOrganizer && service.isActive === true && (
+                                                        <Link
+                                                            to={`/bookings/request/service/${service.id}`}
+                                                            className="mt-4 inline-flex items-center justify-center rounded-xl bg-neutral-950 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+                                                        >
+                                                            Send Booking Request
+                                                        </Link>
                                                     )}
 
                                                     {isOwner && (

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/22a33fad166540f47d9117be4d78ffb07300eb0b66097015a321a580f6624ee3/contract';
-import endContract from '../../snapshots/22a33fad166540f47d9117be4d78ffb07300eb0b66097015a321a580f6624ee3/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/e5b5d21f475017d01c752a0a1a8efac468f790c09a754f0cc5fb2baf4249b752/contract';
+import endContract from '../../snapshots/e5b5d21f475017d01c752a0a1a8efac468f790c09a754f0cc5fb2baf4249b752/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -54,7 +54,6 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Conversation',
         columns: [
-          col('bookingId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz', {
             notNull: true,
             default: fn('now()'),
@@ -65,6 +64,8 @@ export default class M extends Migration<never, End> {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
+          col('userHighId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('userLowId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
         constraints: [primaryKey(['id'])],
       }),
@@ -132,14 +133,14 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Friendship',
         columns: [
-          col('addresseeId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz', {
             notNull: true,
             default: fn('now()'),
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('requesterId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('receiverId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('senderId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('status', 'text', {
             notNull: true,
             default: lit('PENDING'),
@@ -356,8 +357,8 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: 'public',
         table: 'Conversation',
-        constraint: 'Conversation_bookingId_key',
-        columns: ['bookingId'],
+        constraint: 'Conversation_userLowId_userHighId_key',
+        columns: ['userLowId', 'userHighId'],
       }),
       this.addUnique({
         schema: 'public',
@@ -368,8 +369,8 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: 'public',
         table: 'Friendship',
-        constraint: 'Friendship_requesterId_addresseeId_key',
-        columns: ['requesterId', 'addresseeId'],
+        constraint: 'Friendship_senderId_receiverId_key',
+        columns: ['senderId', 'receiverId'],
       }),
       this.addUnique({
         schema: 'public',
@@ -434,26 +435,26 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'public',
         table: 'Friendship',
-        index: 'Friendship_addresseeId_idx_d745efab',
-        columns: ['addresseeId'],
+        index: 'Friendship_receiverId_idx_fe124f44',
+        columns: ['receiverId'],
       }),
       this.createIndex({
         schema: 'public',
         table: 'Friendship',
-        index: 'Friendship_addresseeId_status_idx_d22a50cb',
-        columns: ['addresseeId', 'status'],
+        index: 'Friendship_receiverId_status_idx_1f8f1a2b',
+        columns: ['receiverId', 'status'],
       }),
       this.createIndex({
         schema: 'public',
         table: 'Friendship',
-        index: 'Friendship_requesterId_idx_a5f4af92',
-        columns: ['requesterId'],
+        index: 'Friendship_senderId_idx_4689c490',
+        columns: ['senderId'],
       }),
       this.createIndex({
         schema: 'public',
         table: 'Friendship',
-        index: 'Friendship_requesterId_status_idx_d3ddea37',
-        columns: ['requesterId', 'status'],
+        index: 'Friendship_senderId_status_idx_4d7d6199',
+        columns: ['senderId', 'status'],
       }),
       this.createIndex({
         schema: 'public',
@@ -530,16 +531,6 @@ export default class M extends Migration<never, End> {
       }),
       this.addForeignKey({
         schema: 'public',
-        table: 'Conversation',
-        foreignKey: {
-          name: 'Conversation_bookingId_fkey',
-          columns: ['bookingId'],
-          references: { schema: 'public', table: 'Booking', columns: ['id'] },
-          onDelete: 'cascade',
-        },
-      }),
-      this.addForeignKey({
-        schema: 'public',
         table: 'Event',
         foreignKey: {
           name: 'Event_organizerId_fkey',
@@ -571,8 +562,8 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Friendship',
         foreignKey: {
-          name: 'Friendship_requesterId_fkey',
-          columns: ['requesterId'],
+          name: 'Friendship_senderId_fkey',
+          columns: ['senderId'],
           references: { schema: 'public', table: 'User', columns: ['id'] },
           onDelete: 'cascade',
         },
@@ -581,8 +572,8 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Friendship',
         foreignKey: {
-          name: 'Friendship_addresseeId_fkey',
-          columns: ['addresseeId'],
+          name: 'Friendship_receiverId_fkey',
+          columns: ['receiverId'],
           references: { schema: 'public', table: 'User', columns: ['id'] },
           onDelete: 'cascade',
         },

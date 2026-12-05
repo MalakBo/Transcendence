@@ -17,6 +17,8 @@ import chatRoutes from "./modules/chat/chat.routes.js";
 
 // photos
 import { PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+// reviews
+import reviewRoutes from "./modules/reviews/review.routes.js";
 
 const app = express();
 
@@ -70,5 +72,8 @@ app.use("/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/organiser", organiserRoutes);
 
+
+// Reviews routes
+app.use("/api/reviews", reviewRoutes);
 
 export default app;

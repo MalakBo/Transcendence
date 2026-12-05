@@ -29,14 +29,14 @@ router.get(
 router.post(
     "/",
     protect,
-    authorizeRoles("PROVIDER"),
+    authorizeRoles("ORGANIZER","PROVIDER"),
     createBooking
 );
 
 router.patch(
     "/:id/status",
     protect,
-    authorizeRoles("ORGANIZER"),
+    authorizeRoles("ORGANIZER", "PROVIDER"),
     updateBookingStatus
 );
 // router.post("/", createBooking);

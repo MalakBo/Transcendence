@@ -5,32 +5,27 @@ import { useState, useEffect } from "react";
 import { getAvailableServices } from "../services/bookingServices.js";
 import { getMyEvents } from "../../events/services/eventService.js";
 import { useAuth } from "../../../context/AuthContext";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
 export default function BookingRequestPage() {
   const { eventId, providerServiceId } = useParams();
   const { user: currentUser } = useAuth();
 
   const role = currentUser?.role;
   const isProvider = role === "PROVIDER";
-  const isOrganizer = role === "ORGANIZER";
   const [services, setServices] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-//   useEffect(() => {
-//     async function loadServices() {
-//         try {
-//             const data = await getAvailableServices();
-//             setServices(data);
-//         } catch (err) {
-//             setError(err.message);
-//         } finally {
-//             setLoading(false);
-//         }
-//     }
-
-//     loadServices();
-// }, []);
 useEffect(() => {
   if (!role) return;
 
@@ -75,46 +70,71 @@ useEffect(() => {
 }, [role]);
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
-      <Link
-        to={isProvider ? "/events" : "/services"}
-        className="mb-6 inline-block text-sm text-neutral-600 hover:text-neutral-950"
+    <section className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
+
+      {/* Back navigation */}
+      <Button
+        asChild
+        variant="ghost"
+        className="mb-6"
       >
-        {isProvider ? "← Back to Events" : "← Back to Services"}
-      </Link>
+        <Link to={isProvider ? "/events" : "/services"}>
+          <ArrowLeft className="size-4" />
+          {isProvider ? "Back to Events" : "Back to Services"}
+        </Link>
+      </Button>
 
-      <div className="rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-        <h1 className="mb-3 text-2xl font-bold text-neutral-950">
-          Send Booking Request
-        </h1>
+      {/* Booking request card */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">
+            Send Booking Request
+          </CardTitle>
 
-        <p className="mb-8 text-sm text-neutral-600">
-          {isProvider
-            ? "Select your service and write a message to the event organizer."
-            : "Select your event and write a message to the service provider."}
-        </p>
+          <CardDescription>
+            {isProvider
+              ? "Select your service and write a message to the event organizer."
+              : "Select your event and write a message to the service provider."}
+          </CardDescription>
+        </CardHeader>
 
-        {loading ? (
-          <p>
-          {isProvider
-            ? "Loading available services..."
-            : "Loading your events..."}
-          </p>
-        ) : error ? (
-          <p className="text-red-600">{error}</p>
-        ) : (
+        <CardContent>
+          {loading ? (
+            <div
+              className="space-y-6"
+              role="status"
+              aria-label="Loading booking information"
+            >
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-10 w-full" />
+              </div>
 
-       <BookingRequestForm
-        role={role}
-        eventId={eventId}
-        providerServiceId={providerServiceId}
-        services={services}
-        events={events}
-        />
-      )}
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-28 w-full" />
+              </div>
 
-        {/* <BookingRequestForm eventId={eventId} /> */}
-      </div>
-    </main>
+              <Skeleton className="h-10 w-44" />
+            </div>
+          ) : error ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"
+            >
+              {error}
+            </div>
+          ) : (
+            <BookingRequestForm
+              role={role}
+              eventId={eventId}
+              providerServiceId={providerServiceId}
+              services={services}
+              events={events}
+            />
+          )}
+        </CardContent>
+      </Card>
+    </section>
   );
 }

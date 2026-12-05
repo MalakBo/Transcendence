@@ -15,6 +15,8 @@ import eventRoutes from "./modules/events/event.routes.js";
 //chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+// notification
+import notificationRoutes from "./modules/notifications/notification.routes.js";
 
 const app = express();
 
@@ -58,5 +60,8 @@ app.use("/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/organiser", organiserRoutes);
 
+
+//Notificatons
+app.use("/api/notifications", notificationRoutes);
 
 export default app;

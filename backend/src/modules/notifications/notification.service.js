@@ -1,29 +1,37 @@
 import { db } from "../../prisma/db.ts";
 
-export async function createNotification(data)
-{
-    if (!data.recipientId || !data.actorId || !data.action
-            || !data.entityType || !data.entityId || !data.message)
+export async function createNotification(data) {
+    if (
+        !data?.recipientId ||
+        !data?.actorId ||
+        !data?.action ||
+        !data?.entityType ||
+        !data?.entityId ||
+        !data?.message
+    ) {
         throw new Error("Notification data is incomplete");
-    const recipient = await db.orm.user.findUnique({where: {id: data.recipientId}, select: {id: true}});
-    if (!recipient) {
-        throw new Error("Recipient user not found");
     }
-    const newNotification = await db.orm.notification.create({
-        data: {
+    const validActions = ["CREATED", "UPDATED", "DELETED"];
+    if (!validActions.includes(data.action)) {
+        throw new Error("Invalid notification action");
+    }
+    const plan = db.sql.public.Notification
+        .insert([{
             recipientId: data.recipientId,
             actorId: data.actorId,
             action: data.action,
             entityType: data.entityType,
             entityId: data.entityId,
             message: data.message
-        }
-    });
-    return newNotification;
+        }])
+        .returning("*")
+        .build();
+
+    const [notification] = await db.runtime().query(plan);
+    return notification;
 }
 
-export async function  getUserNotifications(userId, page, limit)
-{
+export async function getUserNotifications(userId, page = 1, limit = 10) {
     if (!userId)
         throw new Error("User ID is required");
 
@@ -32,47 +40,56 @@ export async function  getUserNotifications(userId, page, limit)
 
     if (!Number.isInteger(limit) || limit < 1 || limit > 100)
         throw new Error("Invalid limit");
+
     const skip = (page - 1) * limit;
-    const user = await db.orm.user.findUnique({where: {id: userId}, select: {id: true}});
-    if (!user) {
-        throw new Error("Recipient user not found");
-    }
-    const notification = await db.orm.notification.findMany({where:{recipientId : userId}, orderBy: {createdAt:'desc',},skip: skip, take: limit});
-    return notification;
+
+    const notifications = await db.orm.public.Notification
+        .where({ recipientId: userId })
+        .orderBy((n) => n.createdAt.desc())
+        .offset(skip)
+        .limit(limit)
+        .all();
+
+    return notifications;
 }
 
 export async function getUnreadNotificationsCount(userId) {
     if (!userId)
         throw new Error("User ID is required");
 
-    const count = await db.orm.notification.count({
-        where: {
+    const result = await db.orm.public.Notification
+        .where({
             recipientId: userId,
             isRead: false
-        }
-    });
+        })
+        .aggregate((agg) => ({
+            count: agg.count()
+        }));
 
-    return count;
+    return result.count;
 }
 
-
-export async function markNotificationAsRead(notificationId, userId)
-{
+export async function markNotificationAsRead(notificationId, userId) {
     if (!notificationId || !userId) {
         throw new Error("Notification ID and User ID are required");
     }
-    const notification = await db.orm.notification.findFirst({where:{id: notificationId, recipientId: userId}});
-    if (!notification) {
-        throw new Error("Notification not found");
-    }
-    const updatedNotification = await db.orm.notification.update({
-    where: {
-      id: notificationId,
-    },
-    data: {
-      isRead: true,
-    },
-  });
 
-  return updatedNotification;
+    const plan = db.sql.public.Notification
+        .update({ isRead: true })
+        .where((f, fns) =>
+            fns.eq(f.id, notificationId) &&
+            fns.eq(f.recipientId, userId)
+        )
+        .returning("*")
+        .build();
+
+    const [notification] = await db.runtime().query(plan);
+
+    if (!notification) {
+        const error = new Error("Notification not found");
+        error.statusCode = 404;
+        throw error;
+    }
+    return notification;
 }
+

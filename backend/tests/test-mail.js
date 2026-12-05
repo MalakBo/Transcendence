@@ -1,17 +1,10 @@
-import { sendEmail } from "../src/modules/mail/mailer.js";
+import { sendVerification } from "../src/modules/mail/verification.service.js";
+import { Temporal } from "@js-temporal/polyfill";
 
-const to = "hajar.essaoudi20@gmail.com";
-if (!to) {
-  console.error("Usage: node scripts/send-test-mail.js you@example.com");
-  process.exit(1);
-}
+globalThis.Temporal = Temporal;
 
-const result = await sendEmail(
-  to,
-  "Mailer test",
-  "If you can read this, the mailer works.",
-  "<p>If you can read this, the <b>mailer</b> works.</p>"
-);
+const userId = process.argv[2];
 
-console.log(result.ok ? `sent (id: ${result.messageId})` : result.error);
-process.exit(result.ok ? 0 : 1);
+console.log(await sendVerification(userId));   // { ok: true }
+console.log(await sendVerification(userId));   // { ok: false, reason: "COOLDOWN", secondsLeft: ... }
+process.exit(0);

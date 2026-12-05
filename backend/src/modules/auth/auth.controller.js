@@ -1,6 +1,7 @@
 import { db } from "./auth.config.db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { sendVerification } from "../mail/verification.service.js"
 import {
   generateToken,
   pickOptionalFields,
@@ -32,32 +33,54 @@ const sendAuthResponse = (res, status, user, token) =>
 
 /* Sign up */
 const register = async (req, res) => {
-  if (!isValidSignup(req.body)) {
-    return res.status(401).json({
-      status: "error",
-      message: "Invalid mail or password"
+  try
+  {
+    if (!isValidSignup(req.body)) {
+      return res.status(401).json({
+        status: "error",
+        message: "Invalid mail or password"
+      });
+    }
+
+    const { name, password, role } = req.body;
+    const email = String(req.body.email).trim().toLowerCase();
+
+    const user = await findUserByEmail(email); 
+    if (user)
+    {
+      if(user.emailVerified !== true)
+        await sendVerification(user.id);
+      return res.status(200).json({
+        status: "success",
+        message: "Check your inbox for a verification code",
+        next: "verify-email",
+      });
+    }
+
+    const newUser = await Users.create({
+      name,
+      email,
+      password: await hashPassword(password),
+      role,
+      ...pickOptionalFields(req.body),
     });
-  }
-  const { name, email, password, role } = req.body;
-  if (await findUserByEmail(email)) {
-    return res.status(409).json({
-      status: "error",
-      message: "User already exists with this mail"
+    await sendVerification(newUser.id);
+
+    return res.status(200).json({
+        status: "success",
+        message: "Check your inbox for a verification code",
+        next: "verify-email",
     });
-  }
-
-  //TO BE ADDED => checking if the fields (name, mail..) are valid
-
-  const user = await Users.create({
-    name,
-    email,
-    password: await hashPassword(password),
-    role,
-    ...pickOptionalFields(req.body),
-  });
-
-  const token = generateToken(user.id, res);
-  sendAuthResponse(res, 200, user, token);
+    const token = generateToken(user.id, res);
+    sendAuthResponse(res, 200, user, token);
+    }
+    catch (error) {
+      console.error("Signup error:", error.message);
+      return res.status(500).json({
+        status: "error",
+        message: "Something went wrong, please try again"
+      });
+    }
 };
 
 const login = async (req, res) => {

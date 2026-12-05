@@ -19,7 +19,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
-import { SendRequestButton } from "../features/friends/components/sendRequestButton";
+import { SendRequestButton } from "../features/friends/components/SendRequestButton";
 import ChatPage from "../features/chat/pages/ChatPage";
 import ConversationPage from "../features/chat/pages/ConversationPage";
 

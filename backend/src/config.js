@@ -48,13 +48,14 @@ export const config = {
         from: str("MAIL_FROM"),
     },
     appUrl: str("APP_URL"),
-    verificaion: {
+    verification: {
         codeTtlMinutes: posInt("VERIFICATION_CODE_TTL_MINUTES"),
         maxAttempts: posInt("VERIFICATION_MAX_ATTEMPTS"),
         resendCooldownSeconds: posInt("VERIFICATION_RESEND_COOLDOWN_SECONDS"),
+        hmacSecret: str("VERIFICATION_HMAC_SECRET"),
+        maxSendsPerHour: str("MAX_SENDS_PER_HOUR")
     },
 };
-
 
 if (missing.length || invalid.length) {
   const lines = [

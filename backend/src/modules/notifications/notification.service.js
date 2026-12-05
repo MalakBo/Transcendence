@@ -92,4 +92,3 @@ export async function markNotificationAsRead(notificationId, userId) {
     }
     return notification;
 }
-

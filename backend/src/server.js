@@ -5,6 +5,7 @@ import app from "./app.js";
 import { connectDB } from "./modules/auth/auth.config.db.js";
 import { seedAdmin } from "./modules/profiles/seedAdmin.js";
 import { registerChat } from "./modules/chat/chat.socket.js";
+import { registerNotifications } from "./modules/notifications/notification.socket.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -18,6 +19,8 @@ const io = new Server(httpServer, {
 });
 
 registerChat(io);
+registerNotifications(io);
+
 
 const start = async () => {
   try {

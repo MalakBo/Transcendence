@@ -25,7 +25,7 @@ import MyProviderProfilePage from "../features/providers/pages/MyProviderProfile
 // Friends
 import { ListFriends } from "../features/friends/pages/friendsList";
 import { FriendRequests } from "../features/friends/pages/friendsRequest";
-import { SendRequestButton } from "../features/friends/components/sendRequestButton";
+import { SendRequestButton } from "../features/friends/components/SendRequestButton";
 
 // Chat
 import ChatPage from "../features/chat/pages/ChatPage";

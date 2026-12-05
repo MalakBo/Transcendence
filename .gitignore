@@ -6,3 +6,5 @@ node_modules/
 dist/backend/cookies.txt
 backend/cookies.txt
 /frontend/dist/
+nginx/certs/localhost.crt
+nginx/certs/localhost.key

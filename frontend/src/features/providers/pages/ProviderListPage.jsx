@@ -3,7 +3,8 @@ import ProviderCard from '../components/ProviderCard';
 import { apiRequest } from '../../../services/api';
 import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
-import {Logout} from '../../auth/components/logout/Logout';
+// import {Logout} from '../../auth/components/logout/Logout';
+
 
 export default function ProviderListPage() {
     const [providers, setProviders] = useState([]);
@@ -88,7 +89,6 @@ export default function ProviderListPage() {
 
 return (
   <main className="!block min-h-screen bg-white px-5 py-12 sm:px-8">
-    <Logout></Logout>
     <div className="mx-auto w-full max-w-6xl">
       <button
     type="button"

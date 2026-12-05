@@ -1,6 +1,4 @@
 import multer from "multer";
-import { error } from "node:console";
-import { messages } from "../modules/chat/chat.controller";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 

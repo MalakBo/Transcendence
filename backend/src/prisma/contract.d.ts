@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4f490a46b5caaa17f5a48b8d88d1d1942d257bf3bd43441d1d675fddefc930e4'>;
+  StorageHashBase<'959d641d18bb8cd24db8b167210f8fc863e45491f827454fda6d4e3f6a2c5f52'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d'>;
+  ExecutionHashBase<'2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -316,6 +316,12 @@ export type FieldOutputTypes = {
       readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly ProviderPortfolioPhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly imageUrl: CodecTypes['pg/text@1']['output'];
+      readonly providerId: CodecTypes['pg/text@1']['output'];
+    };
     readonly ProviderProfile: {
       readonly businessName: CodecTypes['pg/text@1']['output'];
       readonly coverUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -441,6 +447,12 @@ export type FieldInputTypes = {
       readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly ProviderPortfolioPhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly imageUrl: CodecTypes['pg/text@1']['input'];
+      readonly providerId: CodecTypes['pg/text@1']['input'];
     };
     readonly ProviderProfile: {
       readonly businessName: CodecTypes['pg/text@1']['input'];
@@ -568,6 +580,12 @@ export type StorageColumnTypes = {
       readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly ProviderPortfolioPhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/text@1']['output'];
+      readonly imageUrl: CodecTypes['pg/text@1']['output'];
+      readonly providerId: CodecTypes['pg/text@1']['output'];
+    };
     readonly ProviderProfile: {
       readonly businessName: CodecTypes['pg/text@1']['output'];
       readonly coverUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -693,6 +711,12 @@ export type StorageColumnInputTypes = {
       readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly ProviderPortfolioPhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/text@1']['input'];
+      readonly imageUrl: CodecTypes['pg/text@1']['input'];
+      readonly providerId: CodecTypes['pg/text@1']['input'];
     };
     readonly ProviderProfile: {
       readonly businessName: CodecTypes['pg/text@1']['input'];
@@ -841,6 +865,14 @@ export namespace Models {
     provider: public_ProviderProfile;
     readonly [RelationKeys]?: 'provider';
   };
+  export type public_ProviderPortfolioPhoto = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/text@1']['output'];
+    imageUrl: CodecTypes['pg/text@1']['output'];
+    providerId: CodecTypes['pg/text@1']['output'];
+    provider: public_ProviderProfile;
+    readonly [RelationKeys]?: 'provider';
+  };
   export type public_ProviderProfile = {
     businessName: CodecTypes['pg/text@1']['output'];
     coverUrl: CodecTypes['pg/text@1']['output'] | null;
@@ -854,10 +886,11 @@ export namespace Models {
     verified: CodecTypes['pg/bool@1']['output'];
     websiteUrl: CodecTypes['pg/text@1']['output'] | null;
     availability: public_ProviderAvailability[];
+    portfolioPhotos: public_ProviderPortfolioPhoto[];
     reviews: public_Review[];
     services: public_ProviderService[];
     user: public_User;
-    readonly [RelationKeys]?: 'availability' | 'reviews' | 'services' | 'user';
+    readonly [RelationKeys]?: 'availability' | 'portfolioPhotos' | 'reviews' | 'services' | 'user';
   };
   export type public_ProviderService = {
     categoryId: CodecTypes['pg/text@1']['output'];
@@ -937,6 +970,7 @@ export declare const models: {
     Friendship: Models.public_Friendship;
     Message: Models.public_Message;
     ProviderAvailability: Models.public_ProviderAvailability;
+    ProviderPortfolioPhoto: Models.public_ProviderPortfolioPhoto;
     ProviderProfile: Models.public_ProviderProfile;
     ProviderService: Models.public_ProviderService;
     Review: Models.public_Review;
@@ -1528,6 +1562,55 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ProviderPortfolioPhoto: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly imageUrl: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly providerId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ProviderPortfolioPhoto_providerId_idx_d1904c54';
+                  readonly prefix: 'ProviderPortfolioPhoto_providerId_idx';
+                  readonly columns: readonly ['providerId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProviderPortfolioPhoto';
+                    readonly columns: readonly ['providerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ProviderProfile';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly ProviderProfile: {
               columns: {
                 readonly businessName: {
@@ -1983,6 +2066,10 @@ type ContractBase = Omit<
     readonly ProviderAvailability: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProviderAvailability';
+    };
+    readonly ProviderPortfolioPhoto: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProviderPortfolioPhoto';
     };
     readonly ProviderProfile: {
       readonly namespace: 'public' & NamespaceId;
@@ -2548,6 +2635,53 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ProviderPortfolioPhoto: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly imageUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly providerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly provider: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProviderProfile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['providerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ProviderPortfolioPhoto';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly imageUrl: { readonly column: 'imageUrl' };
+                readonly providerId: { readonly column: 'providerId' };
+              };
+            };
+          };
           readonly ProviderProfile: {
             readonly fields: {
               readonly businessName: {
@@ -2606,6 +2740,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'ProviderAvailability';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['providerId'];
+                };
+              };
+              readonly portfolioPhotos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProviderPortfolioPhoto';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3257,6 +3402,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ProviderAvailability';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ProviderPortfolioPhoto';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

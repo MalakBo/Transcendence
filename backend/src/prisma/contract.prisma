@@ -97,8 +97,24 @@ model ProviderProfile {
   services     ProviderService[]
   availability ProviderAvailability[]
   reviews      Review[]
+  portfolioPhotos ProviderPortfolioPhoto[]
 }
+// ======================================================
+// Provider portfolio
+// ======================================================
 
+model ProviderPortfolioPhoto {
+  id String @id @default(uuid())
+
+  providerId String
+  provider   ProviderProfile
+    @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  imageUrl  String
+  createdAt DateTime @default(now())
+
+  @@index([providerId])
+}
 
 // ======================================================
 // SERVICE CATEGORIES

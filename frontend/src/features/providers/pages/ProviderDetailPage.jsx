@@ -10,6 +10,7 @@ import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderPhotoDialog from "../components/ProviderPhotoDialog";
 import ProviderServices from "../components/ProviderServices";
 import "../components/provider-dialogs.css";
+import ProviderPortfolio from "../components/ProviderPortfolio";
 
 export default function ProviderDetailPage() {
     const { id } = useParams();
@@ -91,6 +92,11 @@ function ProviderDetail({ id }) {
                         {notice && <p role="alert" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
                         <div className="mt-4"><ProviderServices services={services} categories={categories} isOwner={isOwner} onAdd={() => openDialog({ type: "service" })} onEdit={service => openDialog({ type: "service", service })} onPhoto={service => openDialog({ type: "photo", kind: "service", service })} onDelete={service => openDialog({ type: "delete", service })} /></div>
                     </section>
+                    <ProviderPortfolio
+                        key={provider.id}
+                        providerId={provider.id}
+                        isOwner={isOwner}
+                    />
                     {isOwner && dialog?.type === "profile" && <Dialog open onOpenChange={open => { if (!open && !saving) closeDialog(); }}>
                         <DialogContent className="provider-dialog max-h-[90dvh] overflow-y-auto sm:max-w-lg">
                             <DialogHeader><div className="flex items-center gap-3 pr-6"><div className="provider-dialog-icon"><Pencil className="size-5" /></div><div><DialogTitle className="provider-dialog-title">Edit profile</DialogTitle><DialogDescription>Update your business information.</DialogDescription></div></div></DialogHeader>

@@ -32,6 +32,10 @@
       "model": "ProviderAvailability",
       "namespace": "public"
     },
+    "ProviderPortfolioPhoto": {
+      "model": "ProviderPortfolioPhoto",
+      "namespace": "public"
+    },
     "ProviderProfile": {
       "model": "ProviderProfile",
       "namespace": "public"
@@ -1026,6 +1030,74 @@
               "table": "ProviderAvailability"
             }
           },
+          "ProviderPortfolioPhoto": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "imageUrl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "provider": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "providerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProviderProfile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "imageUrl": {
+                  "column": "imageUrl"
+                },
+                "providerId": {
+                  "column": "providerId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ProviderPortfolioPhoto"
+            }
+          },
           "ProviderProfile": {
             "fields": {
               "businessName": {
@@ -1119,6 +1191,21 @@
                 },
                 "to": {
                   "model": "ProviderAvailability",
+                  "namespace": "public"
+                }
+              },
+              "portfolioPhotos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "providerId"
+                  ]
+                },
+                "to": {
+                  "model": "ProviderPortfolioPhoto",
                   "namespace": "public"
                 }
               },
@@ -2611,6 +2698,69 @@
               },
               "uniques": []
             },
+            "ProviderPortfolioPhoto": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "imageUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "providerId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "providerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProviderPortfolioPhoto"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProviderProfile"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "providerId"
+                  ],
+                  "name": "ProviderPortfolioPhoto_providerId_idx_d1904c54",
+                  "prefix": "ProviderPortfolioPhoto_providerId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ProviderProfile": {
               "columns": {
                 "businessName": {
@@ -3179,10 +3329,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4f490a46b5caaa17f5a48b8d88d1d1942d257bf3bd43441d1d675fddefc930e4"
+    "storageHash": "959d641d18bb8cd24db8b167210f8fc863e45491f827454fda6d4e3f6a2c5f52"
   },
   "execution": {
-    "executionHash": "fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d",
+    "executionHash": "2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7",
     "mutations": {
       "defaults": [
         {
@@ -3349,6 +3499,17 @@
           "ref": {
             "entry": "ProviderAvailability",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProviderPortfolioPhoto",
+            "field": "id",
             "namespace": "public"
           }
         },

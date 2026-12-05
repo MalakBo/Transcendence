@@ -1,4 +1,6 @@
 
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 export default function EventCard({ event }) {
   const eventDate = event.eventDate
     ? new Date(event.eventDate).toLocaleDateString()
@@ -67,6 +69,14 @@ export default function EventCard({ event }) {
           View Event →
         </button>
       </div>
+
+      {/* Booking integration */}
+      <Button asChild className="mt-4 w-full">
+        <Link to={`/bookings/request/${event.id}`}>
+          Send Booking Request
+        </Link>
+      </Button>
+
     </article>
   );
 }

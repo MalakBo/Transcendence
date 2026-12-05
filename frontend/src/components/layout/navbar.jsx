@@ -14,7 +14,7 @@ import {
 import { Logout } from "../../features/auth/components/logout/Logout";
 
 const links = [
-  { label: "Feed", href: "/", icon: Home },
+  { label: "Home", href: "/", icon: Home },
   { label: "Friends", href: "/friends", icon: Users },
   { label: "Requests", href: "/bookings", icon: Inbox },
   { label: "Conversations", href: "/conversations", icon: MessageSquare },
@@ -113,7 +113,7 @@ function MobileMenu() {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-[#ded0d3] bg-white text-[#65152d]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Brand />
         <div className="flex items-center gap-8">

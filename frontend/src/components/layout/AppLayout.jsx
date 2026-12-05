@@ -3,11 +3,14 @@ import { Navbar } from "./navbar";
 
 export function AppLayout() {
     return (
-        <>
+        <div className="flex min-h-screen flex-col bg-background">
+
             <Navbar />
-            <main className="mx-auto max-w-6xl p-4">
+
+            <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-4">
                 <Outlet />
-            </main>
-        </>
+            </div>
+
+        </div>
     );
 }

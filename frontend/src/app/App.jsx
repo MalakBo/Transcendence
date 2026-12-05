@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, } from "react-router-dom";
 
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
@@ -11,6 +11,7 @@ import ProviderListPage from "../features/providers/pages/ProviderListPage";
 import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
+import ProviderHomePage from "../features/providers/pages/ProviderHomePage";
 
 import { ListFriends } from "../features/friends/pages/friendsList";
 import { FriendRequests } from "../features/friends/pages/friendsRequest";
@@ -20,6 +21,7 @@ import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
 import { SendRequestButton } from "../features/friends/components/sendRequestButton";
+
 
 function Placeholder({ title }) {
     return (
@@ -56,7 +58,7 @@ export default function App() {
                     {/* Provider only */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />
-                        <Route path="/" element={<Navigate to="/events" replace />} />
+                        <Route path="/" element={<ProviderHomePage />} />
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />

@@ -592,6 +592,9 @@ hr,
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+.provider-page {
+  background-color: #f2e9e6;
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;

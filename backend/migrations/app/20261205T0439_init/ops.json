@@ -80,7 +80,7 @@
     "execute": [
       {
         "description": "create table \"Conversation\"",
-        "sql": "CREATE TABLE \"public\".\"Conversation\" (\n  \"bookingId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "sql": "CREATE TABLE \"public\".\"Conversation\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"userHighId\" text NOT NULL,\n  \"userLowId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
         "params": []
       }
     ],
@@ -197,7 +197,7 @@
     "execute": [
       {
         "description": "create table \"Friendship\"",
-        "sql": "CREATE TABLE \"public\".\"Friendship\" (\n  \"addresseeId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"requesterId\" text NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Friendship_status_check_f0e5c74c\" CHECK (\"status\" IN ('PENDING', 'ACCEPTED'))\n)",
+        "sql": "CREATE TABLE \"public\".\"Friendship\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"receiverId\" text NOT NULL,\n  \"senderId\" text NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Friendship_status_check_f0e5c74c\" CHECK (\"status\" IN ('PENDING', 'ACCEPTED'))\n)",
         "params": []
       }
     ],
@@ -485,24 +485,24 @@
     ]
   },
   {
-    "id": "unique.Conversation.Conversation_bookingId_key",
-    "label": "Add unique constraint on \"Conversation\" (bookingId)",
+    "id": "unique.Conversation.Conversation_userLowId_userHighId_key",
+    "label": "Add unique constraint on \"Conversation\" (userLowId, userHighId)",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "unique",
-        "name": "Conversation_bookingId_key",
+        "name": "Conversation_userLowId_userHighId_key",
         "table": "Conversation"
       }
     },
     "precheck": [
       {
-        "description": "ensure constraint \"Conversation_bookingId_key\" does not exist",
+        "description": "ensure constraint \"Conversation_userLowId_userHighId_key\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Conversation_bookingId_key",
+          "Conversation_userLowId_userHighId_key",
           "public",
           "\"public\".\"Conversation\""
         ]
@@ -510,16 +510,16 @@
     ],
     "execute": [
       {
-        "description": "add unique constraint \"Conversation_bookingId_key\"",
-        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_bookingId_key\" UNIQUE (\"bookingId\")"
+        "description": "add unique constraint \"Conversation_userLowId_userHighId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\" ADD CONSTRAINT \"Conversation_userLowId_userHighId_key\" UNIQUE (\"userLowId\", \"userHighId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"Conversation_bookingId_key\" exists",
+        "description": "verify constraint \"Conversation_userLowId_userHighId_key\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Conversation_bookingId_key",
+          "Conversation_userLowId_userHighId_key",
           "public",
           "\"public\".\"Conversation\""
         ]
@@ -569,24 +569,24 @@
     ]
   },
   {
-    "id": "unique.Friendship.Friendship_requesterId_addresseeId_key",
-    "label": "Add unique constraint on \"Friendship\" (requesterId, addresseeId)",
+    "id": "unique.Friendship.Friendship_senderId_receiverId_key",
+    "label": "Add unique constraint on \"Friendship\" (senderId, receiverId)",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "unique",
-        "name": "Friendship_requesterId_addresseeId_key",
+        "name": "Friendship_senderId_receiverId_key",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure constraint \"Friendship_requesterId_addresseeId_key\" does not exist",
+        "description": "ensure constraint \"Friendship_senderId_receiverId_key\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_requesterId_addresseeId_key",
+          "Friendship_senderId_receiverId_key",
           "public",
           "\"public\".\"Friendship\""
         ]
@@ -594,16 +594,16 @@
     ],
     "execute": [
       {
-        "description": "add unique constraint \"Friendship_requesterId_addresseeId_key\"",
-        "sql": "ALTER TABLE \"public\".\"Friendship\" ADD CONSTRAINT \"Friendship_requesterId_addresseeId_key\" UNIQUE (\"requesterId\", \"addresseeId\")"
+        "description": "add unique constraint \"Friendship_senderId_receiverId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ADD CONSTRAINT \"Friendship_senderId_receiverId_key\" UNIQUE (\"senderId\", \"receiverId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"Friendship_requesterId_addresseeId_key\" exists",
+        "description": "verify constraint \"Friendship_senderId_receiverId_key\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_requesterId_addresseeId_key",
+          "Friendship_senderId_receiverId_key",
           "public",
           "\"public\".\"Friendship\""
         ]
@@ -1013,157 +1013,157 @@
     ]
   },
   {
-    "id": "index.Friendship.Friendship_addresseeId_idx_d745efab",
-    "label": "Create index \"Friendship_addresseeId_idx_d745efab\" on \"Friendship\"",
+    "id": "index.Friendship.Friendship_receiverId_idx_fe124f44",
+    "label": "Create index \"Friendship_receiverId_idx_fe124f44\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "index",
-        "name": "Friendship_addresseeId_idx_d745efab",
+        "name": "Friendship_receiverId_idx_fe124f44",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure index \"Friendship_addresseeId_idx_d745efab\" does not exist",
+        "description": "ensure index \"Friendship_receiverId_idx_fe124f44\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_addresseeId_idx_d745efab\""
+          "\"public\".\"Friendship_receiverId_idx_fe124f44\""
         ]
       }
     ],
     "execute": [
       {
-        "description": "create index \"Friendship_addresseeId_idx_d745efab\"",
-        "sql": "CREATE INDEX \"Friendship_addresseeId_idx_d745efab\" ON \"public\".\"Friendship\" (\"addresseeId\")",
+        "description": "create index \"Friendship_receiverId_idx_fe124f44\"",
+        "sql": "CREATE INDEX \"Friendship_receiverId_idx_fe124f44\" ON \"public\".\"Friendship\" (\"receiverId\")",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify index \"Friendship_addresseeId_idx_d745efab\" exists",
+        "description": "verify index \"Friendship_receiverId_idx_fe124f44\" exists",
         "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_addresseeId_idx_d745efab\""
+          "\"public\".\"Friendship_receiverId_idx_fe124f44\""
         ]
       }
     ]
   },
   {
-    "id": "index.Friendship.Friendship_addresseeId_status_idx_d22a50cb",
-    "label": "Create index \"Friendship_addresseeId_status_idx_d22a50cb\" on \"Friendship\"",
+    "id": "index.Friendship.Friendship_receiverId_status_idx_1f8f1a2b",
+    "label": "Create index \"Friendship_receiverId_status_idx_1f8f1a2b\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "index",
-        "name": "Friendship_addresseeId_status_idx_d22a50cb",
+        "name": "Friendship_receiverId_status_idx_1f8f1a2b",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure index \"Friendship_addresseeId_status_idx_d22a50cb\" does not exist",
+        "description": "ensure index \"Friendship_receiverId_status_idx_1f8f1a2b\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_addresseeId_status_idx_d22a50cb\""
+          "\"public\".\"Friendship_receiverId_status_idx_1f8f1a2b\""
         ]
       }
     ],
     "execute": [
       {
-        "description": "create index \"Friendship_addresseeId_status_idx_d22a50cb\"",
-        "sql": "CREATE INDEX \"Friendship_addresseeId_status_idx_d22a50cb\" ON \"public\".\"Friendship\" (\"addresseeId\", \"status\")",
+        "description": "create index \"Friendship_receiverId_status_idx_1f8f1a2b\"",
+        "sql": "CREATE INDEX \"Friendship_receiverId_status_idx_1f8f1a2b\" ON \"public\".\"Friendship\" (\"receiverId\", \"status\")",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify index \"Friendship_addresseeId_status_idx_d22a50cb\" exists",
+        "description": "verify index \"Friendship_receiverId_status_idx_1f8f1a2b\" exists",
         "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_addresseeId_status_idx_d22a50cb\""
+          "\"public\".\"Friendship_receiverId_status_idx_1f8f1a2b\""
         ]
       }
     ]
   },
   {
-    "id": "index.Friendship.Friendship_requesterId_idx_a5f4af92",
-    "label": "Create index \"Friendship_requesterId_idx_a5f4af92\" on \"Friendship\"",
+    "id": "index.Friendship.Friendship_senderId_idx_4689c490",
+    "label": "Create index \"Friendship_senderId_idx_4689c490\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "index",
-        "name": "Friendship_requesterId_idx_a5f4af92",
+        "name": "Friendship_senderId_idx_4689c490",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure index \"Friendship_requesterId_idx_a5f4af92\" does not exist",
+        "description": "ensure index \"Friendship_senderId_idx_4689c490\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_requesterId_idx_a5f4af92\""
+          "\"public\".\"Friendship_senderId_idx_4689c490\""
         ]
       }
     ],
     "execute": [
       {
-        "description": "create index \"Friendship_requesterId_idx_a5f4af92\"",
-        "sql": "CREATE INDEX \"Friendship_requesterId_idx_a5f4af92\" ON \"public\".\"Friendship\" (\"requesterId\")",
+        "description": "create index \"Friendship_senderId_idx_4689c490\"",
+        "sql": "CREATE INDEX \"Friendship_senderId_idx_4689c490\" ON \"public\".\"Friendship\" (\"senderId\")",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify index \"Friendship_requesterId_idx_a5f4af92\" exists",
+        "description": "verify index \"Friendship_senderId_idx_4689c490\" exists",
         "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_requesterId_idx_a5f4af92\""
+          "\"public\".\"Friendship_senderId_idx_4689c490\""
         ]
       }
     ]
   },
   {
-    "id": "index.Friendship.Friendship_requesterId_status_idx_d3ddea37",
-    "label": "Create index \"Friendship_requesterId_status_idx_d3ddea37\" on \"Friendship\"",
+    "id": "index.Friendship.Friendship_senderId_status_idx_4d7d6199",
+    "label": "Create index \"Friendship_senderId_status_idx_4d7d6199\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "index",
-        "name": "Friendship_requesterId_status_idx_d3ddea37",
+        "name": "Friendship_senderId_status_idx_4d7d6199",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure index \"Friendship_requesterId_status_idx_d3ddea37\" does not exist",
+        "description": "ensure index \"Friendship_senderId_status_idx_4d7d6199\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_requesterId_status_idx_d3ddea37\""
+          "\"public\".\"Friendship_senderId_status_idx_4d7d6199\""
         ]
       }
     ],
     "execute": [
       {
-        "description": "create index \"Friendship_requesterId_status_idx_d3ddea37\"",
-        "sql": "CREATE INDEX \"Friendship_requesterId_status_idx_d3ddea37\" ON \"public\".\"Friendship\" (\"requesterId\", \"status\")",
+        "description": "create index \"Friendship_senderId_status_idx_4d7d6199\"",
+        "sql": "CREATE INDEX \"Friendship_senderId_status_idx_4d7d6199\" ON \"public\".\"Friendship\" (\"senderId\", \"status\")",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify index \"Friendship_requesterId_status_idx_d3ddea37\" exists",
+        "description": "verify index \"Friendship_senderId_status_idx_4d7d6199\" exists",
         "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
         "params": [
-          "\"public\".\"Friendship_requesterId_status_idx_d3ddea37\""
+          "\"public\".\"Friendship_senderId_status_idx_4d7d6199\""
         ]
       }
     ]
@@ -1604,48 +1604,6 @@
     ]
   },
   {
-    "id": "foreignKey.Conversation.Conversation_bookingId_fkey",
-    "label": "Add foreign key \"Conversation_bookingId_fkey\" on \"Conversation\"",
-    "operationClass": "additive",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "foreignKey",
-        "name": "Conversation_bookingId_fkey",
-        "table": "Conversation"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure FK \"Conversation_bookingId_fkey\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "Conversation_bookingId_fkey",
-          "public",
-          "\"public\".\"Conversation\""
-        ]
-      }
-    ],
-    "execute": [
-      {
-        "description": "add FK \"Conversation_bookingId_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"Conversation\"\nADD CONSTRAINT \"Conversation_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"Booking\" (\"id\")\nON DELETE CASCADE"
-      }
-    ],
-    "postcheck": [
-      {
-        "description": "verify FK \"Conversation_bookingId_fkey\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "Conversation_bookingId_fkey",
-          "public",
-          "\"public\".\"Conversation\""
-        ]
-      }
-    ]
-  },
-  {
     "id": "foreignKey.Event.Event_organizerId_fkey",
     "label": "Add foreign key \"Event_organizerId_fkey\" on \"Event\"",
     "operationClass": "additive",
@@ -1772,24 +1730,24 @@
     ]
   },
   {
-    "id": "foreignKey.Friendship.Friendship_requesterId_fkey",
-    "label": "Add foreign key \"Friendship_requesterId_fkey\" on \"Friendship\"",
+    "id": "foreignKey.Friendship.Friendship_senderId_fkey",
+    "label": "Add foreign key \"Friendship_senderId_fkey\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "foreignKey",
-        "name": "Friendship_requesterId_fkey",
+        "name": "Friendship_senderId_fkey",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure FK \"Friendship_requesterId_fkey\" does not exist",
+        "description": "ensure FK \"Friendship_senderId_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_requesterId_fkey",
+          "Friendship_senderId_fkey",
           "public",
           "\"public\".\"Friendship\""
         ]
@@ -1797,16 +1755,16 @@
     ],
     "execute": [
       {
-        "description": "add FK \"Friendship_requesterId_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"Friendship\"\nADD CONSTRAINT \"Friendship_requesterId_fkey\"\nFOREIGN KEY (\"requesterId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+        "description": "add FK \"Friendship_senderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\"\nADD CONSTRAINT \"Friendship_senderId_fkey\"\nFOREIGN KEY (\"senderId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
       }
     ],
     "postcheck": [
       {
-        "description": "verify FK \"Friendship_requesterId_fkey\" exists",
+        "description": "verify FK \"Friendship_senderId_fkey\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_requesterId_fkey",
+          "Friendship_senderId_fkey",
           "public",
           "\"public\".\"Friendship\""
         ]
@@ -1814,24 +1772,24 @@
     ]
   },
   {
-    "id": "foreignKey.Friendship.Friendship_addresseeId_fkey",
-    "label": "Add foreign key \"Friendship_addresseeId_fkey\" on \"Friendship\"",
+    "id": "foreignKey.Friendship.Friendship_receiverId_fkey",
+    "label": "Add foreign key \"Friendship_receiverId_fkey\" on \"Friendship\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "foreignKey",
-        "name": "Friendship_addresseeId_fkey",
+        "name": "Friendship_receiverId_fkey",
         "table": "Friendship"
       }
     },
     "precheck": [
       {
-        "description": "ensure FK \"Friendship_addresseeId_fkey\" does not exist",
+        "description": "ensure FK \"Friendship_receiverId_fkey\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_addresseeId_fkey",
+          "Friendship_receiverId_fkey",
           "public",
           "\"public\".\"Friendship\""
         ]
@@ -1839,16 +1797,16 @@
     ],
     "execute": [
       {
-        "description": "add FK \"Friendship_addresseeId_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"Friendship\"\nADD CONSTRAINT \"Friendship_addresseeId_fkey\"\nFOREIGN KEY (\"addresseeId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+        "description": "add FK \"Friendship_receiverId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\"\nADD CONSTRAINT \"Friendship_receiverId_fkey\"\nFOREIGN KEY (\"receiverId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
       }
     ],
     "postcheck": [
       {
-        "description": "verify FK \"Friendship_addresseeId_fkey\" exists",
+        "description": "verify FK \"Friendship_receiverId_fkey\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
-          "Friendship_addresseeId_fkey",
+          "Friendship_receiverId_fkey",
           "public",
           "\"public\".\"Friendship\""
         ]

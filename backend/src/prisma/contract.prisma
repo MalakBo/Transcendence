@@ -3,7 +3,6 @@
 // ======================================================
 // ENUMS
 // ======================================================
-
 enum Role {
   ORGANIZER
   PROVIDER
@@ -38,13 +37,12 @@ enum BookingStatus {
   CANCELLED
   COMPLETED
 }
-//by basma
 
+//by basma
 enum BookingInitiator {
   ORGANIZER
   PROVIDER
 }
-
 
 enum FriendshipStatus {
   PENDING
@@ -54,49 +52,45 @@ enum FriendshipStatus {
 // ======================================================
 // USERS
 // ======================================================
-
 model User {
-  id           String  @id @default(uuid())
-  name         String
-  email        String  @unique
-  password  String
-  phone        String?
-  avatarUrl    String?
-  role         Role
-  isActive     Boolean @default(true)
+  id                     String               @id @default(uuid())
+  name                   String
+  email                  String               @unique
+  password               String
+  phone                  String?
+  avatarUrl              String?
+  role                   Role
+  isActive               Boolean              @default(true)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt              DateTime             @default(now())
+  updatedAt              temporal.updatedAt()
 
   // Relations
-  providerProfile  ProviderProfile?
-  events           Event[]
-  messages         Message[]
-  organizerReviews Review[] @relation("OrganizerReviews")
-  sentFriendRequests      Friendship[] @relation("SentFriendRequests")
-  receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
+  providerProfile        ProviderProfile?
+  events                 Event[]
+  messages               Message[]
+  organizerReviews       Review[]             @relation("OrganizerReviews")
+  sentFriendRequests     Friendship[]         @relation("SentFriendRequests")
+  receivedFriendRequests Friendship[]         @relation("ReceivedFriendRequests")
 }
-
 
 // ======================================================
 // PROVIDER PROFILES
 // ======================================================
-
 model ProviderProfile {
-  id String @id @default(uuid())
+  id           String                 @id @default(uuid())
 
-  userId String @unique
-  user   User
-    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String                 @unique
+  user         User                   @relation(fields:[userId], references:[id], onDelete: Cascade)
 
   businessName String
   description  String?
   location     String
   websiteUrl   String?
-  verified     Boolean @default(false)
+  verified     Boolean                @default(false)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt    DateTime               @default(now())
+  updatedAt    temporal.updatedAt()
 
   // Relations
   services     ProviderService[]
@@ -104,40 +98,34 @@ model ProviderProfile {
   reviews      Review[]
 }
 
-
 // ======================================================
 // SERVICE CATEGORIES
 // ======================================================
-
 model ServiceCategory {
-  id          String @id @default(uuid())
-  name        String @unique
-  description String?
-  iconUrl     String?
+  id                    String                 @id @default(uuid())
+  name                  String                 @unique
+  description           String?
+  iconUrl               String?
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt             DateTime               @default(now())
+  updatedAt             temporal.updatedAt()
 
   // Relations
   providerServices      ProviderService[]
   eventRequiredServices EventRequiredService[]
 }
 
-
 // ======================================================
 // PROVIDER SERVICES
 // ======================================================
-
 model ProviderService {
-  id String @id @default(uuid())
+  id          String               @id @default(uuid())
 
-  providerId String
-  provider   ProviderProfile
-    @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  providerId  String
+  provider    ProviderProfile      @relation(fields:[providerId], references:[id], onDelete: Cascade)
 
-  categoryId String
-  category   ServiceCategory
-    @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  category    ServiceCategory      @relation(fields:[categoryId], references:[id])
 
   name        String
   description String?
@@ -145,44 +133,41 @@ model ProviderService {
   price       Decimal
   pricingType PricingType
 
-  isActive Boolean @default(true)
+  isActive    Boolean              @default(true)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt   DateTime             @default(now())
+  updatedAt   temporal.updatedAt()
 
   // Relations
-  bookings Booking[]
+  bookings    Booking[]
 
   @@index([providerId])
   @@index([categoryId])
 }
 
-
 // ======================================================
 // EVENTS
 // ======================================================
-
 model Event {
-  id String @id @default(uuid())
+  id               String                 @id @default(uuid())
 
-  organizerId String
-  organizer   User
-    @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  organizerId      String
+  organizer        User                   @relation(fields:[organizerId], references:[id], onDelete: Cascade)
 
-  title       String
-  eventType   String
-  description String?
+  title            String
+  eventType        String
+  description      String?
 
-  eventDate DateTime
+  eventDate        DateTime
 
-  location   String
-  guestCount Int
-  budget     Decimal
+  location         String
+  guestCount       Int
+  budget           Decimal
 
-  status EventStatus @default(DRAFT)
+  status           EventStatus            @default(DRAFT)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt        DateTime               @default(now())
+  updatedAt        temporal.updatedAt()
 
   // Relations
   requiredServices EventRequiredService[]
@@ -192,185 +177,157 @@ model Event {
   @@index([eventDate])
 }
 
-
 // ======================================================
 // SERVICES REQUIRED BY EVENTS
 // ======================================================
-
 model EventRequiredService {
-  id String @id @default(uuid())
+  id         String               @id @default(uuid())
 
-  eventId String
-  event   Event
-    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId    String
+  event      Event                @relation(fields:[eventId], references:[id], onDelete: Cascade)
 
   categoryId String
-  category   ServiceCategory
-    @relation(fields: [categoryId], references: [id])
+  category   ServiceCategory      @relation(fields:[categoryId], references:[id])
 
-  budget Decimal?
-  notes  String?
+  budget     Decimal?
+  notes      String?
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt  DateTime             @default(now())
+  updatedAt  temporal.updatedAt()
 
   @@unique([eventId, categoryId])
   @@index([categoryId])
 }
 
-
 // ======================================================
 // PROVIDER AVAILABILITY
 // ======================================================
-
 model ProviderAvailability {
-  id String @id @default(uuid())
+  id            String               @id @default(uuid())
 
-  providerId String
-  provider   ProviderProfile
-    @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  providerId    String
+  provider      ProviderProfile      @relation(fields:[providerId], references:[id], onDelete: Cascade)
 
   startDateTime DateTime
   endDateTime   DateTime
 
-  status AvailabilityStatus @default(AVAILABLE)
+  status        AvailabilityStatus   @default(AVAILABLE)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt     DateTime             @default(now())
+  updatedAt     temporal.updatedAt()
 
   @@index([providerId])
   @@index([startDateTime])
 }
 
-
 // ======================================================
 // BOOKINGS
 // ======================================================
-
 model Booking {
-  id String @id @default(uuid())
+  id                String               @id @default(uuid())
 
-  eventId String
-  event   Event
-    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId           String
+  event             Event                @relation(fields:[eventId], references:[id], onDelete: Cascade)
 
   providerServiceId String
-  providerService   ProviderService
-    @relation(fields: [providerServiceId], references: [id])
-  
-  //by basma
-  status      BookingStatus    @default(PENDING)
+  providerService   ProviderService      @relation(fields:[providerServiceId], references:[id])
+
+  status            BookingStatus        @default(PENDING)
+
   initiatedBy BookingInitiator @default(PROVIDER)
 
-  agreedPrice Decimal?
+  agreedPrice       Decimal?
 
-  organizerMessage String?
-  providerMessage  String?
+  organizerMessage  String?
+  providerMessage   String?
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt         DateTime             @default(now())
+  updatedAt         temporal.updatedAt()
 
   // Relations
   //conversation Conversation?
-  review       Review?
+  review            Review?
 
   @@index([eventId])
   @@index([providerServiceId])
 }
 
-
 // ======================================================
 // CHAT CONVERSATIONS
 // ======================================================
-
 model Conversation {
-  id         String @id @default(uuid())
+  id         String               @id @default(uuid())
   userLowId  String
   userHighId String
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt  DateTime             @default(now())
+  updatedAt  temporal.updatedAt()
 
-  messages Message[]
+  messages   Message[]
 
   @@unique([userLowId, userHighId])
 }
 
-
 // ======================================================
 // CHAT MESSAGES
 // ======================================================
-
 model Message {
-  id String @id @default(uuid())
+  id             String       @id @default(uuid())
 
   conversationId String
-  conversation   Conversation
-    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields:[conversationId], references:[id], onDelete: Cascade)
 
-  senderId String
-  sender   User
-    @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields:[senderId], references:[id], onDelete: Cascade)
 
-  content String
+  content        String
 
-  isRead Boolean @default(false)
+  isRead         Boolean      @default(false)
 
-  createdAt DateTime @default(now())
+  createdAt      DateTime     @default(now())
 
   @@index([conversationId])
   @@index([senderId])
   @@index([createdAt])
 }
 
-
 // ======================================================
 // REVIEWS
 // ======================================================
-
 model Review {
-  id String @id @default(uuid())
+  id          String               @id @default(uuid())
 
-  bookingId String @unique
-  booking   Booking
-    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId   String               @unique
+  booking     Booking              @relation(fields:[bookingId], references:[id], onDelete: Cascade)
 
   organizerId String
-  organizer   User
-    @relation(
-      "OrganizerReviews",
-      fields: [organizerId],
-      references: [id]
-    )
+  organizer   User                 @relation("OrganizerReviews", fields:[organizerId], references:[id])
 
-  providerId String
-  provider   ProviderProfile
-    @relation(fields: [providerId], references: [id])
+  providerId  String
+  provider    ProviderProfile      @relation(fields:[providerId], references:[id])
 
-  rating  Int
-  comment String?
+  rating      Int
+  comment     String?
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt   DateTime             @default(now())
+  updatedAt   temporal.updatedAt()
 
   @@index([providerId])
 }
 
 model Friendship {
-  id String @id @default(uuid())
+  id         String               @id @default(uuid())
 
-  senderId String
-  sender   User
-    @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId   String
+  sender     User                 @relation("SentFriendRequests", fields:[senderId], references:[id], onDelete: Cascade)
 
   receiverId String
-  receiver   User
-    @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiver   User                 @relation("ReceivedFriendRequests", fields:[receiverId], references:[id], onDelete: Cascade)
 
-  status FriendshipStatus @default(PENDING)
+  status     FriendshipStatus     @default(PENDING)
 
-  createdAt DateTime @default(now())
-  updatedAt temporal.updatedAt()
+  createdAt  DateTime             @default(now())
+  updatedAt  temporal.updatedAt()
 
   @@unique([senderId, receiverId])
   @@index([receiverId, status])

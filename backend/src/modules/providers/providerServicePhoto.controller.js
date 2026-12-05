@@ -77,7 +77,7 @@ export async function uploadServicePhoto(req, res) {
         return res.status(200).json({
             success: true,
             message: "Service photo updated successfully.",
-            imageUrl: newPhotoUrl,
+            data: updatedService,
         });
     } catch (error) {
         if(newPhotoUrl && !databaseUpdated) {

@@ -34,7 +34,11 @@ export default function ProviderPhotoDialog({ provider, service, kind, open, onC
                 body.append("file", file);
                 options.body = body;
             }
+
             const response = await apiRequest(endpoint, options);
+            if (!response.data?.id) {
+                throw new Error("Invalid photo update response.");
+            }
             onPhotoUpdated(response.data);
             onClose();
         } catch (err) {

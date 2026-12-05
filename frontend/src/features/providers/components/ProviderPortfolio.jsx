@@ -252,12 +252,6 @@ return (
                         ))}
                     </div>
 
-                    <p className="mt-4 text-center text-xs text-neutral-500">
-                        {photos.length}{" "}
-                        {photos.length === 1
-                            ? "photograph"
-                            : "photographs"}
-                    </p>
                 </>
             )}
             {/* Add photographs dialog */}

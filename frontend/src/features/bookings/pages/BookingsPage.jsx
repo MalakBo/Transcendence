@@ -83,7 +83,7 @@
 //           {bookings.length === 0 ? (
 //             <p className="mt-4">No bookings found.</p>
 //           ) : (
-            
+
 
 
 //             bookings.map((booking) => (
@@ -240,7 +240,7 @@ export default function BookingsPage() {
         setLoading(false);
       }
     }
-    
+
 
     loadBookings();
   }, []);
@@ -259,14 +259,19 @@ export default function BookingsPage() {
 //     loadCurrentUser();
 // }, []);
 
-  async function handleBookingDecision(bookingId, status) {
+async function handleBookingDecision(bookingId, status) {
     const action = status === "ACCEPTED" ? "accept" : "reject";
-    const organizerMessage = window.prompt(
-        `You are about to ${action} this booking.\n\nEnter a message for the provider (optional):`,
+
+    const recipient = currentUser?.role === "ORGANIZER"
+        ? "provider"
+        : "organizer";
+
+    const message = window.prompt(
+        `You are about to ${action} this booking.\n\nEnter a message for the ${recipient} (optional):`,
         ""
     );
-    if (organizerMessage === null) 
-    {
+
+    if (message === null) {
         return;
     }
 
@@ -274,21 +279,30 @@ export default function BookingsPage() {
       setUpdatingId(bookingId);
       setError("");
 
-      const result = await updateBookingStatus(
-        bookingId,
-        status,
-        organizerMessage
+      // const result = await updateBookingStatus(
+      //   bookingId,
+      //   status,
+      //   message.trim()
+      // );
+
+      // console.log("Booking update result:", result);
+      // // Update the booking in React without refreshing the page
+      // setBookings((previousBookings) =>
+      //   previousBookings.map((booking) =>
+      //     booking.id === bookingId
+      //       ? { ...booking, ...result.booking }
+      //       : booking
+      //   )
+      // );
+      await updateBookingStatus(
+          bookingId,
+          status,
+          message.trim()
       );
 
-      console.log("Booking update result:", result);
-      // Update the booking in React without refreshing the page
-      setBookings((previousBookings) =>
-        previousBookings.map((booking) =>
-          booking.id === bookingId
-            ? { ...booking, ...result.booking }
-            : booking
-        )
-      );
+      // Retrieve updated bookings from the backend
+      const data = await getBookings();
+      setBookings(data.bookings);
     } catch (err) {
       console.error("Failed to update booking:", err);
       setError(err.message);
@@ -356,34 +370,36 @@ export default function BookingsPage() {
                 <p className="mt-2 break-all text-xs text-gray-400">
                   Booking ID: {booking.id}
                 </p>
-
-                {/* Provider Message */}
+                {/* Request Message */}
                 <div className="mt-5">
                   <h3 className="text-sm font-semibold text-gray-700">
-                    Provider Message
+                    Request Message
                   </h3>
-
                   <p className="mt-2 text-sm text-gray-600">
-                    {booking.providerMessage || "No message provided."}
+                    {(booking.initiatedBy === "PROVIDER"
+                    ? booking.providerMessage
+                    : booking.organizerMessage)
+                    || "No message provided."}
                   </p>
                 </div>
 
-                {/* Organizer Message */}
-                {booking.organizerMessage && (
-                  <div className="mt-4">
-                    <h3 className="text-sm font-semibold text-gray-700">
-                      Organizer Response
-                    </h3>
-
-                    <p className="mt-2 text-sm text-gray-600">
-                      {booking.organizerMessage}
-                    </p>
-                  </div>
-                )}
-
+                {/* Response Message */}
+                {(booking.initiatedBy === "PROVIDER"
+                ? booking.organizerMessage
+                : booking.providerMessage) && (
+                <div className="mt-4">
+                  <h3 className="text-sm font-semibold text-gray-700">
+                    Response Message
+                  </h3>
+                  <p className="mt-2 text-sm text-gray-600">
+                    {booking.initiatedBy === "PROVIDER"
+                    ? booking.organizerMessage
+                    : booking.providerMessage}
+                  </p>
+                </div>
+              )}
                 {/* Accept / Reject buttons */}
-                {currentUser?.role === "ORGANIZER" && booking.status === "PENDING" && (
-                // {booking.status === "PENDING" && (
+                {booking.canRespond === true && booking.status === "PENDING" && (
                   <div className="mt-5 flex gap-3">
                     <button
                       type="button"

@@ -74,6 +74,19 @@
               }
             ]
           },
+          "BookingInitiator": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ORGANIZER",
+                "value": "ORGANIZER"
+              },
+              {
+                "name": "PROVIDER",
+                "value": "PROVIDER"
+              }
+            ]
+          },
           "BookingStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -207,6 +220,19 @@
                   "kind": "scalar"
                 }
               },
+              "initiatedBy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "BookingInitiator",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "organizerMessage": {
                 "nullable": true,
                 "type": {
@@ -312,6 +338,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "initiatedBy": {
+                  "column": "initiatedBy"
                 },
                 "organizerMessage": {
                   "column": "organizerMessage"
@@ -1817,6 +1846,11 @@
             "Booking": {
               "checks": [
                 {
+                  "expression": "\"initiatedBy\" IN ('ORGANIZER', 'PROVIDER')",
+                  "name": "Booking_initiatedBy_check_9a881d16",
+                  "prefix": "Booking_initiatedBy_check"
+                },
+                {
                   "expression": "\"status\" IN ('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'COMPLETED')",
                   "name": "Booking_status_check_fcf883e8",
                   "prefix": "Booking_status_check"
@@ -1846,6 +1880,21 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "initiatedBy": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PROVIDER"
+                  },
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "BookingInitiator",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "organizerMessage": {
                   "codecId": "pg/text@1",
@@ -3084,6 +3133,13 @@
                 "BOOKED"
               ]
             },
+            "BookingInitiator": {
+              "kind": "valueSet",
+              "values": [
+                "ORGANIZER",
+                "PROVIDER"
+              ]
+            },
             "BookingStatus": {
               "kind": "valueSet",
               "values": [
@@ -3134,7 +3190,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "265d6a6bf98169b766c15cd6242b187e7f87f131d4fcc51d468af61ac274d26b"
+    "storageHash": "a08811b65621df06e7cd5dbee2ad5342835c6e0a0b40755e98836e9ad4480538"
   },
   "execution": {
     "executionHash": "fad82af47290fb9a1e3270f6d3f90a786a17856f1949ce322592ba909ddca35d",

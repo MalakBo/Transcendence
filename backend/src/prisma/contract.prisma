@@ -38,6 +38,13 @@ enum BookingStatus {
   CANCELLED
   COMPLETED
 }
+//by basma
+
+enum BookingInitiator {
+  ORGANIZER
+  PROVIDER
+}
+
 
 enum FriendshipStatus {
   PENDING
@@ -250,8 +257,10 @@ model Booking {
   providerServiceId String
   providerService   ProviderService
     @relation(fields: [providerServiceId], references: [id])
-
-  status BookingStatus @default(PENDING)
+  
+  //by basma
+  status      BookingStatus    @default(PENDING)
+  initiatedBy BookingInitiator @default(PROVIDER)
 
   agreedPrice Decimal?
 

@@ -1,5 +1,5 @@
-
 import { db } from "../../prisma/db.ts";
+import { notifyFriends } from "../notifications/notification.service.js";
 
 // Pricing types defined in contract.prisma
 const allowedPricingTypes = [
@@ -130,7 +130,8 @@ export async function createProviderService(providerId, userId, data) {
     price: data.price,
     pricingType: data.pricingType,
   });
-
+    // tell the friends about the new service
+    await notifyFriends(userId, "CREATED", "SERVICE", newService.id, `New service: ${newService.name}`);
   return {
     status: "success",
     service: newService,
@@ -266,10 +267,11 @@ export async function updateProviderService(
     .where({ id: serviceId, providerId })
     .update(safeUpdates);
 
-  if (!updatedService) {
+     if (!updatedService) {
     return { status: "service_not_found" };
   }
-
+    //tell friends about updated service
+        await notifyFriends(userId, "UPDATED", "SERVICE", serviceId, `Service updated: ${updatedService.name}`);
   return {
     status: "success",
     service: updatedService,
@@ -303,12 +305,17 @@ export async function deleteProviderService(
   if (!service) {
     return { status: "service_not_found" };
   }
-
+  // After the delete the title is gone So i had to save it
+  const existing = await Services.where({providerId: userId, id: serviceId}).first();
   // 4. Delete the service
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
+    // tell friends about deleted service
+  if (existing) {
+      await notifyFriends(userId, "DELETED", "SERVICE", serviceId, `Service deleted: ${service.name}`);
 
+}
   return { status: "success" };
 }
 export async function getServiceCategories() {

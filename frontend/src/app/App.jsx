@@ -7,7 +7,7 @@ import { SignUp } from "../features/auth/components/form/SignUp";
 // Organizer event management
 import { MyEvents } from "../features/events/components/MyEvents.jsx";
 import { CreateEvent } from "../features/events/components/createEvent.jsx";
-import { OrganizerProfile } from "../features/events/components/getprofile.jsx";
+import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
 import { EditProfile } from "../features/events/components/editProfile.jsx";
 import { EditEvent } from "../features/events/components/editEvent.jsx";
 import { ViewEvent } from "../features/events/components/viewEvent.jsx";
@@ -76,7 +76,7 @@ export default function App() {
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
-                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
+                        
                     </Route>
 
                     {/* Organizer routes */}
@@ -89,6 +89,7 @@ export default function App() {
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
                         <Route path="/view-event/:id" element={<ViewEvent />} />
+                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
                     </Route>
 
                     {/* Provider directory: all authenticated roles */}

@@ -70,25 +70,16 @@ export async function getUnreadNotificationsCount(userId) {
 }
 
 export async function markNotificationAsRead(notificationId, userId) {
-    if (!notificationId || !userId) {
-        throw new Error("Notification ID and User ID are required");
-    }
-
-    const plan = db.sql.public.Notification
-        .update({ isRead: true })
-        .where((f, fns) =>
-            fns.eq(f.id, notificationId) &&
-            fns.eq(f.recipientId, userId)
-        )
-        .returning("*")
-        .build();
-
-    const [notification] = await db.runtime().query(plan);
-
-    if (!notification) {
-        const error = new Error("Notification not found");
-        error.statusCode = 404;
-        throw error;
-    }
-    return notification;
+  const found = await db.orm.public.Notification
+    .where({ id: notificationId, recipientId: userId })
+    .first();
+  if (!found) {
+    const error = new Error("Notification not found");
+    error.statusCode = 404;
+    throw error;
+  }
+  return db.orm.public.Notification
+    .where({ id: notificationId })
+    .update({ isRead: true });
 }
+

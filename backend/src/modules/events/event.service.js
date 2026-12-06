@@ -1,4 +1,4 @@
-
+import { notifyFriends } from "../notifications/notification.service.js";
 import { db } from "../../prisma/db.ts";
 
 export const createEventService = async (data, Id) => {
@@ -15,6 +15,8 @@ export const createEventService = async (data, Id) => {
             budget : data.budget
         }
     )
+    // tell the friends about the new event
+    await notifyFriends(Id, "CREATED", "EVENT", createdEvent.id, `New event: ${createdEvent.title}`);
     return createdEvent;
 }
 
@@ -43,12 +45,22 @@ export const updatedEventService = async (userId, eventId, data) => {
             throw Error("bad request");
     }
     const event = db.orm.public.Event;
+        // tell the friends about the updated event before check if this file exist
     const updatedEvent = await event.where({id: eventId, organizerId: userId}).update(data);
+    if (updatedEvent) {
+        await notifyFriends(userId, "UPDATED", "EVENT", eventId, `Event updated: ${updatedEvent.title}`);
+    }
     return updatedEvent;
 }
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;
+    //After the delete the title is gone So i had to save it
+    const existing = await event.where({organizerId: userId, id: eventId}).first();
     const deletedEvent = await event.where({organizerId: userId, id : eventId}).delete();
+    //tell the friends about the deleted event
+    if (existing) {
+        await notifyFriends(userId, "DELETED", "EVENT", eventId, `Event deleted: ${existing.title}`);
+    }
     return (deletedEvent);
 }

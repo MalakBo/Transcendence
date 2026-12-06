@@ -1,25 +1,33 @@
-export default function ProviderFilter({ filters, category, minPrice, maxPrice, onLocationChange, onCategoryChange, onMinPriceChange, onMaxPriceChange })
+export default function ProviderFilter({ location, category, minPrice, maxPrice, onLocationChange, onCategoryChange, onMinPriceChange, onMaxPriceChange })
 {
+    const inputClassName =
+        "block w-full rounded-lg border border-[#E0D4D8] " +
+        "bg-[#FAF7F6] px-4 py-3 text-sm text-[#242124] " +
+        "placeholder:text-neutral-400 focus:border-[#65152D] " +
+        "focus:outline-none focus:ring-2 focus:ring-[#65152D]/10";
+
+    const labelClassName =
+        "mb-2 block text-sm font-medium text-[#48343D]";
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-                <label htmlFor="location" className="mb-2 block text-sm font-medium">Location</label>
-                <input id="location" className="block w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-black placeholder:text-neutral-400 focus:border-black focus:outline-none" placeholder="e.g. Rabat" value={location} 
+                <label htmlFor="location" className={labelClassName}>Location</label>
+                <input id="location" className={inputClassName} placeholder="e.g. Rabat" value={location}
                 onChange={(e) => onLocationChange(e.target.value) }/>
             </div>
             <div>
-                <label htmlFor="category" className="mb-2 block text-sm font-medium">Category</label>
-                <input id="category" className="block w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-black placeholder:text-neutral-400 focus:border-black focus:outline-none" placeholder="e.g. Photography" value={category}
+                <label htmlFor="category" className={labelClassName}>Category</label>
+                <input id="category" className={inputClassName} placeholder="e.g. Photography" value={category}
                 onChange={(e) => onCategoryChange(e.target.value)} />
             </div>
             <div>
-                <label htmlFor="min-price" className="mb-2 block text-sm font-medium">Minimum price</label>
-                <input id="min-price" type="number" min="0" className="block w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-black placeholder:text-neutral-400 focus:border-black focus:outline-none" placeholder="Min" value={minPrice}
+                <label htmlFor="min-price" className={labelClassName}>Minimum price</label>
+                <input id="min-price" type="number" min="0" className={inputClassName} placeholder="Min MAD" value={minPrice}
                 onChange={(e) => onMinPriceChange(e.target.value)} />
             </div>
             <div>
-                <label htmlFor="max-price" className="mb-2 block text-sm font-mediun">Maximum price</label>
-                <input id="max-price" type="number" min="0" className="block w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-black placeholder:text-neutral-400 focus:border-black focus:outline-none" placeholder="Max" value={maxPrice}
+                <label htmlFor="max-price" className={labelClassName}>Maximum price</label>
+                <input id="max-price" type="number" min="0" className={inputClassName} placeholder="Max MAD" value={maxPrice}
                 onChange={(e) => onMaxPriceChange(e.target.value)} />
             </div>
         </div>

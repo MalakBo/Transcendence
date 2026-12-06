@@ -1,4 +1,6 @@
 import { db } from "../../prisma/db.ts";
+import { getUserFriend } from "../friendship/friendship.service.js";
+import { emitNotification } from "./notification.socket.js";
 
 export async function createNotification(data) {
     if (
@@ -11,24 +13,15 @@ export async function createNotification(data) {
     ) {
         throw new Error("Notification data is incomplete");
     }
-    const validActions = ["CREATED", "UPDATED", "DELETED"];
-    if (!validActions.includes(data.action)) {
-        throw new Error("Invalid notification action");
-    }
-    const plan = db.sql.public.Notification
-        .insert([{
-            recipientId: data.recipientId,
-            actorId: data.actorId,
-            action: data.action,
-            entityType: data.entityType,
-            entityId: data.entityId,
-            message: data.message
-        }])
-        .returning("*")
-        .build();
 
-    const [notification] = await db.runtime().query(plan);
-    return notification;
+    return db.orm.public.Notification.create({
+        recipientId: data.recipientId,
+        actorId: data.actorId,
+        action: data.action,
+        entityType: data.entityType,
+        entityId: data.entityId,
+        message: data.message,
+    });
 }
 
 export async function getUserNotifications(userId, page = 1, limit = 10) {
@@ -83,3 +76,22 @@ export async function markNotificationAsRead(notificationId, userId) {
     .update({ isRead: true });
 }
 
+export async function notifyFriends(actorId, action, entityType, entityId, message) {
+  try {
+    const friends = await getUserFriend(actorId);
+
+    for (const friend of friends) {
+      const notification = await createNotification({
+        recipientId: friend.id,
+        actorId,
+        action,
+        entityType,
+        entityId,
+        message,
+      });
+      emitNotification(notification);
+    }
+  } catch (e) {
+    console.error("notifyFriends failed:", e.message);
+  }
+}

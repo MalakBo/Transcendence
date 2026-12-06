@@ -13,6 +13,8 @@ import {
 } from "../ui/dropdown-menu";
 import { Logout } from "../../features/auth/components/logout/Logout";
 
+import NotificationBell from "../../features/notifications/components/NotificationBell";
+
 const links = [
   { label: "Feed", href: "/", icon: Home },
   { label: "Friends", href: "/friends", icon: Users },
@@ -118,6 +120,8 @@ export function Navbar() {
         <Brand />
         <div className="flex items-center gap-8">
           <DesktopLinks />
+          {/* NOTIFICATIONS added */}
+          <NotificationBell />
           <div className="hidden md:block">
             <ProfileMenu />
           </div>

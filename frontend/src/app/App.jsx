@@ -37,8 +37,7 @@ import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
-
-import { SendRequestButton } from "../features/friends/components/sendRequestButton";
+import LandingPage from "../features/landing/pages/LandingPage";
 
 function Placeholder({ title }) {
     return (
@@ -51,6 +50,7 @@ function Placeholder({ title }) {
 export default function App() {
     return (
         <Routes>
+            <Route path="/landing" element={<LandingPage />} />
             {/* Public routes */}
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginForm />} />

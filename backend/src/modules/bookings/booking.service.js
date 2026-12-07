@@ -32,7 +32,9 @@ export const getAllBookings = async (userId, role) =>
                 bookings.push({
                     ...booking,
                     eventTitle: event.title,
-                    serviceName: service?.name ?? "Unknown Service"
+                    serviceName: service?.name ?? "Unknown Service",
+                    direction: booking.initiatedBy === role ? "OUTGOING" : "INCOMING",
+                    canRespond: booking.initiatedBy !== role && booking.status === "PENDING"
                 });
             }
         }
@@ -84,7 +86,9 @@ export const getAllBookings = async (userId, role) =>
                 bookings.push({
                     ...booking,
                     eventTitle: event?.title ?? "Unknown Event",
-                    serviceName: service.name
+                    serviceName: service.name,
+                    direction: booking.initiatedBy === role ? "OUTGOING" : "INCOMING",
+                    canRespond: booking.initiatedBy !== role && booking.status === "PENDING"
                 });
                 // bookings.push({
                 //     ...booking,
@@ -114,8 +118,9 @@ export const getAllBookings = async (userId, role) =>
 export const createBooking = async (
     eventId,
     providerServiceId,
-    providerMessage,
-    providerUserId
+    message,
+    userId,
+    role
 ) => {
     // 1. Check whether the Event exists
     const event = await db.orm.public.Event
@@ -126,6 +131,13 @@ export const createBooking = async (
     {
         const error = new Error("Event not found");
         error.statusCode = 404;
+        throw error;
+    }
+    // This ensures that only organizers and providers can create booking requests.
+    if (role !== "ORGANIZER" && role !== "PROVIDER")
+    {
+        const error = new Error("You are not authorized to create bookings");
+        error.statusCode = 403;
         throw error;
     }
     // 2. Check whether the Provider Service exists
@@ -150,10 +162,24 @@ export const createBooking = async (
         .where({ id: service.providerId })
         .first();
 
-    // 5. Check ownership
-    if (!provider || provider.userId !== providerUserId) 
+    if (!provider)
+    {
+        const error = new Error("Provider profile not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // 5. Verify ownership based on the sender's role
+    if (role === "PROVIDER" && provider.userId !== userId)
     {
         const error = new Error("You are not authorized to book with this service");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (role === "ORGANIZER" && event.organizerId !== userId)
+    {
+        const error = new Error("You are not authorized to book for this event");
         error.statusCode = 403;
         throw error;
     }
@@ -177,22 +203,42 @@ export const createBooking = async (
         error.statusCode = 409;
         throw error;
     }
-    // 7. Create the Booking
+// 7. Create the Booking
     const booking = await db.orm.public.Booking.create({
         eventId,
         providerServiceId,
-        providerMessage: providerMessage ?? null,
+        initiatedBy: role,
+        organizerMessage: role === "ORGANIZER" ? (message ?? null) : null,
+        providerMessage: role === "PROVIDER" ? (message ?? null) : null,
         status: "PENDING"
     });
+
     return booking;
 };
 
 export const updateBookingStatus = async (
     bookingId,
     status,
-    organizerMessage,
-    organizerUserId
+    message,
+    userId,
+    role
 ) => {
+
+    // Validate the user's role
+    if (role !== "ORGANIZER" && role !== "PROVIDER")
+    {
+        const error = new Error("You are not authorized to update bookings");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    // Validate the requested status
+    if (status !== "ACCEPTED" && status !== "REJECTED")
+    {
+        const error = new Error("Invalid booking status");
+        error.statusCode = 400;
+        throw error;
+    }
     // 1. Find the Booking
     const booking = await db.orm.public.Booking
         .where({ id: bookingId })
@@ -215,13 +261,55 @@ export const updateBookingStatus = async (
         throw error;
     }
 
-    // 3. Verify that the Organizer owns the Event
-    if (event.organizerId !== organizerUserId) {
+    // 3. Verify that the user is the recipient
+    if (booking.initiatedBy === role)
+    {
         const error = new Error(
-            "You are not authorized to update this booking"
+            "You cannot accept or reject your own booking request"
         );
         error.statusCode = 403;
         throw error;
+    }
+
+    // 4. Verify organizer ownership
+    if (role === "ORGANIZER")
+    {
+        if (event.organizerId !== userId)
+        {
+            const error = new Error(
+            "You are not authorized to update this booking"
+            );
+            error.statusCode = 403;
+            throw error;
+        }
+    }
+
+    // 5. Verify provider ownership
+    if (role === "PROVIDER")
+    {
+        const service = await db.orm.public.ProviderService
+            .where({ id: booking.providerServiceId })
+            .first();
+
+        if (!service)
+        {
+            const error = new Error("Provider service not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        const provider = await db.orm.public.ProviderProfile
+            .where({ id: service.providerId })
+            .first();
+
+        if (!provider || provider.userId !== userId)
+        {
+            const error = new Error(
+            "You are not authorized to update this booking"
+        );
+            error.statusCode = 403;
+            throw error;
+        }
     }
 
     // 4. Only pending Bookings can be accepted or rejected
@@ -233,16 +321,27 @@ export const updateBookingStatus = async (
         throw error;
     }
 
-    // 5. Update the Booking
+    // 7. Prepare the update data
+    const updateData = {
+        status
+    };
+
+    if (role === "ORGANIZER")
+    {
+        updateData.organizerMessage = message ?? null;
+    }
+    else if (role === "PROVIDER")
+    {
+        updateData.providerMessage = message ?? null;
+    }
+
+    // 8. Update the Booking
     const updatedBooking = await db.orm.public.Booking
         .where({
             id: bookingId,
             status: "PENDING"
         })
-        .update({
-            status,
-            organizerMessage: organizerMessage ?? null
-        });
+        .update(updateData);
 
     if (!updatedBooking) {
         const error = new Error(

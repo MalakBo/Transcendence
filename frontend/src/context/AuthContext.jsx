@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import * as authService from "../services/authService.js";
+import { socket } from "../features/chat/services/chatSocket.js";
 
 const AuthContext = createContext(null);
 
@@ -21,6 +22,19 @@ export function AuthProvider({ children }) {
 
         checkAuth();
     }, []);
+      useEffect(() => {
+    if (loading) return;
+
+    if (user) {
+        socket.connect();
+    } else {
+        socket.disconnect();
+    }
+
+    return () => {
+        socket.disconnect();
+    };
+    }, [user, loading]);
 
     async function login(credentials) {
         const response = await authService.login(credentials);

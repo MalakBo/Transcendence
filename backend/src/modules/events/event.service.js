@@ -9,7 +9,7 @@ export const createEventService = async (data, Id) => {
             title : data.title,
             eventType : data.eventType,
             description : data.description,
-            eventDate : Temporal.Instant.from(data.eventDate),
+            eventDate: Temporal.Instant.from(`${data.eventDate}T00:00:00Z`), // cuz in prisma the eventDate in DateTime
             location : data.location,
             guestCount : data.guestCount,
             budget : data.budget
@@ -43,8 +43,16 @@ export const updatedEventService = async (userId, eventId, data) => {
             throw Error("bad request");
     }
     const event = db.orm.public.Event;
-    const updatedEvent = await event.where({id: eventId, organizerId: userId}).update(data);
-    return updatedEvent;
+
+    const existingEvent = await event.where({
+        id: eventId,
+        organizerId: userId
+    }).first();
+    if (!existingEvent)
+        throw Error("Event not found");
+
+    await event.where({id: eventId, organizerId: userId}).update(data);
+    return "The event has been updated successfully.";
 }
 
 export const deletedEeventSErvice = async (userId, eventId) => {

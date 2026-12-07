@@ -3,11 +3,12 @@ import useEmblaCarousel from "embla-carousel-react";
 import { Camera, ChevronLeft, ChevronRight, ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getImageUrl } from "@/services/api";
+import { Link } from "react-router-dom";
 
 const priceSuffix = { FIXED: "fixed price", PER_HOUR: "/ hour", PER_GUEST: "/ guest", CUSTOM: "custom pricing" };
 const priceFormat = new Intl.NumberFormat("en-MA", { maximumFractionDigits: 2 });
 
-export default function ProviderServices({ services, categories, isOwner, onEdit, onPhoto, onDelete, onAdd }) {
+export default function ProviderServices({ services, categories, isOwner, isOrganizer, onEdit, onPhoto, onDelete, onAdd }) {
     const [carouselRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: "auto", containScroll: "trimSnaps" });
     const [pagination, setPagination] = useState({ index: 0, count: 0, prev: false, next: false });
     useEffect(() => {
@@ -53,6 +54,18 @@ export default function ProviderServices({ services, categories, isOwner, onEdit
                                         {service.description && <p className="whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">{service.description}</p>}
                                         {service.price != null && <p className="mt-auto pt-2"><span className="font-semibold text-[#65152d]">{priceFormat.format(Number(service.price))} MAD</span><span className="ml-2 text-xs text-neutral-600">{priceSuffix[service.pricingType]}</span></p>}
                                     </div>
+                                    {isOrganizer && service.isActive === true && (
+                                        <div className="border-t border-[#e6e0e2] px-4 py-3">
+                                            <Button
+                                                asChild
+                                                className="provider-primary w-full"
+                                            >
+                                                <Link to={`/bookings/request/service/${service.id}`}>
+                                                    Send Booking Request
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    )}
                                     {isOwner && <div className="flex flex-wrap gap-x-3 gap-y-2 border-t border-[#e6e0e2] px-4 py-3 text-xs">
                                         <button type="button" className="inline-flex items-center gap-1.5 text-neutral-700 hover:text-[#65152d]" onClick={() => onPhoto(service)}><Camera className="size-3.5" /> Change photo</button>
                                         <button type="button" className="inline-flex items-center gap-1.5 text-neutral-700 hover:text-[#65152d]" onClick={() => onEdit(service)}><Pencil className="size-3.5" /> Edit</button>

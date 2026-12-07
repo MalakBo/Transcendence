@@ -5,7 +5,8 @@ export const updateProfileInDB = async (organiserId, data) => {
     const allowedFeilds = [
         "name",
         "phone",
-        "avatarUrl"
+        "avatarUrl",
+        "email"
     ];
     for (const feild of Object.keys(data)){
         if (!allowedFeilds.includes(feild))
@@ -23,18 +24,18 @@ export const getMyEventsInDB = async (userId) => {
 
 export const getUpcomingEventsInDB = async (userId) => {
     const user = db.orm.public.Event;
-    const allEvents = await user.where({organizerId : userId}).all();
-    const now = new Date();
-    const upcomingEvents = allEvents.filter((event) => new Date(event.eventDate) >= now
-    );
+    const allEvents = await user.where({ organizerId: userId }).all();
+    const now = Temporal.Now.instant(); // date datatype!!!
+    const upcomingEvents = allEvents.filter((event) => Temporal.Instant.compare(event.eventDate, now) >= 0); // also here
     return upcomingEvents;
 }
 
 export const getPastEventsInDB = async (userId) => {
     const user = db.orm.public.Event;
-    const allEvents = await user.where({organizerId : userId}).all();
-    const now = new Date();
-    const pastEvents = allEvents.filter((event) => new Date(event.eventDate) < now
+    const allEvents = await user.where({ organizerId: userId }).all();
+    const now = Temporal.Now.instant();
+    const pastEvents = allEvents.filter((event) =>
+        Temporal.Instant.compare(event.eventDate, now) < 0
     );
     return pastEvents;
 }

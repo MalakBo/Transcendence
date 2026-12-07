@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'959d641d18bb8cd24db8b167210f8fc863e45491f827454fda6d4e3f6a2c5f52'>;
+  StorageHashBase<'00baa06fd08a10f4746e1dc0acf6db97a79d0be88fc58784102f77ca83a112ae'>;
 export type ExecutionHash =
   ExecutionHashBase<'2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7'>;
 export type ProfileHash =
@@ -255,6 +255,7 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly eventId: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly initiatedBy: 'ORGANIZER' | 'PROVIDER';
       readonly organizerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['output'];
@@ -387,6 +388,7 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly eventId: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly initiatedBy: 'ORGANIZER' | 'PROVIDER';
       readonly organizerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['input'];
@@ -519,6 +521,7 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly eventId: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
+      readonly initiatedBy: 'ORGANIZER' | 'PROVIDER';
       readonly organizerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['output'];
@@ -651,6 +654,7 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly eventId: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
+      readonly initiatedBy: 'ORGANIZER' | 'PROVIDER';
       readonly organizerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['input'];
@@ -783,6 +787,7 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     eventId: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
+    initiatedBy: 'ORGANIZER' | 'PROVIDER';
     organizerMessage: CodecTypes['pg/text@1']['output'] | null;
     providerMessage: CodecTypes['pg/text@1']['output'] | null;
     providerServiceId: CodecTypes['pg/text@1']['output'];
@@ -1019,6 +1024,15 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                };
+                readonly initiatedBy: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PROVIDER'>;
+                  };
                 };
                 readonly organizerMessage: {
                   readonly nativeType: 'text';
@@ -2005,6 +2019,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['AVAILABLE', 'UNAVAILABLE', 'BOOKED'];
             };
+            readonly BookingInitiator: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ORGANIZER', 'PROVIDER'];
+            };
             readonly BookingStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -2111,6 +2129,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly initiatedBy: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly organizerMessage: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2181,6 +2203,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly eventId: { readonly column: 'eventId' };
                 readonly id: { readonly column: 'id' };
+                readonly initiatedBy: { readonly column: 'initiatedBy' };
                 readonly organizerMessage: { readonly column: 'organizerMessage' };
                 readonly providerMessage: { readonly column: 'providerMessage' };
                 readonly providerServiceId: { readonly column: 'providerServiceId' };
@@ -3220,6 +3243,13 @@ type ContractBase = Omit<
               { readonly name: 'AVAILABLE'; readonly value: 'AVAILABLE' },
               { readonly name: 'UNAVAILABLE'; readonly value: 'UNAVAILABLE' },
               { readonly name: 'BOOKED'; readonly value: 'BOOKED' },
+            ];
+          };
+          readonly BookingInitiator: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ORGANIZER'; readonly value: 'ORGANIZER' },
+              { readonly name: 'PROVIDER'; readonly value: 'PROVIDER' },
             ];
           };
           readonly BookingStatus: {

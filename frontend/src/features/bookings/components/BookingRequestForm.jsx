@@ -3,9 +3,27 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createBookingRequest } from "../services/bookingServices.js";
 
-export default function BookingRequestForm({ eventId, services = [] }) {
-  const [providerServiceId, setProviderServiceId] = useState("");
-  const [providerMessage, setProviderMessage] = useState("");
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export default function BookingRequestForm({
+  role = "PROVIDER",
+  eventId,
+  providerServiceId,
+  services = [],
+  events = []
+}) {
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedEventId, setSelectedEventId] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -15,109 +33,205 @@ export default function BookingRequestForm({ eventId, services = [] }) {
   const activeServices = services.filter(
     (service) => service.isActive === true
   );
+  const isProvider = role === "PROVIDER";
+  const isOrganizer = role === "ORGANIZER";
+
+  const finalEventId = isProvider
+    ? eventId
+    : selectedEventId;
+
+  const finalServiceId = isProvider
+    ? selectedServiceId
+    : providerServiceId;
+
+  const isSubmitDisabled =
+  loading ||
+  (!isProvider && !isOrganizer) ||
+  !finalEventId ||
+  !finalServiceId ||
+  !message.trim() ||
+  (isProvider && activeServices.length === 0) ||
+  (isOrganizer && events.length === 0);
 
   async function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
+  event.preventDefault();
+  setError("");
 
-    if (!eventId) {
-      setError("Event information is missing.");
-      return;
-    }
-
-    if (!providerServiceId) {
-      setError("Please select a service.");
-      return;
-    }
-
-    if (!providerMessage.trim()) {
-      setError("Please enter a message for the organizer.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      await createBookingRequest(
-        eventId,
-        providerServiceId,
-        providerMessage.trim()
-      );
-
-      navigate("/bookings");
-    } catch (err) {
-      setError(err.message || "Failed to send booking request.");
-    } finally {
-      setLoading(false);
-    }
+  if (!isProvider && !isOrganizer) {
+    setError("You are not authorized to create bookings.");
+    return;
   }
+
+  if (!finalEventId) {
+    setError(
+      isOrganizer
+        ? "Please select an event."
+        : "Event information is missing."
+    );
+    return;
+  }
+
+  if (!finalServiceId) {
+    setError(
+      isProvider
+        ? "Please select a service."
+        : "Service information is missing."
+    );
+    return;
+  }
+
+  if (!message.trim()) {
+    setError(
+      isProvider
+        ? "Please enter a message for the organizer."
+        : "Please enter a message for the provider."
+    );
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    await createBookingRequest(
+      finalEventId,
+      finalServiceId,
+      message.trim()
+    );
+
+    navigate("/bookings");
+  } catch (err) {
+    setError(err.message || "Failed to send booking request.");
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div>
-        <label
-          htmlFor="providerService"
-          className="mb-2 block text-sm font-medium"
-        >
-          Select your service
-        </label>
+      {/* Provider: select a service */}
+      {isProvider && (
+        <div className="space-y-2">
+          <Label htmlFor="providerService">
+            Select your service
+          </Label>
 
-        <select
-          id="providerService"
-          value={providerServiceId}
-          onChange={(event) => setProviderServiceId(event.target.value)}
-          className="w-full rounded-lg border border-neutral-300 p-3"
-          required
-        >
-          <option value="">Choose a service</option>
+          <Select
+            value={selectedServiceId}
+            onValueChange={setSelectedServiceId}
+            disabled={loading || activeServices.length === 0}
+            required
+          >
+            <SelectTrigger
+              id="providerService"
+              className="w-full"
+            >
+              <SelectValue placeholder="Choose a service" />
+            </SelectTrigger>
 
-          {activeServices.map((service) => (
-            <option key={service.id} value={service.id}>
-              {service.name}
-            </option>
-          ))}
-        </select>
+            <SelectContent>
+              {activeServices.map((service) => (
+                <SelectItem
+                  key={service.id}
+                  value={service.id}
+                >
+                  {service.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        {activeServices.length === 0 && (
-          <p className="mt-2 text-sm text-neutral-500">
-            No active services are available.
-          </p>
-        )}
-      </div>
+          {activeServices.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No active services are available.
+            </p>
+          )}
+        </div>
+      )}
 
-      <div>
-        <label
-          htmlFor="providerMessage"
-          className="mb-2 block text-sm font-medium"
-        >
-          Message to organizer
-        </label>
+      {/* Organizer: select an event */}
+      {isOrganizer && (
+        <div className="space-y-2">
+          <Label htmlFor="organizerEvent">
+            Select your event
+          </Label>
 
-        <textarea
-          id="providerMessage"
-          value={providerMessage}
-          onChange={(event) => setProviderMessage(event.target.value)}
-          placeholder="Explain why your service is suitable for this event..."
+          <Select
+            value={selectedEventId}
+            onValueChange={setSelectedEventId}
+            disabled={loading || events.length === 0}
+            required
+          >
+            <SelectTrigger
+              id="organizerEvent"
+              className="w-full"
+            >
+              <SelectValue placeholder="Choose an event" />
+            </SelectTrigger>
+
+            <SelectContent>
+              {events.map((event) => (
+                <SelectItem
+                  key={event.id}
+                  value={event.id}
+                >
+                  {event.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {events.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              You don't have any events available.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Booking request message */}
+      <div className="space-y-2">
+        <Label htmlFor="message">
+          {isProvider
+            ? "Message to organizer"
+            : "Message to provider"}
+        </Label>
+
+        <Textarea
+          id="message"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder={
+            isProvider
+              ? "Explain why your service is suitable for this event..."
+              : "Describe your event and service requirements..."
+          }
           rows={5}
           maxLength={1000}
-          className="w-full rounded-lg border border-neutral-300 p-3"
+          className="min-h-28 w-full rounded-lg border"
+          disabled={loading}
           required
         />
+
+        <p className="text-right text-xs text-muted-foreground">
+          {message.length}/1000 characters
+        </p>
       </div>
 
+      {/* Error message */}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
 
-      <button
+      {/* Submit button */}
+      <Button
         type="submit"
-        disabled={loading || activeServices.length === 0}
-        className="rounded-lg bg-neutral-950 px-6 py-3 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={isSubmitDisabled}
+        className="w-full sm:w-auto"
       >
         {loading ? "Sending..." : "Send Booking Request"}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "column.public.Booking.initiatedBy",
+    "label": "Add column \"initiatedBy\" to \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "initiatedBy",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"initiatedBy\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "initiatedBy"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"initiatedBy\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD COLUMN \"initiatedBy\" text DEFAULT 'PROVIDER' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"initiatedBy\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Booking",
+          "initiatedBy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Booking.Booking_initiatedBy_check_9a881d16",
+    "label": "Add check constraint \"Booking_initiatedBy_check_9a881d16\" on \"Booking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Booking_initiatedBy_check_9a881d16",
+        "table": "Booking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Booking_initiatedBy_check_9a881d16\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Booking_initiatedBy_check_9a881d16",
+          "public",
+          "\"public\".\"Booking\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Booking_initiatedBy_check_9a881d16\"",
+        "sql": "ALTER TABLE \"public\".\"Booking\" ADD CONSTRAINT \"Booking_initiatedBy_check_9a881d16\" CHECK (\"initiatedBy\" IN ('ORGANIZER', 'PROVIDER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Booking_initiatedBy_check_9a881d16\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Booking_initiatedBy_check_9a881d16",
+          "public",
+          "\"public\".\"Booking\""
+        ]
+      }
+    ]
+  }
+]

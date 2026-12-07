@@ -1,27 +1,44 @@
-import { Routes, Route, } from "react-router-dom";
+
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
-import { MyEvents } from "../features/events/components/MyEvents";
 
+// Organizer event management
+import { MyEvents } from "../features/events/components/MyEvents.jsx";
+import { CreateEvent } from "../features/events/components/createEvent.jsx";
+import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
+import { EditProfile } from "../features/events/components/editProfile.jsx";
+import { EditEvent } from "../features/events/components/editEvent.jsx";
+import { ViewEvent } from "../features/events/components/viewEvent.jsx";
+
+// Bookings
 import BookingsPage from "../features/bookings/pages/BookingsPage";
 import BookingRequestPage from "../features/bookings/pages/BookingRequestPage";
 
+// Providers
 import ProviderListPage from "../features/providers/pages/ProviderListPage";
 import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
 import ProviderHomePage from "../features/providers/pages/ProviderHomePage";
 
+// Friends
 import { ListFriends } from "../features/friends/pages/friendsList";
 import { FriendRequests } from "../features/friends/pages/friendsRequest";
+import { SendRequestButton } from "../features/friends/components/SendRequestButton";
 
+// Chat
+import ChatPage from "../features/chat/pages/ChatPage";
+import ConversationPage from "../features/chat/pages/ConversationPage";
+
+// Route protection and layout
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
-import { SendRequestButton } from "../features/friends/components/sendRequestButton";
 
+import { SendRequestButton } from "../features/friends/components/sendRequestButton";
 
 function Placeholder({ title }) {
     return (
@@ -34,7 +51,7 @@ function Placeholder({ title }) {
 export default function App() {
     return (
         <Routes>
-            {/* Public */}
+            {/* Public routes */}
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/signup" element={<SignUp />} />
@@ -43,38 +60,52 @@ export default function App() {
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
-                <Route path="*" element={<Placeholder title="Page not found" />} />
+
                 <Route element={<AppLayout />}>
-                    {/* add navbar to your page  */}
+                    {/* Friends, bookings ,chat and provider details */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
                         <Route path="/friends" element={<ListFriends />} />
                         <Route path="/friends/requests" element={<FriendRequests />} />
-                        <Route path="/chat" element={<Placeholder title="Chat" />} />
                         <Route path="/bookings" element={<BookingsPage />} />
-
                         <Route path="/send" element={<SendRequestButton />} />
+                        <Route path="/providers/:id" element={<ProviderDetailPage />} />
+
+                        <Route path="/chat" element={<ChatPage />}>
+                            <Route path=":conversationId" element={<ConversationPage />} />
+                        </Route>
                     </Route>
 
-                    {/* Provider only */}
+                    {/* Provider routes */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-                        <Route path="/providers/:id" element={<ProviderDetailPage />} />
-                        <Route path="/" element={<ProviderHomePage />} />
-                        <Route path="/events" element={<EventListPage />} />
+                        <Route path="/provider/home" element={<ProviderHomePage />} />
+                        <Route path="/events" element={<EventListPage />}/>
+                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
+                    </Route>
+
+
+                    {/* Organizer routes */}
+                    <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
+                        <Route path="/" element={<Navigate to="/my-events" replace />} />
+                        <Route path="/my-events" element={<MyEvents />} />
+                        <Route path="/create-event" element={<CreateEvent />} />
+                        <Route path="/services" element={<ProviderListPage />} />
+                        <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />
+                        <Route path="/organizer/me" element={<OrganizerProfile />} />
+                        <Route path="/organizer/edit-profile" element={<EditProfile />} />
+                        <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
+                        <Route path="/view-event/:id" element={<ViewEvent />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
                     </Route>
 
-                    {/* Organizer only*/}
-                    <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/my-events" element={<MyEvents />} />
-                        <Route path="/services" element={<ProviderListPage />} />
-                    </Route>
-
-                    {/* Provider directory: everyone */}
+                    {/* Provider directory: all authenticated roles */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>
                         <Route path="/providers" element={<ProviderListPage />} />
                     </Route>
                 </Route>
+
+                {/* Page not found */}
+                <Route path="*" element={<Placeholder title="Page not found" />} />
             </Route>
         </Routes>
     );

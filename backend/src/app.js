@@ -63,14 +63,13 @@ app.get("/api/health", (req, res) => {
 app.use("/auth", authRoutes);
 
 //friendship routes
-app.use("/friends", friendshipRoutes);
+app.use("/api/friends", friendshipRoutes);
 
 
 //Profiles routes
 app.use("/api/providers", providerRoutes);
-app.use("/provider-area", providerAreaRoutes);
+// app.use("/api/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
-app.use("/organiser", organiserRoutes);
 
 
 // Reviews routes

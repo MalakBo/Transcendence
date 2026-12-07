@@ -8,3 +8,4 @@ backend/cookies.txt
 /frontend/dist/
 
 backend/uploads/
+nginx/certs/*.key

@@ -53,12 +53,11 @@ export default function ProviderListPage() {
                     setHasMore(response.pagination?.hasMore ?? false);
                 }
             } catch (err) {
-                if(!cancelled)
-                {
+                if (!cancelled) {
                     setError(err.message || "Failed to load providers.");
                 }
             } finally {
-                if(!cancelled) {
+                if (!cancelled) {
                     setLoading(false);
                 }
             }

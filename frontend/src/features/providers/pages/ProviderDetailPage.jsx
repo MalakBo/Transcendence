@@ -5,6 +5,7 @@ import { ArrowLeft, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiRequest } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, } from "@/components/ui/dialog";
+import { useAuth } from "../../../context/AuthContext";
 
 import ProviderProfileHeader from "../components/ProviderProfileHeader";
 import ProviderProfileForm from "../components/ProviderProfileForm";
@@ -26,7 +27,7 @@ function ProviderDetail({ id }) {
     const [provider, setProvider] = useState(null);
     const [services, setServices] = useState([]);
     const [categories, setCategories] = useState([]);
-    const [currentUser, setCurrentUser] = useState(null);
+    const { user: currentUser } = useAuth();
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -43,29 +44,11 @@ function ProviderDetail({ id }) {
         currentUser.id === provider?.userId
     );
 
+    const isOrganizer = currentUser?.role === "ORGANIZER";
     const isEditingService = Boolean(dialog?.service);
 
     useEffect(() => {
         let cancelled = false;
-
-        async function loadCurrentUser() {
-            try {
-                const response = await apiRequest("/auth/me");
-
-                if (!cancelled) {
-                    const user =
-                        response.data?.user ??
-                        response.user ??
-                        null;
-
-                    setCurrentUser(user);
-                }
-            } catch {
-                if (!cancelled) {
-                    setCurrentUser(null);
-                }
-            }
-        }
 
         async function loadProvider() {
             try {
@@ -370,6 +353,7 @@ function ProviderDetail({ id }) {
                                     services={services}
                                     categories={categories}
                                     isOwner={isOwner}
+                                    isOrganizer={isOrganizer}
                                     onAdd={handleAddService}
                                     onEdit={handleEditService}
                                     onPhoto={handleEditServicePhoto}

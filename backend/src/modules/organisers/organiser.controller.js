@@ -57,7 +57,8 @@ export const getUpcomingEvents = async (req, res) => {
     }
     catch(error)
     {
-        res.status(404).json("bad Request");
+        console.error("Upcoming events error:", error);
+        res.status(500).json({ message: error.message });
     }
 }
 

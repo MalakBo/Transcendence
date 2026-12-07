@@ -1,4 +1,5 @@
 import { db } from "../../prisma/db.ts";
+import { AreTheyFriendsBefore } from "../friendship/friendship.service.js";
 
 const Conversations = db.orm.public.Conversation;
 const Messages = db.orm.public.Message;
@@ -64,7 +65,22 @@ export async function listConversations(userId) {
     })
   );
 
+
   return items
     .sort((a, b) => b.sortTime - a.sortTime)
     .map(({ sortTime, ...item }) => item);
+}
+
+
+export async function openConversationWith(userId, otherUserId) {
+
+    if (typeof otherUserId !== 'string' || otherUserId.trim().length === 0)
+        throw new Error("otherUserId is required");
+    const other = await db.orm.public.User.where({ id: otherUserId }).select("id").first()
+    if (!other)
+        throw new Error("user not found")
+    const friends = await AreTheyFriendsBefore(userId, otherUserId);
+    if (!friends)
+        throw new Error("not friends");
+    return createConversationForUsers(userId, otherUserId)
 }

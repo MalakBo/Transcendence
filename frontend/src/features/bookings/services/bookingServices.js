@@ -12,14 +12,14 @@ export function getBookings(token)
 export function updateBookingStatus(
   bookingId,
   status,
-  organizerMessage = ""
+  message = ""
 ) 
 {
   return apiRequest(`/api/bookings/${bookingId}/status`, {
     method: "PATCH",
     body: {
       status,
-      organizerMessage
+      message
     }
   });
 }
@@ -28,14 +28,14 @@ export function updateBookingStatus(
 export async function createBookingRequest(
   eventId,
   providerServiceId,
-  providerMessage
+  message
 ) {
   return apiRequest("/api/bookings", {
     method: "POST",
     body: {
       eventId,
       providerServiceId,
-      providerMessage
+      message
     }
   });
 }

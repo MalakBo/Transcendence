@@ -38,6 +38,33 @@ import GuestRoute from "./GuestRoute";
 import { AppLayout } from "../components/layout/AppLayout";
 
 import LandingPage from "../features/landing/pages/LandingPage";
+import { useAuth } from "../context/AuthContext";
+
+function HomePage() {
+    const { user, loading } = useAuth();
+
+    if (loading) {
+        return <p>Loading...</p>;
+    }
+
+    if (!user) {
+        return <LandingPage />;
+    }
+
+    if (user.role === "PROVIDER") {
+        return <Navigate to="/provider/home" replace />;
+    }
+    //fatima
+    if (user.role === "ORGANIZER") {
+        return <Navigate to="/my-events" replace />;
+    }
+
+    if (user.role === "ADMIN") {
+        return <Navigate to="/providers" replace />;
+    }
+
+    return <Navigate to="/notAllowed" replace />;
+}
 
 function Placeholder({ title }) {
     return (
@@ -50,7 +77,8 @@ function Placeholder({ title }) {
 export default function App() {
     return (
         <Routes>
-            <Route path="/landing" element={<LandingPage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
             {/* Public routes */}
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginForm />} />
@@ -87,16 +115,14 @@ export default function App() {
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
                         <Route path="/" element={<Navigate to="/my-events" replace />} />
-                        <Route path="/my-events" element={<MyEvents />} />
+                        {/*<Route path="/my-events" element={<MyEvents />} />*/}
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
                         <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/view-event/:id" element={<ViewEvent />} />
-                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
-                    </Route>
+                        <Route path="/view-event/:id" element={<ViewEvent />} />                    </Route>
 
                     {/* Provider directory: all authenticated roles */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>

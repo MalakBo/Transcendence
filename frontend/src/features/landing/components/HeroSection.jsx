@@ -31,7 +31,7 @@ export default function HeroSection() {
             </div>
             <div className="landing-hero-visual">
                 <div className="landing-hero-decoration" />
-                <img src="/images/landing/hero.jpeg" alt="An elegantly decorated outdoor event reception"
+                <img src="/images/landing/Hero.jpeg" alt="An elegantly decorated outdoor event reception"
                 className="landing-hero-image" fetchPriority="high" />
             </div>
         </section>

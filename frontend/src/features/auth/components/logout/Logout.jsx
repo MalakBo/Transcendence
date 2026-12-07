@@ -9,7 +9,7 @@ export function Logout({ className, onLogout }) {
     async function handleLogout() {
         await logout();
         onLogout?.();
-        navigate("/login");
+        navigate("/", { replace: true });
     }
 
     return (

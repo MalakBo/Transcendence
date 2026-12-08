@@ -22,6 +22,10 @@ import { PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 // reviews
 import reviewRoutes from "./modules/reviews/review.routes.js";
 
+// pesence status
+import Presenceroutes from "./modules/presence/presence.routes.js";
+
+
 const app = express();
 
 // Middleware
@@ -51,6 +55,10 @@ app.use("/api/events", eventRoutes);
 
 ///chat
 app.use("/api/chat", chatRoutes);
+
+//presence
+app.use("/api/presence", Presenceroutes);
+
 
 // Test route
 app.get("/api/health", (req, res) => {

@@ -9,14 +9,15 @@ export function MyEvents ({ compact = false }) {
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
     const [pastEvents, setPastEvents] = useState([]);
-    // const [loading, setLoading] = useState(true);
-    // const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect (() => {
             const loadEvents = async () => {
                 try
                 {
                     const allEvents = await getMyEvents();
+                    console.log("All events:", allEvents);
                     const upCominEveents = await getUpComingEvents();
                     const pastEvents = await getPastEvents();
                     setEvents(allEvents);
@@ -34,15 +35,13 @@ export function MyEvents ({ compact = false }) {
     }, [])
         return (
         <>
-            <Tabs defaultValue={compact ? "upcoming" : "all"} className="mt-4">
+            <Tabs defaultValue="all" className="mt-4">
             <TabsList className="h-auto justify-start gap-2 bg-transparent p-0">
                 {[
-                ["all", "All Events", events],
-                ["upcoming", "Upcoming Events", upcomingEvents],
-                ["past", "Past Events", pastEvents],
-                ]
-                .filter(([key]) => !(compact && key === "all"))
-                .map(([key, label, list]) => (
+                    ["all", "All Events", events],
+                    ["upcoming", "Upcoming Events", upcomingEvents],
+                    ["past", "Past Events", pastEvents],
+                ].map(([key, label, list])  => (
                     <TabsTrigger
                     key={key}
                     value={key}

@@ -106,28 +106,24 @@ export function OrganizerProfile () {
                     </section>
 
                     <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-                    {/* Header row */}
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                        <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-xl font-semibold">
-                            My Events
-                        </h2>
-                        <p className="mt-1 pl-4 text-sm text-muted-foreground">
-                            Manage your events and track their progress.
-                        </p>
+                        {/* Header row */}
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                            <div>
+                            <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-xl font-semibold">
+                                My Events
+                            </h2>
+                            <p className="mt-1 pl-4 text-sm text-muted-foreground">
+                                Manage your events and track their progress.
+                            </p>
+                            </div>
+                            <Button onClick={() => navigate("/create-event")} className="bg-[#5D1C34] hover:bg-[#4a1629]">
+                                <Plus size={16} /> Create Event
+                            </Button>
                         </div>
-                        <div className="flex items-center gap-4">
-                        <button onClick={() => navigate("/my-events")} className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
-                            View All Events <ArrowRight size={16} />
-                        </button>
-                        <Button onClick={() => navigate("/create-event")} className="bg-[#5D1C34] hover:bg-[#4a1629]">
-                            <Plus size={16} /> Create Event
-                        </Button>
-                        </div>
-                    </div>
-                    {/* Tabs */}
-                    <MyEvents compact={true} />
+                        {/* Tabs */}
+                        <MyEvents compact={true} />
                     </section>
+                    
                     <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
                         {/* Header row */}
                         <div className="flex flex-wrap items-start justify-between gap-4">

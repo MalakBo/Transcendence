@@ -114,8 +114,7 @@ export default function App() {
 
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/" element={<Navigate to="/my-events" replace />} />
-                        {/*<Route path="/my-events" element={<MyEvents />} />*/}
+                        <Route path="/my-events" element={<MyEvents />} />
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
                         <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />

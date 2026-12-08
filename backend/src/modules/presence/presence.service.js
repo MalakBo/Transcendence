@@ -1,5 +1,4 @@
-import { use } from "passport";
-import { getUserFriend } from "../friendship/friendship.service";
+import { getUserFriend } from "../friendship/friendship.service.js";
 
 const socketsByUser = new Map();
 const offlineTimers = new Map();
@@ -30,7 +29,8 @@ export function userDisconnected(userId, socketId, onOffline)
     user.delete(socketId);
     if (user.size > 0)
         return;
-    const timer = setTimeout(() => {
+    clearTimeout(offlineTimers.get(userId));
+    const timer = setTimeout(() =>   {
         const currentSockets = socketsByUser.get(userId);
 
         if (currentSockets && currentSockets.size > 0)
@@ -40,4 +40,17 @@ export function userDisconnected(userId, socketId, onOffline)
         onOffline();
     }, 5000);
     offlineTimers.set(userId, timer);
+}
+
+export function isOnline(userId) {
+  return socketsByUser.has(userId);
+}
+
+export async function getOnlineFriendIds(userId)
+{
+    const friends = await getUserFriend(userId);
+
+    return friends
+        .filter((friend) => isOnline(friend.id))
+        .map((friend) => friend.id);
 }

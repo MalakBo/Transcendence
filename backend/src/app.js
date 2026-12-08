@@ -1,14 +1,16 @@
 import express from "express";
+import "dotenv/config";
+import "temporal-polyfill/full/global";
 // by basma
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
 // Think of app as the central object that organizes your backend's HTTP behavior.
 import authRoutes from "./modules/auth/auth.routes.js";
+import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerAreaRoutes from "./modules/profiles/provider.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/profiles/organiser.routes.js";
-import 'temporal-polyfill/full/global'
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
@@ -61,6 +63,7 @@ app.get("/api/health", (req, res) => {
 
 //Auth routes
 app.use("/auth", authRoutes);
+app.use("/oauth", oauthRoutes);
 
 //friendship routes
 app.use("/api/friends", friendshipRoutes);

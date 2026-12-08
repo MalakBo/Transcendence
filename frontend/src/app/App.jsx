@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
+import GetStarted from "../features/auth/pages/getStarted/getStarted";
 
 // Organizer event management
 import { MyEvents } from "../features/events/components/MyEvents.jsx";
@@ -83,6 +84,7 @@ export default function App() {
             <Route element={<GuestRoute />}>
                 <Route path="/login" element={<LoginForm />} />
                 <Route path="/signup" element={<SignUp />} />
+                <Route path="/get-started" element={<GetStarted />} />
             </Route>
 
             {/* Authenticated users */}

@@ -19,6 +19,8 @@ const io = new Server(httpServer, {
 
 registerChat(io);
 
+registerPresence(io);
+
 const start = async () => {
   try {
     await connectDB();

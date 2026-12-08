@@ -13,6 +13,7 @@ export const createEventService = async (data, Id) => {
             location : data.location,
             guestCount : data.guestCount,
             budget : data.budget
+            // services : data.services
         }
     )
     return createdEvent;

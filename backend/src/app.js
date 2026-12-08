@@ -5,7 +5,6 @@ import cors from "cors";
 // Think of app as the central object that organizes your backend's HTTP behavior.
 import authRoutes from "./modules/auth/auth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
-import providerAreaRoutes from "./modules/profiles/provider.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/profiles/organiser.routes.js";
 import 'temporal-polyfill/full/global'
@@ -31,7 +30,7 @@ app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-
+app.use("/uploads", express.static("/uploads")); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);

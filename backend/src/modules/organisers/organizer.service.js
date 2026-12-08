@@ -1,5 +1,11 @@
 import { db } from "../../prisma/db.ts";
 
+export const updateAvatarInDB = async (organiserId, avatarUrl) => {
+    const user = db.orm.public.User;
+    const updatedUser = await user.where({ id: organiserId }).update({ avatarUrl });
+    return updatedUser;
+};
+
 export const updateProfileInDB = async (organiserId, data) => {
     const user = db.orm.public.User;
     const allowedFeilds = [

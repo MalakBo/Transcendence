@@ -1,4 +1,23 @@
-import { updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB } from "./organizer.service.js"
+import { updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
+
+export const uploadOrganiserAvatar = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "Please select an image." });
+        }
+        const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+
+        const updatedUser = await updateAvatarInDB(req.user.id, avatarUrl);
+
+        res.status(200).json({
+            message: "Avatar updated successfully.",
+            avatarUrl: updatedUser.avatarUrl
+        });
+    } catch (error) {
+        console.error("Avatar upload error:", error);
+        res.status(500).json({ message: "Failed to upload avatar." });
+    }
+};
 
 export const getOrganiserProfile = (req, res) => {
     try

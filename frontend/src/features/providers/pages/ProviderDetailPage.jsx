@@ -99,8 +99,6 @@ function ProviderDetail({ id }) {
                 console.error("Failed to load service categories:", err);
             }
         }
-
-        loadCurrentUser();
         loadProvider();
         loadCategories();
 

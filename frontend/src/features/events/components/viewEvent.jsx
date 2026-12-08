@@ -13,7 +13,6 @@ export function ViewEvent () {
         const loadEvents = async () => {
             try {
                 const Event = await getMyEvents(id);
-                console.log("heereeeee");
                 setEventDetail(Event);
             }
             catch (error) {

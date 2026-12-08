@@ -4,11 +4,11 @@ import { ArrowLeft, Upload, UserRound, Bell, LogOut } from "lucide-react";
 import { postEvent } from "../services/createEventsStatus.js";
 import { useState } from "react";
 
- export function CreateEvent() {
+export function CreateEvent() {
     const navigate = useNavigate();
     const [eventinfo, setEventinfo] = useState({});
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+    // const [loading, setLoading] = useState(false);
+    // const [error, setError] = useState(null);
 
     async function handleSubmet(event) {
         event.preventDefault();

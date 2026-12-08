@@ -3,6 +3,7 @@ import { getProfile } from "../services/eventService.js";
 import { useNavigate } from "react-router-dom";
 
 import { MyEvents } from "../components/MyEvents";
+import { EditProfile } from "../components/editProfile.jsx";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,9 @@ import { MapPin, Pencil, Mail, Phone, CalendarDays, Plus, ArrowRight, ArrowUpRig
 
 export function OrganizerProfile () {
     const navigate = useNavigate();
+    
+    const [editOpen, setEditOpen] = useState(false);
+
     const [profileInfo, setProfile] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -66,11 +70,11 @@ export function OrganizerProfile () {
                             <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                             <MapPin size={15} /> Rabat, Morocco
                             </p>
-                            <Badge className="mt-2 gap-1">
+                            <Badge className="bg-[#5D1C34] mt-2 gap-1">
                             <CalendarDays size={12} /> Event Organizer
                             </Badge>
                         </div>
-                        <Button onClick={() => navigate("/organizer/edit-profile")}>
+                        <Button onClick={() => setEditOpen(true)} className="bg-[#5D1C34] hover:bg-[#4a1629]">
                             <Pencil size={16} /> Edit Profile
                         </Button>
                         </div>
@@ -141,10 +145,18 @@ export function OrganizerProfile () {
                         </div>
                         {/* Body: empty for now */}
                         <div className="mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-[#e7d9cc] text-sm text-muted-foreground">
-                            No requests yet.
+                            No requo nothing.ests yet.
                         </div>
                     </section>
-
+                    <EditProfile
+                        open={editOpen}
+                        onClose={() => setEditOpen(false)}
+                        profileInfo={profileInfo}
+                        onSaved={(updatedProfile) => {
+                            setProfile((previous) => ({
+                                ...previous,
+                                ...updatedProfile}));
+                            setEditOpen(false);}}/>
                 </div>
             </main>
         </div>

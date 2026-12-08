@@ -17,7 +17,7 @@ const links = [
   { label: "Home", href: "/", icon: Home },
   { label: "Friends", href: "/friends", icon: Users },
   { label: "Requests", href: "/bookings", icon: Inbox },
-  { label: "Conversations", href: "/conversations", icon: MessageSquare },
+  { label: "chat", href: "/chat", icon: MessageSquare },
 ];
 
 const profileLink = { label: "Profile", href: "/providers/me", icon: User };

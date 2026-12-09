@@ -1,4 +1,3 @@
-import { describe } from "node:test";
 import { updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
 
 export const uploadOrganiserAvatar = async (req, res) => {
@@ -6,8 +5,8 @@ export const uploadOrganiserAvatar = async (req, res) => {
         if (!req.file) {
             return res.status(400).json({ message: "Please select an image." });
         }
-        const avatarUrl = `/uploads/avatars/${req.file.filename}`;
 
+        const avatarUrl = `/uploads/organizers/${req.file.filename}`;
         const updatedUser = await updateAvatarInDB(req.user.id, avatarUrl);
 
         res.status(200).json({

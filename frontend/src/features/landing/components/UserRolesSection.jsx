@@ -77,7 +77,7 @@ export default function UserRolesSection() {
                                     ))}
                                 </ul>
                                 <div className="landing-role-action">
-                                    <Link to="/signup" className={role.buttonClass}>
+                                    <Link to="/profile/signup" className={role.buttonClass}>
                                         {role.buttonText}
                                         <ArrowRight className="size-4" />
                                     </Link>

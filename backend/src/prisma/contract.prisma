@@ -172,34 +172,26 @@ model ProviderService {
 // EVENTS
 // ======================================================
 model Event {
-  id               String                 @id @default(uuid())
-
-
+  id          String   @id @default(uuid())
   organizerId String
-  organizer   User @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
 
+  title       String
+  eventType   String
+  description String?
 
-  title            String
-  eventType        String
-  description      String?
+  eventDate   DateTime
+  location    String
+  guestCount  Int
+  budget      Decimal
 
-  eventDate        DateTime
+  status   EventStatus @default(DRAFT)
+  images   String[]    @default([])
+  services String[]    @default([])
 
-  location         String
-  guestCount       Int
-  budget           Decimal
+  createdAt DateTime          @default(now())
+  updatedAt temporal.updatedAt()
 
-
-  images   String[] @default([])
-  services String[] @default([])
-
-  status EventStatus @default(DRAFT)
-
-
-  createdAt        DateTime               @default(now())
-  updatedAt        temporal.updatedAt()
-
-  // Relations
   bookings Booking[]
 
   @@index([organizerId])

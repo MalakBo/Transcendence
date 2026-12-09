@@ -1,10 +1,11 @@
 import multer from "multer";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { ORGANIZER_UPLOAD_DIR } from "../config/storage.js";
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-        cb(null, "/uploads/avatars");
+        cb(null, ORGANIZER_UPLOAD_DIR);
     },
 
     filename: (req, file, cb) => {

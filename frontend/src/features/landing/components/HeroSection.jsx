@@ -23,7 +23,7 @@ export default function HeroSection() {
                             Find Providers
                             <ArrowRight className="size-5" />
                         </a>
-                        <Link to="/signup" className="landing-btn-outline">
+                        <Link to="/profile/signup" className="landing-btn-outline">
                             Plan an event
                         </Link>
                     </div>

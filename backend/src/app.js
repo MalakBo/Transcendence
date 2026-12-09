@@ -13,6 +13,8 @@ import organiserRoutes from "./modules/profiles/organiser.routes.js";
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
+import { UPLOAD_DIR } from "./config/storage.js";
+
 // chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
@@ -29,7 +31,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: "https://localhost:5173",
   credentials: true
 }));
 // thats what enables express to parse incoming JSON into req.body
@@ -50,7 +52,7 @@ app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-app.use("/uploads", express.static("/uploads")); // app cuz inside docker
+app.use("/uploads", express.static(UPLOAD_DIR)); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);

@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Logout } from "../../features/auth/components/logout/Logout";
+import { Logout } from "../../features/auth/components/Logout";
 
 const links = [
   { label: "Home", href: "/", icon: Home },

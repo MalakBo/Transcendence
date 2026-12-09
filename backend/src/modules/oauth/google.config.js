@@ -15,6 +15,7 @@ const googleOptions = {
 
 async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
 {
+    console.log("google profile:", profile.emails?.[0]?.value, "role cookie:", req.cookies.userRole);
     try
     {
         if (!profile.emails || !profile.emails[0])
@@ -28,7 +29,7 @@ async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
         if (existingUser)
             return done(null, existingUser);
 
-        const role = req.cookies.role;
+        const role = req.cookies.userRole;
         if (!Roles.includes(role))
             return done(null, false);
 

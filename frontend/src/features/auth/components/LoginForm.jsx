@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useAuth } from "../../../../context/AuthContext";
+import { useAuth } from "../../../context/AuthContext";
 
 export function LoginForm() {
     const [email, setEmail] = useState("");
@@ -73,7 +73,7 @@ export function LoginForm() {
                 </form>
 
                 <div className="login-card-footer">
-                    Don't have an account? <a href="/signup">Register</a>
+                    Don't have an account? <a href="/profile/signup">Register</a>
                 </div>
             </div>
         </main>

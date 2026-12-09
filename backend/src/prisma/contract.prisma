@@ -63,17 +63,12 @@ model User {
   role                   Role
   isActive               Boolean              @default(true)
 
-<<<<<<< HEAD
-  createdAt              DateTime             @default(now())
-  updatedAt              temporal.updatedAt()
-=======
   coverImageUrl  String?  
   location     String?
   description  String?
 
   createdAt DateTime @default(now())
   updatedAt temporal.updatedAt()
->>>>>>> event
 
   // Relations
   providerProfile        ProviderProfile?
@@ -177,14 +172,8 @@ model ProviderService {
 // ======================================================
 model Event {
   id               String                 @id @default(uuid())
-
-<<<<<<< HEAD
-  organizerId      String
-  organizer        User                   @relation(fields:[organizerId], references:[id], onDelete: Cascade)
-=======
   organizerId String
   organizer   User @relation(fields: [organizerId], references: [id], onDelete: Cascade)
->>>>>>> event
 
   title            String
   eventType        String
@@ -196,15 +185,9 @@ model Event {
   guestCount       Int
   budget           Decimal
 
-<<<<<<< HEAD
   status           EventStatus            @default(DRAFT)
-=======
   images   String[] @default([])
   services String[] @default([])
-
-  status EventStatus @default(DRAFT)
->>>>>>> event
-
   createdAt        DateTime               @default(now())
   updatedAt        temporal.updatedAt()
 

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, Users,
+import { CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, Users,
     TrendingUp, CheckCircle2, Lightbulb, Trophy,
-} from "lucide-react";
+    } from "lucide-react";
 
 export function OrganizerHome() {
     const navigate = useNavigate();

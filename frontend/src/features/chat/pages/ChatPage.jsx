@@ -47,6 +47,21 @@ export default function ChatPage() {
 
   if (loading) return <p className="p-8 text-muted-foreground">Loading...</p>;
   if (error) return <p className="p-8 text-destructive">{error}</p>;
+  if (conversations.length === 0) {
+  return (
+    <div className="flex h-screen items-center justify-center p-6">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="text-xl font-semibold">No conversations yet</p>
+        <p className="text-muted-foreground">
+          You don't have any messages yet. Start a conversation with one of your friends!
+        </p>
+        <Link to="/friends" className="text-primary underline underline-offset-4">
+          View your friends
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 
   return (

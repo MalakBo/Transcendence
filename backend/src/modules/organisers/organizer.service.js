@@ -12,7 +12,10 @@ export const updateProfileInDB = async (organiserId, data) => {
         "name",
         "phone",
         "avatarUrl",
-        "email"
+        "email",
+        "description",
+        "location",
+        "coverImageUrl"
     ];
     for (const feild of Object.keys(data)){
         if (!allowedFeilds.includes(feild))

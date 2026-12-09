@@ -99,7 +99,6 @@ export function EditProfile({ open, onClose, profileInfo, onSaved }) {
                         <label className="mb-2 block font-medium">
                             Profile Picture
                         </label>
-
                         {(previewUrl || profileInfo.avatarUrl) && (
                             <img
                                 src={getImageUrl(profileInfo.avatarUrl)}
@@ -107,7 +106,6 @@ export function EditProfile({ open, onClose, profileInfo, onSaved }) {
                                 className="-mt-16 size-32 shrink-0 rounded-2xl border-4 border-white object-cover shadow"
                             />
                         )}
-
                         <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -155,7 +153,38 @@ export function EditProfile({ open, onClose, profileInfo, onSaved }) {
                             className="w-full rounded-lg border p-3"
                         />
                     </div>
-
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Location
+                        </label>
+                        <input
+                            type="text"
+                            value={formData.location}
+                            onChange={(event) =>
+                                setFormData({
+                                    ...formData,
+                                    location: event.target.value
+                                })
+                            }
+                            className="w-full rounded-lg border p-3"
+                        />
+                    </div>
+                    <div>
+                        <label className="mb-2 block font-medium">
+                            Description
+                        </label>
+                        <input
+                            type="text"
+                            value={formData.description}
+                            onChange={(event) =>
+                                setFormData({
+                                    ...formData,
+                                    description: event.target.value
+                                })
+                            }
+                            className="w-full rounded-lg border p-3"
+                        />
+                    </div>
                     {error && (
                         <p className="text-sm text-red-500">{error}</p>
                     )}

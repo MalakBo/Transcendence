@@ -3,9 +3,10 @@ import { CalendarDays, MapPin, ArrowUpRight } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useState, useEffect } from "react";
 import { getMyEvents, getUpComingEvents, getPastEvents } from "../services/eventService";
-
+import { useNavigate } from "react-router-dom";
 
 export function MyEvents ({ compact = false }) {
+    const navigate = useNavigate();
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
     const [pastEvents, setPastEvents] = useState([]);
@@ -65,11 +66,17 @@ export function MyEvents ({ compact = false }) {
                     )}
                     {list.map((event) => (
                     <div key={event.id} className="flex overflow-hidden rounded-xl border border-[#efe6dc] bg-white shadow-sm">
-                        <img
-                        src={event.imageUrl || "https://images.unsplash.com/photo-1519741497674-611481863552?w=600"}
+                        {event.images?.length > 0 ? (
+                    <img
+                        src={`https://localhost${event.images[0]}`}
                         alt={event.title}
                         className="h-32 w-40 shrink-0 object-cover"
                         />
+                    ) : (
+                        <div className="flex h-32 w-40 shrink-0 items-center justify-center bg-[#faf6f1]">
+                            <span className="text-sm text-gray-400">No image</span>
+                        </div>
+                    )}
                         <div className="flex flex-1 flex-col justify-between p-4">
                         <div>
                             <h3 className="font-serif text-base font-semibold">{event.title}</h3>
@@ -86,7 +93,7 @@ export function MyEvents ({ compact = false }) {
                             <Badge className="bg-[#f1dfe5] text-[#5D1C34] hover:bg-[#f1dfe5]">
                             {event.status || "Upcoming"}
                             </Badge>
-                            <button className="grid size-8 place-items-center rounded-full border border-[#e7d9cc] text-[#5D1C34] hover:bg-[#faf6f1]">
+                            <button onClick={() => navigate(`/view-event/${event.id}`)} className="grid size-8 place-items-center rounded-full border border-[#e7d9cc] text-[#5D1C34] hover:bg-[#faf6f1]">
                             <ArrowUpRight size={16} />
                             </button>
                         </div>

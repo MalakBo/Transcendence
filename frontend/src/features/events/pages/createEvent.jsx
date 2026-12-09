@@ -3,12 +3,14 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { postEvent } from "../services/createEventsStatus.js";
 import { useState } from "react";
+import { ImagePlus, X } from "lucide-react";
 
 export function CreateEvent() {
     const navigate = useNavigate();
     const [eventinfo, setEventinfo] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [pictures, setPictures] = useState([]);
 
     async function handleSubmet(event) {
         event.preventDefault();
@@ -16,7 +18,12 @@ export function CreateEvent() {
         setError(null);
 
         try {
-            await postEvent(eventinfo);
+            const data = new FormData();
+            Object.entries(eventinfo).forEach(([key, value]) =>
+                data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
+            );
+            pictures.forEach(file => data.append("images", file));
+            await postEvent(data);;
             navigate("/organizer/me");
         }
         catch (error) {
@@ -25,6 +32,15 @@ export function CreateEvent() {
         finally {
             setLoading(false);
         }
+    }
+    function handlePictures(e) {
+        const files = Array.from(e.target.files);
+        setPictures(prev => [...prev, ...files].slice(0, 5));
+        e.target.value = "";
+    }
+
+    function removePicture(index) {
+        setPictures(prev => prev.filter((_, i) => i !== index));
     }
     return (
         <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
@@ -187,7 +203,35 @@ export function CreateEvent() {
                             })}
                             className="resize-y rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 py-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
+                    {/* Pictures */}
+                    <div className="flex flex-col gap-2 lg:col-span-3">
+                        <label className="text-sm font-medium text-[#1f1b3a]">
+                            Event pictures ({pictures.length}/5)
+                        </label>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                            {pictures.map((file, i) => (
+                                <div key={i} className="relative h-28 overflow-hidden rounded-xl border border-[#e8e1dc]">
+                                    <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
+                                    <button
+                                        type="button"
+                                        aria-label="Remove picture"
+                                        onClick={() => removePicture(i)}
+                                        className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 text-[#5D1C34] shadow">
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            ))}
 
+                            {pictures.length < 5 && (
+                                <label className="grid h-28 cursor-pointer place-items-center rounded-xl border border-dashed border-[#d9c6b6] bg-[#fdfaf7] text-sm text-muted-foreground hover:bg-[#faf6f1]">
+                                    <span className="flex flex-col items-center gap-1">
+                                        <ImagePlus size={20} className="text-[#5D1C34]" /> Add
+                                    </span>
+                                    <input type="file" accept="image/*" multiple hidden onChange={handlePictures} />
+                                </label>
+                            )}
+                        </div>
+                    </div>
                     {/* Error message */}
                     {error && (<p className="lg:col-span-3 text-sm text-red-600"> {error} </p>)}
 

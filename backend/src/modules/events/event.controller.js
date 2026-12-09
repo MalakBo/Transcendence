@@ -3,7 +3,11 @@ import { createEventService, getEventService, getEventByIdService, updatedEventS
 export const createEvent = async (req, res) => {
     try
     {
-        const createdEvent = await createEventService(req.body, req.user.id);
+        const images = (req.files || []).map(
+            file => `/uploads/events/${file.filename}`);
+        const services = req.body.services
+        ? JSON.parse(req.body.services) : [];
+        const createdEvent = await createEventService({ ...req.body, images, services}, req.user.id);
         res.status(201).json(createdEvent);
     }
     catch (error) {
@@ -45,7 +49,11 @@ export const getEventById = async (req, res) => {
 export const updateEvent = async (req, res) => {
     try
     {
-        const updatedEvent = await updatedEventService(req.user.id, req.params.id, req.body);
+        const images = (req.files || []).map(
+            file => `/uploads/events/${file.filename}`
+        );
+        const updatedEvent = await updatedEventService(req.user.id, req.params.id,
+            { ...req.body, images });
         res.status(200).json(updatedEvent);
     }
     catch(error)

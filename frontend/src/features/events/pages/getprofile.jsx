@@ -43,7 +43,7 @@ export function OrganizerProfile () {
                     {/* Cover */}
                     <div className="h-48 overflow-hidden rounded-2xl sm:h-64">
                         <img
-                        src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1400"
+                        src={profileInfo.coverImageUrl}
                         alt="Wedding decoration"
                         className="h-full w-full object-cover"
                         />
@@ -68,7 +68,7 @@ export function OrganizerProfile () {
                             {profileInfo.name || "Organizer"}
                             </h1>
                             <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                            <MapPin size={15} /> Rabat, Morocco
+                            <MapPin size={15} /> {profileInfo.location}
                             </p>
                             <Badge className="bg-[#5D1C34] mt-2 gap-1">
                             <CalendarDays size={12} /> Event Organizer

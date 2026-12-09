@@ -1,3 +1,4 @@
+import { describe } from "node:test";
 import { updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
 
 export const uploadOrganiserAvatar = async (req, res) => {
@@ -26,7 +27,10 @@ export const getOrganiserProfile = (req, res) => {
             name : req.user.name,
             email : req.user.email,
             phone : req.user.phone,
-            avatarUrl : req.user.avatarUrl
+            avatarUrl : req.user.avatarUrl,
+            location : req.user.location,
+            description : req.user.description,
+            coverImageUrl : req.user.coverImageUrl
         };
         res.status(200).json(profile);
     }
@@ -44,7 +48,10 @@ export const updateOrganiserProfile = async (req, res) => {
             name : updatedProfile.name,
             email : updatedProfile.email,
             phone : updatedProfile.phone,
-            avatarUrl : updatedProfile.avatarUrl
+            avatarUrl : updatedProfile.avatarUrl,
+            location : updatedProfile.location,
+            description : updatedProfile.description,
+            coverImageUrl : updatedProfile.coverImageUrl
         };
         res.status(200).json(safeUpdatefProfile);
     }

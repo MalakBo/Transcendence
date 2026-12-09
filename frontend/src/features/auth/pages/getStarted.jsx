@@ -27,8 +27,8 @@ export default function GetStarted() {
         Cookies.set("userRole", role, {
             expires: 1 / 144,  /* because the unity is day => 1 day = 24h * 60min = 1440  */
             sameSite: "lax",
-            secure: true, // false if http
-            path: "/profile",
+            secure: window.location.protocol === "https:", // false if http + we didnt use true/false because of safari
+            path: "/",
         });
         navigate("/profile/signup");
         console.log(role);

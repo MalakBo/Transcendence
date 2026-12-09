@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || ""; // i changd this after https
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430"; // i changd this after https
 
 export async function apiRequest(
   endpoint,

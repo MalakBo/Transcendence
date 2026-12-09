@@ -2,7 +2,9 @@ import Cookies from "js-cookie";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { validateForm, validationRules } from "../services/ValidateAuth.js";
+import { startGoogleAuth } from "../../../services/authService.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
+import GoogleButton  from "./GoogleButton.jsx";
 
 export function SignUp() {
     const [name, setName] = useState("");
@@ -112,6 +114,7 @@ export function SignUp() {
                     <button type="submit" className="btn btn-primary full-width">
                         Sign up
                     </button>
+                    <GoogleButton  onClick={startGoogleAuth} />
                 </form>
 
                 <div className="login-card-footer">

@@ -13,13 +13,12 @@ import organiserRoutes from "./modules/profiles/organiser.routes.js";
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
-import { UPLOAD_DIR } from "./config/storage.js";
 
 // chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
 // photos
-import { PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 // reviews
 import reviewRoutes from "./modules/reviews/review.routes.js";
 

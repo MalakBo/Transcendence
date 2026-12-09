@@ -1,15 +1,13 @@
-import getOnlineFriendIds from "./presence.service.js";
+import { getOnlineFriendIds } from "./presence.service.js";
 
-const fail = (res, e) =>
-  res.status(e.message === "forbidden" ? 403 : 400).json({ error: e.message });
-
-export const onlineFriends = async(req, res) =>
+export const onlineFriends = async (req, res) =>
 {
-    try{
-        res.json(await getOnlineFriendIds(req.user.id));
+    try {
+        const ids = await getOnlineFriendIds(req.user.id);
+        res.json({ ids });
     }
-    catch(e)
+    catch (e)
     {
-        fail(res, e);
+        res.status(500).json({ error: e.message });
     }
-}
+};

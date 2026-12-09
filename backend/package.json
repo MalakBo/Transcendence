@@ -29,9 +29,12 @@
     "file-type": "^22.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+<<<<<<< HEAD
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "sharp": "^0.35.6",
+=======
+>>>>>>> event
     "socket.io": "^4.8.4",
     "temporal-polyfill": "^1.0.6"
   },

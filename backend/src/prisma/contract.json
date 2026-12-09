@@ -494,6 +494,14 @@
                   "kind": "scalar"
                 }
               },
+              "images": {
+                "many": true,
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "location": {
                 "nullable": false,
                 "type": {
@@ -502,6 +510,14 @@
                 }
               },
               "organizerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "services": {
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -567,21 +583,6 @@
                   "model": "User",
                   "namespace": "public"
                 }
-              },
-              "requiredServices": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "eventId"
-                  ]
-                },
-                "to": {
-                  "model": "EventRequiredService",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -607,11 +608,17 @@
                 "id": {
                   "column": "id"
                 },
+                "images": {
+                  "column": "images"
+                },
                 "location": {
                   "column": "location"
                 },
                 "organizerId": {
                   "column": "organizerId"
+                },
+                "services": {
+                  "column": "services"
                 },
                 "status": {
                   "column": "status"
@@ -1686,21 +1693,6 @@
               }
             },
             "relations": {
-              "eventRequiredServices": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "categoryId"
-                  ]
-                },
-                "to": {
-                  "model": "EventRequiredService",
-                  "namespace": "public"
-                }
-              },
               "providerServices": {
                 "cardinality": "1:N",
                 "on": {
@@ -1751,10 +1743,24 @@
                   "kind": "scalar"
                 }
               },
+              "coverImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1783,6 +1789,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "location": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1926,8 +1939,14 @@
                 "avatarUrl": {
                   "column": "avatarUrl"
                 },
+                "coverImageUrl": {
+                  "column": "coverImageUrl"
+                },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
                 },
                 "email": {
                   "column": "email"
@@ -1940,6 +1959,9 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "location": {
+                  "column": "location"
                 },
                 "name": {
                   "column": "name"
@@ -2170,6 +2192,16 @@
             "Event": {
               "checks": [
                 {
+                  "expression": "array_position(\"images\", NULL) IS NULL",
+                  "name": "Event_images_elem_not_null_2f12556f",
+                  "prefix": "Event_images_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"services\", NULL) IS NULL",
+                  "name": "Event_services_elem_not_null_4d2c6c0f",
+                  "prefix": "Event_services_elem_not_null"
+                },
+                {
                   "expression": "\"status\" IN ('DRAFT', 'PUBLISHED', 'CONFIRMED', 'COMPLETED', 'CANCELLED')",
                   "name": "Event_status_check_072898d6",
                   "prefix": "Event_status_check"
@@ -2215,6 +2247,16 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "images": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": true,
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "location": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2222,6 +2264,16 @@
                 },
                 "organizerId": {
                   "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "services": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": true,
                   "nativeType": "text",
                   "nullable": false
                 },
@@ -3253,6 +3305,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "coverImageUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -3261,6 +3318,11 @@
                   },
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "email": {
                   "codecId": "pg/text@1",
@@ -3285,6 +3347,11 @@
                   },
                   "nativeType": "bool",
                   "nullable": false
+                },
+                "location": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "name": {
                   "codecId": "pg/text@1",
@@ -3405,7 +3472,11 @@
         "kind": "postgres-schema"
       }
     },
+<<<<<<< HEAD
     "storageHash": "95a3395630a57a2d02a0565be2484952f05f95fcf3ac97a34c24a80688a71bea"
+=======
+    "storageHash": "3c3e247aa237f84c41ab1dd20381167212cb4a12c31a0b294636d8171cd5f888"
+>>>>>>> event
   },
   "execution": {
     "executionHash": "2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7",

@@ -12,7 +12,9 @@ export const createEventService = async (data, Id) => {
             eventDate: Temporal.Instant.from(`${data.eventDate}T00:00:00Z`), // cuz in prisma the eventDate in DateTime
             location : data.location,
             guestCount : data.guestCount,
-            budget : data.budget
+            budget : data.budget,
+            images: data.images || [],
+            services: data.services || []
         }
     )
     return createdEvent;
@@ -38,22 +40,30 @@ export const updatedEventService = async (userId, eventId, data) => {
         "organizerId",
         "id"
     ];
-    for (const feild of forbidenfield){
+    for (const feild of forbidenfield) {
         if (Object.hasOwn(data, feild))
             throw Error("bad request");
     }
     const event = db.orm.public.Event;
-
     const existingEvent = await event.where({
         id: eventId,
         organizerId: userId
     }).first();
     if (!existingEvent)
         throw Error("Event not found");
-
-    await event.where({id: eventId, organizerId: userId}).update(data);
+    // Convert eventDate to Temporal.Instant
+    if (data.eventDate) {
+        data.eventDate = Temporal.Instant.from(
+            new Date(data.eventDate).toISOString()
+        );}
+    const newImages = data.images || [];
+    const updatedData = {
+        ...data,
+        images: [...(existingEvent.images || []), ...newImages]
+    };
+    await event.where({id: eventId, organizerId: userId}).update(updatedData);
     return "The event has been updated successfully.";
-}
+};
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;

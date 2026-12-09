@@ -8,7 +8,6 @@ import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
 import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
-import providerAreaRoutes from "./modules/profiles/provider.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/profiles/organiser.routes.js";
 import cookieParser from "cookie-parser";
@@ -47,7 +46,7 @@ app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-
+app.use("/uploads", express.static("/uploads")); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);

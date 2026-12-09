@@ -55,6 +55,15 @@ export function checkData(req, res, next) {
             if (!isNonemptyString(req.body.name))
                 throw new Error("invalide name");
         }
+        if (req.body.location !== undefined) {
+            if (!isNonemptyString(req.body.location))
+                throw new Error("Invalid location");
+        }
+
+        if (req.body.description !== undefined) {
+            if (!isNonemptyString(req.body.description))
+                throw new Error("Invalid description");
+        }
         if (req.body.phone !== undefined) {
             if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
                 throw new Error("the number phone must be 06X XXX XXXX");

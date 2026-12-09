@@ -13,7 +13,7 @@ export function LoginForm() {
         if (role === "PROVIDER") {
             navigate("/events");
         } else {
-            navigate("/services");
+            navigate("/home");
         }
     }
 

@@ -10,7 +10,8 @@ import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
 import { EditProfile } from "../features/events/components/editProfile.jsx";
 import { EditEvent } from "../features/events/components/editEvent.jsx";
-import { ViewEvent } from "../features/events/components/viewEvent.jsx";
+import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
+import { OrganizerHome } from "../features/events/pages/home.jsx"
 
 // Bookings
 import BookingsPage from "../features/bookings/pages/BookingsPage";
@@ -89,6 +90,7 @@ export default function App() {
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
                         <Route path="/view-event/:id" element={<ViewEvent />} />
+                        <Route path="/home" element={<OrganizerHome />} />
                     </Route>
 
                     {/* Provider directory: all authenticated roles */}

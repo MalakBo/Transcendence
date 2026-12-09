@@ -5,7 +5,7 @@ import { useParams } from "react-router-dom";
 import { CalendarDays, MapPin, Users, Wallet, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
-import { EditEvent } from "./editEvent.jsx";
+import { EditEvent } from "../components/editEvent.jsx";
 
 export function ViewEvent () {
     const { id } = useParams();

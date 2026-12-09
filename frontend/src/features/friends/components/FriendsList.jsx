@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avat
 import { Button } from "../../../components/ui/button";
 import { Card, CardContent } from "../../../components/ui/card";
 import { getInitials } from "./PageLayout";
+//presence 
+import PresenceDot from "../../presence/components/PresenceDot";
 
 function profilePath(userId)
 {
@@ -42,10 +44,16 @@ function FriendCard({ friend })
             onKeyDown={handleKeyDown}
         >
             <CardContent className="flex items-center gap-3 p-4">
-                <Avatar>
-                    <AvatarImage src={avatarUrl} alt={name} />
-                    <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                </Avatar>
+                {/* PRESENCE status added */}
+                <div className="relative">
+                    <Avatar>
+                        <AvatarImage src={avatarUrl} alt={name} />
+                        <AvatarFallback>{getInitials(name)}</AvatarFallback>
+                    </Avatar>
+                    <span className="absolute bottom-0 right-0 flex rounded-full ring-2 ring-background">
+                        <PresenceDot userId={id} />
+                    </span>
+                </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium">{name}</span>
                     <span className="truncate text-sm text-muted-foreground">{email}</span>

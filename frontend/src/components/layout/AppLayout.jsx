@@ -1,8 +1,13 @@
 import { Outlet } from "react-router-dom";
 import { Navbar } from "./navbar";
+//presence status
+import { PresenceProvider } from "../../features/presence/context/PresenceContext";
+
 
 export function AppLayout() {
     return (
+        //presence status
+        <PresenceProvider>
         <div className="flex min-h-screen flex-col bg-[#F2E9E6]">
 
             <Navbar />
@@ -11,6 +16,7 @@ export function AppLayout() {
                 <Outlet />
             </div>
 
-        </div>
+        </div> 
+        </PresenceProvider>
     );
 }

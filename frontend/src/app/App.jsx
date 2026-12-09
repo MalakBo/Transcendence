@@ -1,9 +1,9 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import { LoginForm } from "../features/auth/components/form/LoginForm";
-import { SignUp } from "../features/auth/components/form/SignUp";
-import GetStarted from "../features/auth/pages/getStarted/getStarted";
+import { LoginForm } from "../features/auth/components/LoginForm";
+import { SignUp } from "../features/auth/components/SignUp";
+import GetStarted from "../features/auth/pages/getStarted";
 
 // Organizer event management
 import { MyEvents } from "../features/events/components/MyEvents.jsx";
@@ -78,15 +78,14 @@ function Placeholder({ title }) {
 export default function App() {
     return (
         <Routes>
+            {/* Public routes */}
+            <Route path="/profile/login" element={<LoginForm />} />
+            <Route path="/profile/signup" element={<SignUp />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
-            {/* Public routes */}
             <Route element={<GuestRoute />}>
-                <Route path="/login" element={<LoginForm />} />
-                <Route path="/signup" element={<SignUp />} />
                 <Route path="/get-started" element={<GetStarted />} />
             </Route>
-
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />

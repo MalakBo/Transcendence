@@ -1,19 +1,27 @@
-import { useState } from "react";
+import Cookies from "js-cookie";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { validateForm, validationRules } from "../../services/ValidateAuth.js";
-import { useAuth } from "../../../../context/AuthContext.jsx";
+import { validateForm, validationRules } from "../services/ValidateAuth.js";
+import { startGoogleAuth } from "../../../services/authService.js";
+import { useAuth } from "../../../context/AuthContext.jsx";
+import GoogleButton  from "./GoogleButton.jsx";
 
 export function SignUp() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [retypePassword, setRetypePassword] = useState("");
-    const [role, setRole] = useState("");
     const [ApiError, setApiError] = useState("");
     const [errors, setErrors] = useState({});
     const navigate = useNavigate();
     const { signup } = useAuth();
 
+    const role = Cookies.get("userRole");
+    useEffect(() => {
+    if (!role) {
+        navigate("/get-started", { replace: true });
+    }
+    }, [role, navigate]);
     function redirectByRole(userRole) {
         if (userRole === "PROVIDER") {
             navigate("/events", { replace: true });
@@ -76,22 +84,6 @@ export function SignUp() {
                     </div>
 
                     <div className="form-group">
-                        <label className="form-label">Select your role</label>
-                        <select
-                            className="input"
-                            value={role}
-                            onChange={(event) => setRole(event.target.value)}
-                            name="role"
-                            id="role-select"
-                        >
-                            <option className="input" value="" disabled>Select your role</option>
-                            <option className="input" value="PROVIDER">Provider</option>
-                            <option className="input" value="ORGANIZER">Organiser</option>
-                        </select>
-                        {errors.role && <p className="error-message">{errors.role}</p>}
-                    </div>
-
-                    <div className="form-group">
                         <label className="form-label">Password</label>
                         <input
                             className="input"
@@ -122,10 +114,11 @@ export function SignUp() {
                     <button type="submit" className="btn btn-primary full-width">
                         Sign up
                     </button>
+                    <GoogleButton  onClick={startGoogleAuth} />
                 </form>
 
                 <div className="login-card-footer">
-                    already have an account? <a href="/login">Login</a>
+                    already have an account? <a href="/profile/login">Login</a>
                 </div>
             </div>
         </main>

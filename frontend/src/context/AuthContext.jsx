@@ -22,18 +22,19 @@ export function AuthProvider({ children }) {
 
         checkAuth();
     }, []);
-      useEffect(() => {
-    if (loading) return;
 
-    if (user) {
-        socket.connect();
-    } else {
-        socket.disconnect();
-    }
+    useEffect(() => {
+        if (loading) return;
 
-    return () => {
-        socket.disconnect();
-    };
+        if (user) {
+            socket.connect();
+        } else {
+            socket.disconnect();
+        }
+
+        return () => {
+            socket.disconnect();
+        };
     }, [user, loading]);
 
     async function login(credentials) {

@@ -1,47 +1,49 @@
 import Cookies from "js-cookie";
-import { useNavigate } from "react-router-dom";
-import { CalendarDays, Store } from "lucide-react";
-import RoleCard from "../components/RoleCard"
-
-
-const OPTIONS = [
-    {
-        value: "ORGANIZER",
-        title: "Organizer",
-        description: "I plan and manage events.",
-        //icon: CalendarDays,
-    },
-    {
-        value: "PROVIDER",
-        title: "Provider",
-        description: "I offer services for events.",
-        //icon: Store,
-    },
-];
+import { Link, useNavigate } from "react-router-dom";
+import { Logo } from "../../../components/ui/Logo";
+import { Title } from "../../../components/ui/Title";
+import { RoleCard } from "../../../components/ui/RoleCard";
 
 export default function GetStarted() {
-
     const navigate = useNavigate();
-    function chooseRole(role)
-    {
+
+    function chooseRole(role) {
         Cookies.set("userRole", role, {
-            expires: 1 / 144,  /* because the unity is day => 1 day = 24h * 60min = 1440  */
+            expires: 1 / 144, // 10 minutes (1 day / 144)
             sameSite: "lax",
-            secure: window.location.protocol === "https:", // false if http + we didnt use true/false because of safari
+            secure: window.location.protocol === "https:",
             path: "/",
         });
         navigate("/profile/signup");
-        console.log(role);
-    };
-    return (
-        <main className="flex-col gap-8 px-6">
-            <h1 className="text-center">Complete your account as</h1>
+    }
 
-            <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
-                {OPTIONS.map(({ value, path, ...option }) => (
-                    <RoleCard key={value} {...option} onClick={() => chooseRole(value)} />
-                ))}
+    return (
+        <div style={{ minHeight: "100vh", background: "var(--em-cream)", padding: "32px 24px" }}>
+            <Logo />
+
+            <div style={{ maxWidth: 820, margin: "40px auto 0", display: "flex", flexDirection: "column", gap: 32, textAlign: "center" }}>
+                <Title title="Join EventMeet as..." subtitle="Choose how you want to use the platform." />
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
+                    <RoleCard
+                        image="/images/auth/organizer.jpg"
+                        title="Organizer"
+                        description="I plan events and look for great providers."
+                        onClick={() => chooseRole("ORGANIZER")}
+                    />
+                    <RoleCard
+                        image="/images/auth/provider.jpg"
+                        title="Provider"
+                        description="I offer services like photography, catering or music."
+                        onClick={() => chooseRole("PROVIDER")}
+                    />
+                </div>
+
+                <p style={{ color: "var(--em-text-light)" }}>
+                    Already have an account?{" "}
+                    <Link to="/profile/login" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Log in</Link>
+                </p>
             </div>
-        </main>
+        </div>
     );
 }

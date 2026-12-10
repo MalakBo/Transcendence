@@ -1,6 +1,17 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { Mail } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
+import { loginGoogleAuth } from "../../../services/authService.js";
+import { AuthLayout } from "../../../components/ui/AuthLayout";
+import { Logo } from "../../../components/ui/Logo";
+import { Title } from "../../../components/ui/Title";
+import { EmInput } from "../../../components/ui/EmInput";
+import { PasswordInput } from "../../../components/ui/PasswordInput";
+import { EmButton } from "../../../components/ui/EmButton";
+import { GoogleButton } from "../../../components/ui/GoogleButton";
+import { Divider } from "../../../components/ui/Divider";
+import { Alert } from "../../../components/ui/Alert";
 
 export function LoginForm() {
     const [email, setEmail] = useState("");
@@ -11,7 +22,7 @@ export function LoginForm() {
 
     function redirectByRole(role) {
         if (role === "PROVIDER") {
-            navigate("/events");
+            navigate("/provider/home");
         } else {
             navigate("/home");
         }
@@ -21,7 +32,7 @@ export function LoginForm() {
         event.preventDefault();
 
         if (!email || !password) {
-            setError("*Please fill in all fields");
+            setError("Please fill in all fields");
             return;
         }
 
@@ -29,53 +40,50 @@ export function LoginForm() {
             const response = await login({ email, password });
             redirectByRole(response.data.user.role);
         } catch (error) {
-            setError("*" + error.message);
+            setError(error.message);
         }
     }
 
     return (
-        <main>
-            <div className="login-card">
-                <div className="login-card-header">
-                    <h1 className="login-card-title">Welcome back</h1>
-                    <p className="login-card-description">
-                        Enter your credentials to continue.
-                    </p>
-                </div>
+        <AuthLayout
+            image="/images/auth/login.jpg"
+            title="Your next event is waiting."
+            text="Find trusted providers and plan every detail in one place."
+        >
+            <Logo />
+            <Title title="Welcome back" subtitle="Log in to continue to your account." />
 
-                <form className="login-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label className="form-label">Email</label>
-                        <input
-                            className="input"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                        />
-                    </div>
+            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <EmInput
+                    label="Email"
+                    name="email"
+                    autoComplete="username"
+                    icon={Mail}
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                />
+                <PasswordInput
+                    label="Password"
+                    name="password"
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                />
 
-                    <div className="form-group">
-                        <label className="form-label">Password</label>
-                        <input
-                            className="input"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                        />
-                    </div>
+                {error && <Alert>{error}</Alert>}
 
-                    {error && <p className="error-message">{error}</p>}
+                <EmButton type="submit">Log in</EmButton>
+                <Divider text="or" />
+                <GoogleButton onClick={loginGoogleAuth} />
+            </form>
 
-                    <button type="submit" className="btn btn-primary full-width">
-                        Login
-                    </button>
-                </form>
-
-                <div className="login-card-footer">
-                    Don't have an account? <a href="/profile/signup">Register</a>
-                </div>
-            </div>
-        </main>
+            <p style={{ textAlign: "center", color: "var(--em-text-light)" }}>
+                Don't have an account?{" "}
+                <Link to="/get-started" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Sign up</Link>
+            </p>
+        </AuthLayout>
     );
 }

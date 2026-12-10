@@ -1,21 +1,6 @@
 import passport from "passport";
 import { generateToken } from "../auth/auth.utils.js";
 
-export function saveRole(req, res, next)
-{
-    if (req.query.role)
-    {
-        res.cookie("role", req.query.role, {
-            httpOnly: true,
-            sameSite: "lax",
-            maxAge: 5 * 60 * 1000,
-        });
-    } else {
-        res.clearCookie("role");
-    }
-    next();
-}
-
 export function redirectToGoogle(req, res, next)
 {
     const options = {
@@ -48,10 +33,10 @@ export function finishGoogleLogin(req, res)
 
     console.log("google callback reached:", req.user);
     if (role === "PROVIDER")
-        page = "/events";
+        page = "/provider/home";
     else if (role == "ORGANIZER")
-        page = "/services";
+        page = "/home";
     else
-        return res.redirect(`${process.env.FRONTEND_URL}/login`);
+        return res.redirect(`${process.env.FRONTEND_URL}/profile/login`);
     return res.redirect(`${process.env.FRONTEND_URL}${page}`);
 }

@@ -1,10 +1,19 @@
 import Cookies from "js-cookie";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { Mail, User } from "lucide-react";
 import { validateForm, validationRules } from "../services/ValidateAuth.js";
 import { startGoogleAuth } from "../../../services/authService.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
-import GoogleButton  from "./GoogleButton.jsx";
+import { AuthLayout } from "../../../components/ui/AuthLayout";
+import { Logo } from "../../../components/ui/Logo";
+import { Title } from "../../../components/ui/Title";
+import { EmInput } from "../../../components/ui/EmInput";
+import { PasswordInput } from "../../../components/ui/PasswordInput";
+import { EmButton } from "../../../components/ui/EmButton";
+import { GoogleButton } from "../../../components/ui/GoogleButton";
+import { Divider } from "../../../components/ui/Divider";
+import { Alert } from "../../../components/ui/Alert";
 
 export function SignUp() {
     const [name, setName] = useState("");
@@ -18,15 +27,16 @@ export function SignUp() {
 
     const role = Cookies.get("userRole");
     useEffect(() => {
-    if (!role) {
-        navigate("/get-started", { replace: true });
-    }
+        if (!role) {
+            navigate("/get-started", { replace: true });
+        }
     }, [role, navigate]);
+
     function redirectByRole(userRole) {
         if (userRole === "PROVIDER") {
-            navigate("/events", { replace: true });
+            navigate("/provider/home", { replace: true });
         } else if (userRole === "ORGANIZER") {
-            navigate("/services", { replace: true });
+            navigate("/home", { replace: true });
         }
     }
 
@@ -46,81 +56,75 @@ export function SignUp() {
             const response = await signup({ name, email, password, role });
             redirectByRole(response.data.user.role);
         } catch (error) {
-            setApiError("*" + error.message);
+            setApiError(error.message);
         }
     }
 
+    const roleName = role === "PROVIDER" ? "Provider" : "Organizer";
+
     return (
-        <main>
-            <div className="login-card">
-                <div className="login-card-header">
-                    <h1 className="login-card-title">Welcome</h1>
-                    <p className="login-card-description">
-                        Enter your credentials to create an account.
-                    </p>
-                </div>
+        <AuthLayout
+            image="/images/auth/signup.jpg"
+            title="Plan, book and celebrate together."
+            text="Join organizers and providers who bring events to life."
+        >
+            <Logo />
+            <Title title="Create your account" subtitle={`You are signing up as ${roleName}.`} />
 
-                <form className="login-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label className="form-label">Name</label>
-                        <input
-                            className="input"
-                            placeholder="your name"
-                            value={name}
-                            onChange={(event) => setName(event.target.value)}
-                        />
-                        {errors.name && <p className="error-message">{errors.name}</p>}
-                    </div>
+            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <EmInput
+                    label="Name"
+                    name="name"
+                    autoComplete="name"
+                    icon={User}
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    error={errors.name}
+                />
+                <EmInput
+                    label="Email"
+                    name="email"
+                    autoComplete="username"
+                    icon={Mail}
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    error={errors.email}
+                />
+                <PasswordInput
+                    label="Password"
+                    name="password"
+                    autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    error={errors.password}
+                />
+                <PasswordInput
+                    label="Retype password"
+                    name="retypePassword"
+                    autoComplete="new-password"
+                    placeholder="Enter your password again"
+                    value={retypePassword}
+                    onChange={(event) => setRetypePassword(event.target.value)}
+                    error={errors.retypePassword}
+                />
 
-                    <div className="form-group">
-                        <label className="form-label">Email</label>
-                        <input
-                            className="input"
-                            placeholder="you@example.com"
-                            value={email}
-                            onChange={(event) => setEmail(event.target.value)}
-                        />
-                        {errors.email && <p className="error-message">{errors.email}</p>}
-                    </div>
+                {ApiError && <Alert>{ApiError}</Alert>}
 
-                    <div className="form-group">
-                        <label className="form-label">Password</label>
-                        <input
-                            className="input"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                        />
-                        {errors.password && <p className="error-message">{errors.password}</p>}
-                    </div>
+                <EmButton type="submit">Sign up</EmButton>
+                <Divider text="or" />
+                <GoogleButton onClick={startGoogleAuth} />
+            </form>
 
-                    <div className="form-group">
-                        <label className="form-label">Retype password</label>
-                        <input
-                            className="input"
-                            type="password"
-                            placeholder="Enter your password"
-                            value={retypePassword}
-                            onChange={(event) => setRetypePassword(event.target.value)}
-                        />
-                        {errors.retypePassword && (
-                            <p className="error-message">{errors.retypePassword}</p>
-                        )}
-                    </div>
-
-                    {ApiError && <p className="error-message">{ApiError}</p>}
-
-                    <button type="submit" className="btn btn-primary full-width">
-                        Sign up
-                    </button>
-                    <GoogleButton  onClick={startGoogleAuth} />
-                </form>
-
-                <div className="login-card-footer">
-                    already have an account? <a href="/profile/login">Login</a>
-                </div>
-            </div>
-        </main>
+            <p style={{ textAlign: "center", color: "var(--em-text-light)" }}>
+                Already have an account?{" "}
+                <Link to="/profile/login" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Log in</Link>
+                {" · "}
+                <Link to="/get-started" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Change role</Link>
+            </p>
+        </AuthLayout>
     );
 }

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Layers, Mail, CalendarCheck, CalendarDays, Ma
 import { apiRequest, getImageUrl } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import "../components/provider-dialogs.css";
+import ProviderInsights from "../../analytics/components/ProviderInsights";
 
 function getItems(response, key) {
     const items =
@@ -55,10 +56,11 @@ function OverviewCard({ icon: Icon, title, value, to }) {
         </Link>
     );
 }
-
 function HomeEventCard({ event }) {
     const imageUrl = getImageUrl(
-        event.coverUrl || event.imageUrl
+        event.images?.[0] ||
+        event.coverUrl ||
+        event.imageUrl
     );
     return (
         <article className="overflow-hidden rounded-xl border border-[#ded0d3] bg-white transition hover:shadow-md">
@@ -479,6 +481,7 @@ export default function ProviderHomePage({
                     )}
 
                 </section>
+                <ProviderInsights bookings={bookings} />
             </div>
         </div>
     );

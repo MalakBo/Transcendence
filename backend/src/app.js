@@ -15,7 +15,7 @@ import eventRoutes from "./modules/events/event.routes.js";
 //chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
-
+import adminRoutes from "./modules/admin/admin.routes.js";
 const app = express();
 
 // Middleware
@@ -56,6 +56,6 @@ app.use("/api/friends", friendshipRoutes);
 app.use("/api/providers", providerRoutes);
 // app.use("/api/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
-
+app.use("/api/admin", adminRoutes);
 
 export default app;

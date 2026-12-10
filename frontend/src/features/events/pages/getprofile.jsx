@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getProfile } from "../services/eventService.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 import { MyEvents } from "../components/MyEvents";
 import { EditProfile } from "../components/editProfile.jsx";
@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Pencil, Mail, Phone, CalendarDays, Plus, ArrowRight, ArrowUpRight } from "lucide-react";
 
 
-export function OrganizerProfile () {
+export function OrganizerProfile({ isOwner = true }) {
     const navigate = useNavigate();
+    const { id } = useParams();
     
     const [editOpen, setEditOpen] = useState(false);
 
@@ -19,21 +20,25 @@ export function OrganizerProfile () {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     
-        useEffect (() => {
+        useEffect(() => {
             const loadProfile = async () => {
                 try {
-                    const profile = await getProfile();
+                    const profile = isOwner
+                        ? await getProfile()
+                        : await getProfile(id);
+
                     setProfile(profile);
                 }
-                catch(error) {
+                catch (error) {
                     setError(error.message);
                 }
                 finally {
                     setLoading(false);
                 }
-            }
+            };
+
             loadProfile();
-        },[]);
+        }, [id, isOwner]);
 
    return (
         <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
@@ -74,9 +79,11 @@ export function OrganizerProfile () {
                             <CalendarDays size={12} /> Event Organizer
                             </Badge>
                         </div>
-                        <Button onClick={() => setEditOpen(true)} className="bg-[#5D1C34] hover:bg-[#4a1629]">
-                            <Pencil size={16} /> Edit Profile
-                        </Button>
+                        {isOwner && (
+                            <Button onClick={() => setEditOpen(true)} className="bg-[#5D1C34] hover:bg-[#4a1629]">
+                                <Pencil size={16} /> Edit Profile
+                            </Button>
+                        )}
                         </div>
                         {/* Row 2: About | line | Contact */}
                         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto_1fr]">
@@ -116,9 +123,11 @@ export function OrganizerProfile () {
                                 Manage your events and track their progress.
                             </p>
                             </div>
-                            <Button onClick={() => navigate("/create-event")} className="bg-[#5D1C34] hover:bg-[#4a1629]">
-                                <Plus size={16} /> Create Event
-                            </Button>
+                            {isOwner && (
+                                <Button onClick={() => navigate("/create-event")} className="bg-[#5D1C34] hover:bg-[#4a1629]">
+                                    <Plus size={16} /> Create Event
+                                </Button>
+                            )}
                         </div>
                         {/* Tabs */}
                         <MyEvents compact={true} />
@@ -144,15 +153,20 @@ export function OrganizerProfile () {
                             No requo nothing.ests yet.
                         </div>
                     </section>
-                    <EditProfile
-                        open={editOpen}
-                        onClose={() => setEditOpen(false)}
-                        profileInfo={profileInfo}
-                        onSaved={(updatedProfile) => {
-                            setProfile((previous) => ({
-                                ...previous,
-                                ...updatedProfile}));
-                            setEditOpen(false);}}/>
+                   {isOwner && (
+                        <EditProfile
+                            open={editOpen}
+                            onClose={() => setEditOpen(false)}
+                            profileInfo={profileInfo}
+                            onSaved={(updatedProfile) => {
+                                setProfile((previous) => ({
+                                    ...previous,
+                                    ...updatedProfile
+                                }));
+                                setEditOpen(false);
+                            }}
+                        />
+                    )}
                 </div>
             </main>
         </div>

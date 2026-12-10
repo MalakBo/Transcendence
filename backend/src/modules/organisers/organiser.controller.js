@@ -1,4 +1,4 @@
-import { updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
+import { getOrganizerByIdService, updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
 
 export const uploadOrganiserAvatar = async (req, res) => {
     try {
@@ -19,25 +19,30 @@ export const uploadOrganiserAvatar = async (req, res) => {
     }
 };
 
-export const getOrganiserProfile = (req, res) => {
-    try
-    {
+export const getOrganiserProfile = async (req, res) => {
+    try {
+        const user = await getOrganizerByIdService(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ message: "Organizer not found" });
+        }
+
         const profile = {
-            name : req.user.name,
-            email : req.user.email,
-            phone : req.user.phone,
-            avatarUrl : req.user.avatarUrl,
-            location : req.user.location,
-            description : req.user.description,
-            coverImageUrl : req.user.coverImageUrl
+            name: user.name,
+            email: user.email,
+            phone: user.phone,
+            avatarUrl: user.avatarUrl,
+            location: user.location,
+            description: user.description,
+            coverImageUrl: user.coverImageUrl
         };
-        res.status(200).json(profile);
+
+        return res.status(200).json(profile);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
     }
-    catch (error)
-    { 
-        res.status(500).json("Internal server error");
-    }
-}
+};
 
 export const updateOrganiserProfile = async (req, res) => {
     try
@@ -61,42 +66,37 @@ export const updateOrganiserProfile = async (req, res) => {
 }
 
 export const getMyEvents = async (req, res) => {
-    try
-    {
-        const myEvents = await getMyEventsInDB(req.user.id);
-        res.status(200).json(myEvents);
+    try {
+        const organizerId = req.params.id || req.user.id;
+        const myEvents = await getMyEventsInDB(organizerId);
+        return res.status(200).json(myEvents);
     }
-    catch(error)
-    {
-        res.status(404).json("bad Request");
+    catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
     }
-}
+};
 
 export const getUpcomingEvents = async (req, res) => {
-    try
-    {
-        const upcomingevents = await getUpcomingEventsInDB(req.user.id);
-        if (!upcomingevents)
-            return res.status(404).json("bad Request!!");
-        res.status(200).json(upcomingevents);
+    try {
+        const organizerId = req.params.id || req.user.id;
+        const upcomingEvents = await getUpcomingEventsInDB(organizerId);
+        return res.status(200).json(upcomingEvents);
     }
-    catch(error)
-    {
-        console.error("Upcoming events error:", error);
-        res.status(500).json({ message: error.message });
+    catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: error.message });
     }
-}
+};
 
 export const getPastEvents = async (req, res) => {
-    try
-    {
-        const pastevents = await getPastEventsInDB(req.user.id);
-        if (!pastevents)
-            return res.status(404).json("bad Request!!");
-        res.status(200).json(pastevents);
+    try {
+        const organizerId = req.params.id || req.user.id;
+        const pastEvents = await getPastEventsInDB(organizerId);
+        return res.status(200).json(pastEvents);
     }
-    catch(error)
-    {
-        res.status(404).json("bad Request");
+    catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: error.message });
     }
-}
+};

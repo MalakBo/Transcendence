@@ -6,6 +6,14 @@ export const updateAvatarInDB = async (organiserId, avatarUrl) => {
     return updatedUser;
 };
 
+export const getOrganizerByIdService = async (id) => {
+    const user = await db.orm.public.User
+        .where({ id, role: "ORGANIZER" })
+        .first();
+
+    return user;
+};
+
 export const updateProfileInDB = async (organiserId, data) => {
     const user = db.orm.public.User;
     const allowedFeilds = [

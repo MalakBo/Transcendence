@@ -123,7 +123,7 @@ export default function App() {
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
                         <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />
-                        <Route path="/organizer/me" element={<OrganizerProfile />} />
+                        <Route path="/organizer/:id" element={<OrganizerProfile isOwner={false} />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
 

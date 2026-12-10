@@ -297,6 +297,7 @@ function ProviderDetail({ id }) {
 
                         <ProviderProfileHeader
                             provider={provider}
+                            currentUser={currentUser}
                             isOwner={isOwner}
                             onEditProfile={handleEditProfile}
                             onEditLogo={handleEditLogo}

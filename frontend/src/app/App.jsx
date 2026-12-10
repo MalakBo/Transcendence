@@ -1,16 +1,18 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import { LoginForm } from "../features/auth/components/form/LoginForm";
-import { SignUp } from "../features/auth/components/form/SignUp";
+import { LoginForm } from "../features/auth/components/LoginForm";
+import { SignUp } from "../features/auth/components/SignUp";
+import GetStarted from "../features/auth/pages/getStarted";
 
 // Organizer event management
-import { MyEvents } from "../features/events/components/MyEvents.jsx";
-import { CreateEvent } from "../features/events/components/createEvent.jsx";
+// import { MyEvents } from "../features/events/components/MyEvents.jsx";
+import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
 import { EditProfile } from "../features/events/components/editProfile.jsx";
 import { EditEvent } from "../features/events/components/editEvent.jsx";
-import { ViewEvent } from "../features/events/components/viewEvent.jsx";
+import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
+import { OrganizerHome } from "../features/events/pages/home.jsx"
 
 // Bookings
 import BookingsPage from "../features/bookings/pages/BookingsPage";
@@ -77,14 +79,14 @@ function Placeholder({ title }) {
 export default function App() {
     return (
         <Routes>
+            {/* Public routes */}
+            <Route path="/profile/login" element={<LoginForm />} />
+            <Route path="/profile/signup" element={<SignUp />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
-            {/* Public routes */}
             <Route element={<GuestRoute />}>
-                <Route path="/login" element={<LoginForm />} />
-                <Route path="/signup" element={<SignUp />} />
+                <Route path="/get-started" element={<GetStarted />} />
             </Route>
-
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
@@ -109,19 +111,26 @@ export default function App() {
                         <Route path="/events" element={<EventListPage />}/>
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
+
+                        <Route path="/providers/me" element={<MyProviderProfilePage />} />
                     </Route>
 
 
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/my-events" element={<MyEvents />} />
+
+                        <Route path="/" element={<Navigate to="/my-events" replace />} />
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
                         <Route path="/bookings/request/service/:providerServiceId" element={<BookingRequestPage />} />
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/view-event/:id" element={<ViewEvent />} />                    </Route>
+
+                        <Route path="/view-event/:id" element={<ViewEvent />} />
+                        <Route path="/home" element={<OrganizerHome />} />
+                    </Route>
+
 
                     {/* Provider directory: all authenticated roles */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>

@@ -31,8 +31,8 @@ export default function LandingNavbar() {
                     ))}
                 </nav>
                 <div className="hidden items-center gap-3 lg:flex">
-                    <Link to="/login" className="landing-btn-outline"> Log in </Link>
-                    <Link to="/signup" className="landing-btn-primary"> Sign up </Link>
+                    <Link to="/profile/login" className="landing-btn-outline"> Log in </Link>
+                    <Link to="/get-started" className="landing-btn-primary"> Get Started </Link>
                 </div>
                 <button type="button" className="landing-menu-button lg:hidden" 
                 aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
@@ -52,11 +52,11 @@ export default function LandingNavbar() {
                             {item.label}
                         </a>
                     ))}
-                    <Link to="/login" className="landing-btn-outline" onClick={closeMenu}>
+                    <Link to="/profile/login" className="landing-btn-outline" onClick={closeMenu}>
                         Log in
                     </Link>
-                    <Link to="/signup" className="landing-btn-primary" onClick={closeMenu}>
-                        Sign up
+                    <Link to="/get-started" className="landing-btn-primary" onClick={closeMenu}>
+                        Get started
                     </Link>
                 </nav>
             )}

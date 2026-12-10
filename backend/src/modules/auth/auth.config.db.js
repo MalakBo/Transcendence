@@ -9,7 +9,9 @@ const connectDB = async () => {
     await db.connect();
     console.log("DB connected via Prisma");
   } catch (error) {
-    console.error(`DB connection error: ${error.message}`);
+    console.error("DB connection error:", error);
+    console.error("Error cause:", error.cause);
+    console.error("Error details:", error.meta);
     process.exit(1);
   }
 };

@@ -1,4 +1,12 @@
-import { apiRequest } from './api';
+import { apiRequest, API_BASE_URL } from './api';
+
+export function startGoogleAuth() {
+    window.location.href = `${API_BASE_URL}/oauth/google`;
+}
+
+export function loginGoogleAuth() {
+    window.location.href = `${API_BASE_URL}/oauth/google`;
+}
 
 export async function register(data) {
   const result = await apiRequest('/auth/register', {

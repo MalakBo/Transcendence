@@ -494,6 +494,14 @@
                   "kind": "scalar"
                 }
               },
+              "images": {
+                "many": true,
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "location": {
                 "nullable": false,
                 "type": {
@@ -502,6 +510,14 @@
                 }
               },
               "organizerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "services": {
+                "many": true,
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -567,21 +583,6 @@
                   "model": "User",
                   "namespace": "public"
                 }
-              },
-              "requiredServices": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "eventId"
-                  ]
-                },
-                "to": {
-                  "model": "EventRequiredService",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -607,11 +608,17 @@
                 "id": {
                   "column": "id"
                 },
+                "images": {
+                  "column": "images"
+                },
                 "location": {
                   "column": "location"
                 },
                 "organizerId": {
                   "column": "organizerId"
+                },
+                "services": {
+                  "column": "services"
                 },
                 "status": {
                   "column": "status"
@@ -1686,21 +1693,6 @@
               }
             },
             "relations": {
-              "eventRequiredServices": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "categoryId"
-                  ]
-                },
-                "to": {
-                  "model": "EventRequiredService",
-                  "namespace": "public"
-                }
-              },
               "providerServices": {
                 "cardinality": "1:N",
                 "on": {
@@ -1751,6 +1743,13 @@
                   "kind": "scalar"
                 }
               },
+              "coverImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1758,8 +1757,22 @@
                   "kind": "scalar"
                 }
               },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "googleId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1779,6 +1792,13 @@
                   "kind": "scalar"
                 }
               },
+              "location": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -1787,7 +1807,7 @@
                 }
               },
               "password": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1919,17 +1939,29 @@
                 "avatarUrl": {
                   "column": "avatarUrl"
                 },
+                "coverImageUrl": {
+                  "column": "coverImageUrl"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "description": {
+                  "column": "description"
+                },
                 "email": {
                   "column": "email"
+                },
+                "googleId": {
+                  "column": "googleId"
                 },
                 "id": {
                   "column": "id"
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "location": {
+                  "column": "location"
                 },
                 "name": {
                   "column": "name"
@@ -2160,6 +2192,16 @@
             "Event": {
               "checks": [
                 {
+                  "expression": "array_position(\"images\", NULL) IS NULL",
+                  "name": "Event_images_elem_not_null_2f12556f",
+                  "prefix": "Event_images_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"services\", NULL) IS NULL",
+                  "name": "Event_services_elem_not_null_4d2c6c0f",
+                  "prefix": "Event_services_elem_not_null"
+                },
+                {
                   "expression": "\"status\" IN ('DRAFT', 'PUBLISHED', 'CONFIRMED', 'COMPLETED', 'CANCELLED')",
                   "name": "Event_status_check_072898d6",
                   "prefix": "Event_status_check"
@@ -2205,6 +2247,16 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "images": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": true,
+                  "nativeType": "text",
+                  "nullable": false
+                },
                 "location": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2212,6 +2264,16 @@
                 },
                 "organizerId": {
                   "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "services": {
+                  "codecId": "pg/text@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": true,
                   "nativeType": "text",
                   "nullable": false
                 },
@@ -3243,6 +3305,11 @@
                   "nativeType": "text",
                   "nullable": true
                 },
+                "coverImageUrl": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -3252,10 +3319,20 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
+                },
+                "googleId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -3271,6 +3348,11 @@
                   "nativeType": "bool",
                   "nullable": false
                 },
+                "location": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3279,7 +3361,7 @@
                 "password": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "phone": {
                   "codecId": "pg/text@1",
@@ -3314,6 +3396,11 @@
                 {
                   "columns": [
                     "email"
+                  ]
+                },
+                {
+                  "columns": [
+                    "googleId"
                   ]
                 }
               ]
@@ -3385,7 +3472,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "00baa06fd08a10f4746e1dc0acf6db97a79d0be88fc58784102f77ca83a112ae"
+    "storageHash": "46ffcead4e9971b7d2fc0156ade672471858a9c9846bfbd87e2310f0fae68ec0"
   },
   "execution": {
     "executionHash": "2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7",

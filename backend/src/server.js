@@ -4,7 +4,9 @@ import { Server } from "socket.io";
 import app from "./app.js";
 import { connectDB } from "./modules/auth/auth.config.db.js";
 import { seedAdmin } from "./modules/profiles/seedAdmin.js";
+import { registerPresence } from "./modules/presence/presence.socket.js";
 import { registerChat } from "./modules/chat/chat.socket.js";
+import { initializeStorage } from "./config/storage.js";
 
 const PORT = process.env.PORT || 3000;
 
@@ -12,22 +14,29 @@ const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: "https://localhost:5173",
+    origin: "https://localhost:4430",
     credentials: true,
   },
 });
 
 registerChat(io);
+registerPresence(io);
 
 const start = async () => {
   try {
+    await initializeStorage();
+
     await connectDB();
+
     await seedAdmin();
+
     httpServer.listen(PORT, () => {
       console.log(`EventMatch API running on http://localhost:${PORT}`);
     });
   } catch (err) {
-    console.error(err.message);
+    console.error("SERVER STARTUP ERROR:", err);
+    console.error("ORIGINAL CAUSE:", err.cause);
+    console.error("ERROR DETAILS:", err.meta);
     process.exit(1);
   }
 };

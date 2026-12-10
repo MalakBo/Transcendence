@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { ShieldCheck } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
-import { Home, Inbox, Menu, MessageSquare, User, Users, Zap } from "lucide-react";
+import { CalendarDays, Home, Inbox, Menu, MessageSquare, Store, User, Users, Zap } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../ui/sheet";
 import {
@@ -13,20 +13,48 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Logout } from "../../features/auth/components/logout/Logout";
+import { Logout } from "../../features/auth/components/Logout";
 
-const links = [
-  { label: "Feed", href: "/", icon: Home },
-  { label: "Friends", href: "/friends", icon: Users },
-  { label: "Requests", href: "/bookings", icon: Inbox },
-  { label: "Conversations", href: "/conversations", icon: MessageSquare },
-];
+// Pages that change depending on the user's role
+const roleLinks = {
+  PROVIDER: {
+    home: "/provider/home",
+    main: { label: "Events", href: "/events", icon: CalendarDays },
+    profile: "/providers/me",
+  },
+  ORGANIZER: {
+    home: "/home",
+    main: { label: "Providers", href: "/services", icon: Store },
+    profile: "/organizer/me",
+  },
+};
 
-const profileLink = { label: "Profile", href: "/providers/me", icon: User };
+// Returns the navbar links for the logged-in user
+function useNavLinks() {
+  const { user } = useAuth();
+  const role = roleLinks[user?.role];
+
+  if (!role) {
+    return { home: "/", links: [], profileLink: null };
+  }
+
+  return {
+    home: role.home,
+    links: [
+      { label: "Home", href: role.home, icon: Home },
+      role.main,
+      { label: "Friends", href: "/friends", icon: Users },
+      { label: "Requests", href: "/bookings", icon: Inbox },
+      { label: "Chat", href: "/chat", icon: MessageSquare },
+    ],
+    profileLink: { label: "Profile", href: role.profile, icon: User },
+  };
+}
 
 function Brand({ onClick }) {
+  const { home } = useNavLinks();
   return (
-    <Link to="/" onClick={onClick} className="flex items-center gap-2 text-lg font-semibold">
+    <Link to={home} onClick={onClick} className="flex items-center gap-2 text-lg font-semibold">
       <Zap className="size-5" />
       EventMatch
     </Link>
@@ -55,6 +83,7 @@ function NavItem({ href, label, icon: Icon, iconOnly = false, onClick, className
 }
 
 function DesktopLinks() {
+  const { links } = useNavLinks();
   return (
     <nav className="hidden items-center gap-8 md:flex">
       {links.map((link) => (
@@ -65,6 +94,7 @@ function DesktopLinks() {
 }
 
 function ProfileMenu() {
+  const { profileLink } = useNavLinks();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -75,13 +105,17 @@ function ProfileMenu() {
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuLabel>My account</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link to={profileLink.href}>
-            <User />
-            {profileLink.label}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {profileLink && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link to={profileLink.href}>
+                <User />
+                {profileLink.label}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <Logout className="w-full justify-start" />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -91,6 +125,8 @@ function ProfileMenu() {
 function MobileMenu() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { links, profileLink } = useNavLinks();
+  const allLinks = profileLink ? [...links, profileLink] : links;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -102,7 +138,7 @@ function MobileMenu() {
       <SheetContent side="right" className="w-64">
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <nav className="mt-10 flex flex-col gap-1 px-4">
-          {[...links, profileLink].map((link) => (
+          {allLinks.map((link) => (
             <NavItem key={link.href} {...link} onClick={close} className="justify-start" />
           ))}
           <div className="my-2 border-t" />
@@ -144,7 +180,7 @@ export function Navbar() {
   if(user?.role == "ADMIN")
       return <AdminNavbar />;
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-50 w-full border-b border-[#ded0d3] bg-white text-[#65152d]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Brand />
         <div className="flex items-center gap-8">

@@ -7,7 +7,7 @@ build:
 	docker compose build
 
 up: build
-	docker compose up -d
+	docker compose up -d --build
 
 dev: build
 	docker compose up -d database
@@ -52,6 +52,11 @@ db-status:
 db-migrate:
 	docker compose up -d database
 	docker compose run --rm backend npx prisma db init
+
+db-reset:
+	docker compose down -v
+	docker compose up -d database
+	docker compose run --rm backend npx prisma db migrate
 
 db-init: db-emit db-migrate
 

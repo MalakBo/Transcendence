@@ -1,82 +1,145 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { MapPin, CalendarDays, Users, ArrowUpRight, Heart, Cake, BriefcaseBusiness, Presentation,} from "lucide-react";
+import { getImageUrl } from "@/services/api";
+
+const eventIcons = {
+    wedding: Heart,
+    birthday: Cake,
+    corporate: BriefcaseBusiness,
+    conference: Presentation,
+};
+
+const eventImages = {
+    wedding: "/images/events/wedding.jpeg",
+    birthday: "/images/events/birthday.jpeg",
+    corporate: "/images/events/corporate.jpeg",
+    conference: "/images/events/conference.jpeg",
+};
+
 export default function EventCard({ event }) {
-  const eventDate = event.eventDate
-    ? new Date(event.eventDate).toLocaleDateString()
-    : "Date not specified";
+    const [imageFailed, setImageFailed] = useState(false);
 
-  const budget =
-    event.budget != null
-      ? `${Number(event.budget).toLocaleString()} MAD`
-      : "Not specified";
+    const eventType = String(
+        event.eventType || "Event"
+    ).toLowerCase();
 
-  return (
-    <article className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-6 transition hover:border-neutral-400 hover:shadow-md">
-      {/* Event type */}
-      <div className="mb-4">
-        <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
-          {event.eventType || "Event"}
-        </span>
-      </div>
+    const EventIcon = eventIcons[eventType] || CalendarDays;
 
-      {/* Event title */}
-      <h3 className="mb-3 text-xl font-semibold tracking-tight text-neutral-950">
-        {event.title}
-      </h3>
+    const uploadedImage = event.imageUrl || event.coverUrl;
 
-      {/* Description */}
-      <p className="mb-5 line-clamp-3 text-sm leading-relaxed text-neutral-600">
-        {event.description || "No description available."}
-      </p>
+    const imageUrl = uploadedImage
+        ? getImageUrl(uploadedImage)
+        : eventImages[eventType];
 
-      {/* Event information */}
-      <div className="mb-6 space-y-3 text-sm text-neutral-700">
-        <div className="flex items-center gap-2">
-          <span>📍</span>
-          <span>{event.location || "Location not specified"}</span>
-        </div>
+    const eventDate = event.eventDate
+        ? new Date(event.eventDate).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        })
+        : "Date not specified";
 
-        <div className="flex items-center gap-2">
-          <span>📅</span>
-          <span>{eventDate}</span>
-        </div>
+    const budget =
+        event.budget != null
+            ? `${Number(event.budget).toLocaleString("en-GB")} MAD`
+            : "Not specified";
 
-        <div className="flex items-center gap-2">
-          <span>👥</span>
-          <span>{event.guestCount ?? "—"} guests</span>
-        </div>
-      </div>
+    return (
+        <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#DED0D3] bg-white shadow-sm transition-shadow duration-300 hover:shadow-md">
+            <div className="relative aspect-[16/8] overflow-hidden bg-[#E8DCE0]">
+                {imageUrl && !imageFailed ? (
+                    <img
+                        src={imageUrl}
+                        alt={
+                            uploadedImage
+                                ? event.title
+                                : `${event.eventType} illustration`
+                        }
+                        loading="lazy"
+                        onError={() => setImageFailed(true)}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F7EFF2] to-[#DFCDD3] text-[#65152D]">
 
-      {/* Budget and action */}
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-200 pt-4">
-        <div>
-          <p className="mb-1 text-xs text-neutral-500">
-            Event budget
-          </p>
+                        <EventIcon className="size-11 stroke-1" />
 
-          <p className="text-lg font-semibold text-neutral-950">
-            {budget}
-          </p>
-        </div>
+                        <span className="font-serif text-lg">
+                            {event.eventType || "Event"}
+                        </span>
 
-        <button
-          type="button"
-          disabled
-          title="Event details coming soon"
-          className="cursor-not-allowed rounded-xl bg-neutral-950 px-4 py-2.5 text-sm font-medium text-white opacity-60"
-        >
-          View Event →
-        </button>
-      </div>
+                    </div>
+                )}
 
-      {/* Booking integration */}
-      <Button asChild className="mt-4 w-full">
-        <Link to={`/bookings/request/${event.id}`}>
-          Send Booking Request
-        </Link>
-      </Button>
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#65152D] shadow-sm">
+                    {event.eventType || "Event"}
+                </span>
 
-    </article>
-  );
+            </div>
+
+            <div className="flex flex-1 flex-col p-5">
+
+                <h3 className="mb-2 line-clamp-2 !font-serif !text-xl !font-normal !text-[#34242A]">
+                    {event.title}
+                </h3>
+
+                <p className="mb-4 line-clamp-2 text-sm leading-relaxed text-neutral-500">
+                    {event.description || "No description available."}
+                </p>
+
+                <div className="mb-5 space-y-2.5 text-sm text-[#65545A]">
+
+                    <div className="flex items-center gap-2.5">
+                        <MapPin className="size-4 shrink-0 stroke-[1.7] text-[#65152D]" />
+
+                        <span>
+                            {event.location || "Location not specified"}
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                        <CalendarDays className="size-4 shrink-0 stroke-[1.7] text-[#65152D]" />
+
+                        <span>{eventDate}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                        <Users className="size-4 shrink-0 stroke-[1.7] text-[#65152D]" />
+
+                        <span>
+                            {event.guestCount != null
+                                ? `${event.guestCount} guests`
+                                : "Guest count not specified"}
+                        </span>
+                    </div>
+
+                </div>
+
+                <div className="mt-auto border-t border-[#EEE5E7] pt-4">
+
+                    <p className="mb-1 text-xs text-neutral-500">
+                        Event budget
+                    </p>
+
+                    <p className="!font-serif text-xl font-semibold !text-[#65152D]">
+                        {budget}
+                    </p>
+
+                    <Link
+                        to={`/bookings/request/${event.id}`}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition-colors hover:bg-[#490E20]"
+                    >
+                        View event
+
+                        <ArrowUpRight className="size-4" />
+                    </Link>
+
+                </div>
+
+            </div>
+
+        </article>
+    );
 }

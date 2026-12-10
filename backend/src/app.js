@@ -1,40 +1,64 @@
 import express from "express";
+import "dotenv/config";
+import "temporal-polyfill/full/global";
 // by basma
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
 // Think of app as the central object that organizes your backend's HTTP behavior.
 import authRoutes from "./modules/auth/auth.routes.js";
+import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
-import providerAreaRoutes from "./modules/profiles/provider.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/profiles/organiser.routes.js";
-import 'temporal-polyfill/full/global'
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
-//chat
+
+// chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+// pesence status
+import Presenceroutes from "./modules/presence/presence.routes.js";
+
+// photos
+import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+// reviews
+import reviewRoutes from "./modules/reviews/review.routes.js";
+// admin
 import adminRoutes from "./modules/admin/admin.routes.js";
 const app = express();
 
 // Middleware
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: "https://localhost:5173",
   credentials: true
 }));
 // thats what enables express to parse incoming JSON into req.body
 app.use(cookieParser());
 app.use(express.json());
+// Serve public provider photos
+app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, {
+  dotfiles: "deny",
+  index: false,
+  redirect: false,
+  maxAge: "1d",
+  setHeaders: (res) => {
+    res.setHeader("X-Content-type-Options", "nosniff");
+  },
+}));
 // by basma
 app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-
+app.use("/uploads", express.static(UPLOAD_DIR)); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);
+
+//presence
+app.use("/api/presence", Presenceroutes);
+
 
 // Test route
 app.get("/api/health", (req, res) => {
@@ -47,6 +71,7 @@ app.get("/api/health", (req, res) => {
 
 //Auth routes
 app.use("/auth", authRoutes);
+app.use("/oauth", oauthRoutes);
 
 //friendship routes
 app.use("/api/friends", friendshipRoutes);
@@ -57,5 +82,8 @@ app.use("/api/providers", providerRoutes);
 // app.use("/api/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/api/admin", adminRoutes);
+
+// Reviews routes
+app.use("/api/reviews", reviewRoutes);
 
 export default app;

@@ -3,7 +3,7 @@ import { and } from "@prisma/orm-postgres/orm-client";
 
 export async function findProviderById(id) {
   const provider = await db.orm.public.ProviderProfile.where({ id })
-    .select("id", "userId", "businessName", "description", "location", "websiteUrl", "verified")
+    .select("id", "userId", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl", "verified")
     .first();
   return provider;
 }
@@ -17,6 +17,8 @@ export async function findProviderByUserId(userId) {
     "description",
     "location",
     "websiteUrl",
+    "logoUrl",
+    "coverUrl",
     "verified"
   )
   .first();
@@ -69,7 +71,7 @@ export async function updateProviderProfile(providerId, userId, data) {
       return { status: "invalid_input" };
     }
     const updatedProvider = await db.orm.public.ProviderProfile.where({ id: providerId, userId: userId })
-      .select("id", "businessName", "description", "location", "websiteUrl", "verified")
+      .select("id", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl", "verified")
       .update(updateData);
     if(!updatedProvider) {
       return { status: "not_found" };
@@ -127,6 +129,8 @@ export async function findProviders({ page = 1, limit = 10, location, search, ca
     "description",
     "location",
     "websiteUrl",
+    "logoUrl",
+    "coverUrl",
     "verified"
   )
   .orderBy((p) => p.id.asc())

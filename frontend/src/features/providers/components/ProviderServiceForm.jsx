@@ -1,144 +1,273 @@
-import { useEffect, useState } from "react";
-import { apiRequest } from "../../../services/api";
+import { useEffect, useId, useState } from "react";
+import { apiRequest, getImageUrl } from "@/services/api";
+import ImageUpload from "@/components/ui/ImageUpload";
+import { Button } from "@/components/ui/button";
+import "./provider-dialogs.css";
 
-export default function ProviderServiceForm({ providerId, onServiceCreated, serviceToEdit, onServiceUpdated, onCancel, }) {
+export default function ProviderServiceForm({ providerId, onServiceCreated, serviceToEdit, onServiceUpdated, onCancel, onSavingChange, showHeading = false }) {
+    const prefix = useId();
     const [categories, setCategories] = useState([]);
     const [name, setName] = useState("");
     const [categoryId, setCategoryId] = useState("");
     const [description, setDescription] = useState("");
     const [price, setPrice] = useState("");
     const [pricingType, setPricingType] = useState("FIXED");
+    const [image, setImage] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
     const isEditing = Boolean(serviceToEdit);
-
-
     useEffect(() => {
         setName(serviceToEdit?.name ?? "");
         setCategoryId(serviceToEdit?.categoryId ?? "");
         setDescription(serviceToEdit?.description ?? "");
         setPrice(serviceToEdit?.price != null ? String(serviceToEdit.price) : "");
         setPricingType(serviceToEdit?.pricingType ?? "FIXED");
+        setImage(null);
         setError("");
-        setSuccess("");
     }, [serviceToEdit]);
     useEffect(() => {
-        async function loadCategories() {
-            try {
-                const response = await apiRequest("/api/providers/categories");
-                setCategories(response.data || []);
-            } catch (err) {
-                setError(err.message || "Failed to load categories.");
-            }
-        }
-        loadCategories();
+        let cancelled = false;
+        apiRequest("/api/providers/categories").then(response => { if (!cancelled) setCategories(Array.isArray(response.data) ? response.data : []); }).catch(err => { if (!cancelled) setError(err.message || "Failed to load categories."); });
+        return () => { cancelled = true; };
     }, []);
     async function handleSubmit(e) {
-        e.preventDefault();
-        setError("");
-        setSuccess("");
-        setLoading(true);
-        
-        try {
-            const endpoint = isEditing
-                ? `/api/providers/${providerId}/services/${serviceToEdit.id}`
-                : `/api/providers/${providerId}/services`;
-            const response = await apiRequest(endpoint, {
-                method: isEditing ? "PATCH" : "POST",
-                body: {
-                    categoryId,
-                    name: name.trim(),
-                    description: description.trim(),
-                    price: Number(price),
-                    pricingType,
-                },
-            });
-            if (isEditing) {
-                onServiceUpdated?.(response.data);
-            } else {
-                setSuccess("Service added successfully!");
-                setName("");
-                setCategoryId("");
-                setDescription("");
-                setPrice("");
-                setPricingType("FIXED");
-                onServiceCreated?.(response.data);
-            }
-        } catch (err) {
-            setError(err.message || "Failed to create service.");
-        } finally {
-            setLoading(false);
-        }
+    e.preventDefault();
+
+    if (loading) {
+        return;
     }
+
+    if (
+        !name.trim() ||
+        !categoryId ||
+        price.trim() === "" ||
+        !Number.isFinite(Number(price)) ||
+        Number(price) < 0
+    ) {
+        setError("Enter a title, category and valid price.");
+        return;
+    }
+
+    setError("");
+    setLoading(true);
+    onSavingChange?.(true);
+
+    try {
+        const endpoint = isEditing
+            ? `/api/providers/${providerId}/services/${serviceToEdit.id}`
+            : `/api/providers/${providerId}/services`;
+
+        const response = await apiRequest(endpoint, {
+            method: isEditing ? "PATCH" : "POST",
+            body: {
+                categoryId,
+                name: name.trim(),
+                description: description.trim(),
+                price: Number(price),
+                pricingType,
+            },
+        });
+
+        if (!response.data?.id) {
+            throw new Error("Invalid service update response.");
+        }
+
+        let savedService = {
+            ...serviceToEdit,
+            ...response.data,
+        };
+
+        let warning = "";
+        if (image) {
+            try {
+                const body = new FormData();
+                body.append("file", image);
+
+                const photoResponse = await apiRequest(
+                    `/api/providers/${providerId}/services/${savedService.id}/photo`,
+                    {
+                        method: "PATCH",
+                        body,
+                    }
+                );
+
+                if (
+                    photoResponse.data?.id !== savedService.id ||
+                    !photoResponse.data?.imageUrl
+                ) {
+                    throw new Error("Invalid photo upload response.");
+                }
+
+                savedService = {
+                    ...savedService,
+                    ...photoResponse.data,
+                };
+
+            } catch (err) {
+                warning =
+                    "Service saved, but the photo could not be updated. " +
+                    "Use Change photo to retry. " +
+                    (err.message || "");
+            }
+        }
+
+        if (isEditing) {
+            onServiceUpdated?.(savedService, warning);
+        } else {
+            onServiceCreated?.(savedService, warning);
+        }
+
+    } catch (err) {
+        setError(err.message || "Failed to save service.");
+
+    } finally {
+        setLoading(false);
+        onSavingChange?.(false);
+    }
+}
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <h3 className="text-lg font-semibold text-neutral-950">{isEditing ? "Edit service" : "Add a service"}</h3>
-            <div>
-                <label htmlFor="service-name" className="mb-2 block text-sm font-medium">Service name</label>
-                <input id="service-name" type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Wedding Photography" className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"/>
-            </div>
-            <div>
-                <label htmlFor="service-category" className="mb-2 block text-sm font-medium">Category</label>
-                <select id="service-category" required value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 outline-none focus:border-black">
+        <form
+            onSubmit={handleSubmit}
+            className="provider-form grid grid-cols-1 gap-4 sm:grid-cols-2" >
+            {showHeading && (
+                <h3 className="provider-display sm:col-span-2">
+                    {isEditing ? "Edit service" : "Add service"}
+                </h3>
+            )}
+
+            <div className="min-w-0">
+                <label htmlFor={`${prefix}-category`}>
+                    Service category *
+                </label>
+
+                <select
+                    id={`${prefix}-category`}
+                    required
+                    disabled={loading}
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}>
                     <option value="">Select a category</option>
+
                     {categories.map((category) => (
-                        <option key={category.id} value={category.id}>{category.name}</option>
+                        <option
+                            key={category.id}
+                            value={category.id}
+                        >
+                            {category.name}
+                        </option>
                     ))}
                 </select>
             </div>
-            <div>
-                <label htmlFor="service-description" className="mb-2 block text-sm font-medium">Description</label>
+
+            <div className="min-w-0">
+                <label htmlFor={`${prefix}-title`}>
+                    Service title *
+                </label>
+
+                <input
+                    id={`${prefix}-title`}
+                    required
+                    disabled={loading}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Wedding photography"/>
+            </div>
+
+            <div className="sm:col-span-2">
+                <label htmlFor={`${prefix}-description`}>
+                    Description
+                </label>
+
                 <textarea
-                    id="service-description"
+                    id={`${prefix}-description`}
                     rows={3}
                     value={description}
+                    maxLength={500}
+                    disabled={loading}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe your service..."
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
-                />
+                    placeholder="Describe your service and what's included..."/>
+
+                <p className="mt-1 text-right text-xs text-neutral-500">
+                    {description.length} / 500
+                </p>
             </div>
-            <div>
-                <label htmlFor="service-price" className="mb-2 block text-sm font-medium">Price (MAD)</label>
-                <input
-                    id="service-price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    required
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="2500"
-                    className="w-full rounded-xl border border-neutral-300 px-4 py-3 outline-none focus:border-black"
-                />
+
+            <div className="min-w-0">
+                <label htmlFor={`${prefix}-price`}>
+                    Price *
+                </label>
+
+                <div className="service-price-field">
+                    <input
+                        id={`${prefix}-price`}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required
+                        disabled={loading}
+                        value={price}
+                        onChange={(e) => setPrice(e.target.value)}
+                        placeholder="2500"/>
+
+                    <span>MAD</span>
+                </div>
             </div>
-            <div>
-                <label htmlFor="service-pricing" className="mb-2 block text-sm font-medium">Pricing type</label>
+
+            <div className="min-w-0">
+                <label htmlFor={`${prefix}-pricing`}>
+                    Pricing type *
+                </label>
+
                 <select
-                    id="service-pricing"
+                    id={`${prefix}-pricing`}
+                    disabled={loading}
                     value={pricingType}
-                    onChange={(e) => setPricingType(e.target.value)}
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 outline-none focus:border-black">
+                    onChange={(e) => setPricingType(e.target.value)}>
                     <option value="FIXED">Fixed price</option>
                     <option value="PER_HOUR">Per hour</option>
                     <option value="PER_GUEST">Per guest</option>
                     <option value="CUSTOM">Custom</option>
                 </select>
             </div>
-            {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            {success && <p className="text-sm text-green-700">{success}</p>}
 
-            <div className="flex items-center gap-3">
-                <button type="submit" disabled={loading || categories.length === 0}
-                className="rounded-xl bg-neutral-950 px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50">
-                    {loading ? "Saving..." : isEditing ? "Save changes" : "Add Service"}
-                </button>
-                {isEditing && ( 
-                    <button type="button" onClick={onCancel} disabled={loading}
-                    className="rounded-xl border border-neutral-300 px-6 py-3 text-sm font-medium hover:bg-neutral-100">
-                        Cancel
-                    </button>
-                )}
+            <div className="sm:col-span-2">
+                <ImageUpload
+                    label="Service image (optional)"
+                    value={image}
+                    onChange={setImage}
+                    currentImage={getImageUrl(serviceToEdit?.imageUrl)}
+                    disabled={loading}
+                    aspectRatio="aspect-[3/1]"/>
+            </div>
+
+            {error && (
+                <p
+                    role="alert"
+                    className="text-sm text-red-700 sm:col-span-2">
+                    {error}
+                </p>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 pt-2 sm:col-span-2">
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="provider-secondary"
+                    onClick={onCancel}
+                    disabled={loading}>
+                    Cancel
+                </Button>
+
+                <Button
+                    type="submit"
+                    className="provider-primary"
+                    disabled={loading || !categories.length}>
+                    {loading
+                        ? "Saving..."
+                        : isEditing
+                            ? "Save changes"
+                            : "Add service"}
+                </Button>
             </div>
         </form>
     );

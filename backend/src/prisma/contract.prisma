@@ -56,14 +56,20 @@ model User {
   id                     String               @id @default(uuid())
   name                   String
   email                  String               @unique
-  password               String
+  password               String?
+  googleId               String?              @unique
   phone                  String?
   avatarUrl              String?
   role                   Role
   isActive               Boolean              @default(true)
 
-  createdAt              DateTime             @default(now())
-  updatedAt              temporal.updatedAt()
+
+  coverImageUrl  String?  
+  location     String?
+  description  String?
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.updatedAt()
 
   // Relations
   providerProfile        ProviderProfile?
@@ -87,6 +93,8 @@ model ProviderProfile {
   description  String?
   location     String
   websiteUrl   String?
+  logoUrl      String?
+  coverUrl     String?
   verified     Boolean                @default(false)
 
   createdAt    DateTime               @default(now())
@@ -96,8 +104,23 @@ model ProviderProfile {
   services     ProviderService[]
   availability ProviderAvailability[]
   reviews      Review[]
+  portfolioPhotos ProviderPortfolioPhoto[]
 }
+// ======================================================
+// Provider portfolio
+// ======================================================
 
+model ProviderPortfolioPhoto {
+  id         String          @id @default(uuid())
+
+  providerId String
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  imageUrl   String
+  createdAt  DateTime        @default(now())
+
+  @@index([providerId])
+}
 // ======================================================
 // SERVICE CATEGORIES
 // ======================================================
@@ -112,7 +135,6 @@ model ServiceCategory {
 
   // Relations
   providerServices      ProviderService[]
-  eventRequiredServices EventRequiredService[]
 }
 
 // ======================================================
@@ -129,6 +151,7 @@ model ProviderService {
 
   name        String
   description String?
+  imageUrl    String?
 
   price       Decimal
   pricingType PricingType
@@ -149,29 +172,27 @@ model ProviderService {
 // EVENTS
 // ======================================================
 model Event {
-  id               String                 @id @default(uuid())
+  id          String   @id @default(uuid())
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
 
-  organizerId      String
-  organizer        User                   @relation(fields:[organizerId], references:[id], onDelete: Cascade)
+  title       String
+  eventType   String
+  description String?
 
-  title            String
-  eventType        String
-  description      String?
+  eventDate   DateTime
+  location    String
+  guestCount  Int
+  budget      Decimal
 
-  eventDate        DateTime
+  status   EventStatus @default(DRAFT)
+  images   String[]    @default([])
+  services String[]    @default([])
 
-  location         String
-  guestCount       Int
-  budget           Decimal
+  createdAt DateTime          @default(now())
+  updatedAt temporal.updatedAt()
 
-  status           EventStatus            @default(DRAFT)
-
-  createdAt        DateTime               @default(now())
-  updatedAt        temporal.updatedAt()
-
-  // Relations
-  requiredServices EventRequiredService[]
-  bookings         Booking[]
+  bookings Booking[]
 
   @@index([organizerId])
   @@index([eventDate])

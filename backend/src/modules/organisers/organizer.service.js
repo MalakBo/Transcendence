@@ -6,11 +6,10 @@ export const updateAvatarInDB = async (organiserId, avatarUrl) => {
     return updatedUser;
 };
 
-export const getOrganizerByIdService = async (id) => {
+export const getOrganizerByIdService = async (organiserId) => {
     const user = await db.orm.public.User
-        .where({ id, role: "ORGANIZER" })
+        .where({ id: organiserId, role: "ORGANIZER" })
         .first();
-
     return user;
 };
 

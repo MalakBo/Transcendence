@@ -19,31 +19,46 @@ export const uploadOrganiserAvatar = async (req, res) => {
     }
 };
 
+export const getOrganiserProfileByid = async (req, res) => {
+        try {
+            const user = await getOrganizerByIdService(req.params.id);
+            if (!user) {
+                return res.status(404).json({ message: "Organizer not found" });
+            }
+            const profile = {
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                avatarUrl: user.avatarUrl,
+                location: user.location,
+                description: user.description,
+                coverImageUrl: user.coverImageUrl
+            };
+            return res.status(200).json(profile);
+        } catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+}
 export const getOrganiserProfile = async (req, res) => {
     try {
-        const user = await getOrganizerByIdService(req.params.id);
-
-        if (!user) {
-            return res.status(404).json({ message: "Organizer not found" });
-        }
-
+        if (!req.user)
+            return res.status(401).json({ message: "Unauthorized" });
         const profile = {
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            avatarUrl: user.avatarUrl,
-            location: user.location,
-            description: user.description,
-            coverImageUrl: user.coverImageUrl
+            name: req.user.name,
+            email: req.user.email,
+            phone: req.user.phone,
+            avatarUrl: req.user.avatarUrl,
+            location: req.user.location,
+            description: req.user.description,
+            coverImageUrl: req.user.coverImageUrl
         };
-
         return res.status(200).json(profile);
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-};
-
+}
 export const updateOrganiserProfile = async (req, res) => {
     try
     {

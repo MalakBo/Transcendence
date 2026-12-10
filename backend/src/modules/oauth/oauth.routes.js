@@ -1,5 +1,5 @@
 import express from "express";
-// import "./google.config";
+import "./google.config";
 import {
     redirectToGoogle,
     checkGoogleLogin,

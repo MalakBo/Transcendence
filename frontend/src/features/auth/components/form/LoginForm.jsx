@@ -10,6 +10,10 @@ export function LoginForm() {
     const { login } = useAuth();
 
     function redirectByRole(role) {
+        if(role == "ADMIN")
+        {
+            navigate("/admin/users");
+        }
         if (role === "PROVIDER") {
             navigate("/events");
         } else {

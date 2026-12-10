@@ -1,6 +1,8 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
 
+import AdminUsersPage from "../features/admin/pages/AdminUsersPage";
+import { useAuth } from "../context/AuthContext";
 import { LoginForm } from "../features/auth/components/form/LoginForm";
 import { SignUp } from "../features/auth/components/form/SignUp";
 
@@ -43,6 +45,26 @@ function Placeholder({ title }) {
         </main>
     );
 }
+// by basma
+function HomeRedirect()
+{
+    const { user } = useAuth();
+
+    if(user?.role == "ADMIN")
+    {
+        return <Navigate to="/admin/users" replace />;
+    }
+
+    if(user?.role == "PROVIDER")
+    {
+        return <Navigate to="/events" replace />;
+    }
+    if(user?.role == "ORGANIZER")
+    {
+        return <Navigate to="/my-events" replace />;
+    }
+    return <Navigate to="/notAllowed" replace />;
+}
 
 export default function App() {
     return (
@@ -58,6 +80,8 @@ export default function App() {
                 <Route path="/notAllowed" element={<Placeholder title="You are not allowed" />} />
 
                 <Route element={<AppLayout />}>
+                {/* by basma */}
+                <Route path="/" element={<HomeRedirect />} />
                     {/* Friends, bookings ,chat and provider details */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
                         <Route path="/friends" element={<ListFriends />} />
@@ -71,9 +95,14 @@ export default function App() {
                         </Route>
                     </Route>
 
+                    {/* Admin routes */}
+                    <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                        <Route path="/admin/users" element={<AdminUsersPage />}/>
+                        </Route>
+
                     {/* Provider routes */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-                        <Route path="/" element={<Navigate to="/events" replace />} />
+                        {/* <Route path="/" element={<Navigate to="/events" replace />} /> */}
                         <Route path="/events" element={<EventListPage />} />
                         {/* <Route path="/providers/:id" element={<ProviderDetailPage />} /> */}
                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
@@ -82,7 +111,7 @@ export default function App() {
 
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/" element={<Navigate to="/my-events" replace />} />
+                        {/* <Route path="/" element={<Navigate to="/my-events" replace />} /> */}
                         <Route path="/my-events" element={<MyEvents />} />
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />

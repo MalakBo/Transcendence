@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { ShieldCheck } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { Home, Inbox, Menu, MessageSquare, User, Users, Zap } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
@@ -110,8 +112,37 @@ function MobileMenu() {
     </Sheet>
   );
 }
+// by basma
+function AdminNavbar() {
+    return (
+        <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+                <Brand />
+
+                <div className="flex items-center gap-3">
+                    <NavItem
+                        href="/admin/users"
+                        label="Users"
+                        icon={Users}
+                    />
+
+                    <div className="hidden items-center gap-2 text-sm text-primary sm:flex">
+                        <ShieldCheck className="size-4" />
+                        Admin
+                    </div>
+
+                    <Logout />
+                </div>
+            </div>
+        </header>
+    );
+}
 
 export function Navbar() {
+//  by basma
+  const { user } = useAuth();
+  if(user?.role == "ADMIN")
+      return <AdminNavbar />;
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">

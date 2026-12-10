@@ -2,10 +2,13 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function navigateByRole(role) {
+    if (role == "ADMIN")
+        return "/admin/users";
     if (role === "PROVIDER")
         return "/events";
     if (role === "ORGANIZER")
         return "/services";
+    return "/notAllowed";
 }
 
 export default function ProtectedRoute({ allowedRoles }) {

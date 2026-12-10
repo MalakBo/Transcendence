@@ -17,6 +17,9 @@ import eventRoutes from "./modules/events/event.routes.js";
 // chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+// notification
+import notificationRoutes from "./modules/notifications/notification.routes.js";
+
 // pesence status
 import Presenceroutes from "./modules/presence/presence.routes.js";
 
@@ -83,6 +86,9 @@ app.use("/api/providers", providerRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/api/admin", adminRoutes);
 
+
+//Notificatons
+app.use("/api/notifications", notificationRoutes);
 // Reviews routes
 app.use("/api/reviews", reviewRoutes);
 

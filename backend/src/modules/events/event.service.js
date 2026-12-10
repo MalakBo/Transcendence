@@ -1,4 +1,4 @@
-
+import { notifyFriends } from "../notifications/notification.service.js";
 import { db } from "../../prisma/db.ts";
 
 export const createEventService = async (data, Id) => {
@@ -17,6 +17,8 @@ export const createEventService = async (data, Id) => {
             services: data.services || []
         }
     )
+    // tell the friends about the new event
+    await notifyFriends(Id, "CREATED", "EVENT", createdEvent.id, `New event: ${createdEvent.title}`);
     return createdEvent;
 }
 
@@ -49,6 +51,7 @@ export const updatedEventService = async (userId, eventId, data) => {
         id: eventId,
         organizerId: userId
     }).first();
+    
     if (!existingEvent)
         throw Error("Event not found");
     // Convert eventDate to Temporal.Instant
@@ -62,11 +65,24 @@ export const updatedEventService = async (userId, eventId, data) => {
         images: [...(existingEvent.images || []), ...newImages]
     };
     await event.where({id: eventId, organizerId: userId}).update(updatedData);
+    await notifyFriends(
+        userId,
+        "UPDATED",
+        "EVENT",
+        eventId,
+        `Event updated: ${existingEvent.title}`
+    );
     return "The event has been updated successfully.";
 };
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;
+    //After the delete the title is gone So i had to save it
+    const existing = await event.where({organizerId: userId, id: eventId}).first();
     const deletedEvent = await event.where({organizerId: userId, id : eventId}).delete();
+    //tell the friends about the deleted event
+    if (existing) {
+        await notifyFriends(userId, "DELETED", "EVENT", eventId, `Event deleted: ${existing.title}`);
+    }
     return (deletedEvent);
 }

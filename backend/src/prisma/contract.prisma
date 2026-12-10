@@ -49,6 +49,12 @@ enum FriendshipStatus {
   ACCEPTED
 }
 
+enum NotificationAction {
+  CREATED
+  UPDATED
+  DELETED
+}
+
 // ======================================================
 // USERS
 // ======================================================
@@ -72,6 +78,15 @@ model User {
   updatedAt temporal.updatedAt()
 
   // Relations
+  providerProfile  ProviderProfile?
+  events           Event[]
+  messages         Message[]
+  organizerReviews Review[] @relation("OrganizerReviews")
+  sentFriendRequests      Friendship[] @relation("SentFriendRequests")
+  receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
+
+  // notifications
+  receivedNotifications Notification[]
   providerProfile        ProviderProfile?
   events                 Event[]
   messages               Message[]
@@ -353,4 +368,26 @@ model Friendship {
   @@unique([senderId, receiverId])
   @@index([receiverId, status])
   @@index([senderId, status])
+}
+
+
+model Notification {
+  id String @id @default(uuid())
+
+  recipientId String
+  recipient   User
+    @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  actorId    String
+  action     NotificationAction
+  entityType String
+  entityId   String
+  message    String
+
+  isRead Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([recipientId, isRead])
+  @@index([recipientId, createdAt])
 }

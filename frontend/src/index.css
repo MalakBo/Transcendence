@@ -655,3 +655,238 @@ hr,
     @apply font-sans;
   }
 }
+
+/* =====================================================
+   Get started, sign up login
+   ===================================================== */
+
+/* ---------- 1. Colors ---------- */
+:root {
+    --em-primary: #65152D;        /* burgundy: buttons, titles */
+    --em-primary-dark: #490E20;   /* burgundy hover */
+    --em-primary-light: #F3E1E6;  /* soft pink backgrounds */
+    --em-pink: #D6ADB5;           /* accents in drawings */
+    --em-cream: #F7F0EC;          /* page background */
+    --em-white: #FFFFFF;          /* cards, inputs */
+    --em-border: #DED0D3;         /* borders */
+    --em-text: #242124;           /* normal text */
+    --em-text-light: #756C70;     /* secondary text */
+    --em-error: #B42318;          /* errors */
+    --em-error-light: #FDF0EF;
+
+    /* ---------- 2. Fonts ---------- */
+    --em-font-title: Georgia, "Times New Roman", serif;
+    --em-font-body: "Geist Variable", Arial, sans-serif;
+}
+
+/* ---------- 3. Components ---------- */
+
+/* Logo */
+.em-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--em-primary);
+    font-family: var(--em-font-title);
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* Title */
+.em-title h1 {
+    font-family: var(--em-font-title);
+    font-size: 34px;
+    font-weight: 400;
+    color: var(--em-primary);
+}
+.em-title p {
+    margin-top: 8px;
+    font-family: var(--em-font-body);
+    font-size: 15px;
+    color: var(--em-text-light);
+}
+
+/* Button */
+.em-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 46px;
+    border-radius: 10px;
+    border: 1px solid var(--em-primary);
+    font-family: var(--em-font-body);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.em-button-primary { background: var(--em-primary); color: var(--em-white); }
+.em-button-primary:hover { background: var(--em-primary-dark); }
+.em-button-white { background: var(--em-white); color: var(--em-text); border-color: var(--em-border); }
+.em-button-white:hover { background: var(--em-cream); }
+.em-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Input */
+.em-input { display: flex; flex-direction: column; gap: 6px; }
+.em-input label {
+    font-family: var(--em-font-body);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--em-text);
+}
+.em-input-box { position: relative; }
+.em-input-box input {
+    width: 100%;
+    height: 46px;
+    padding: 0 42px;
+    border: 1px solid var(--em-border);
+    border-radius: 10px;
+    background: var(--em-white);
+    font-family: var(--em-font-body);
+    font-size: 15px;
+    color: var(--em-text);
+    outline: none;
+}
+.em-input-box input:focus {
+    border-color: var(--em-primary);
+    box-shadow: 0 0 0 3px var(--em-primary-light);
+}
+.em-input-icon {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--em-text-light);
+}
+.em-input-eye {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 5px;
+    border: none;
+    background: none;
+    color: var(--em-text-light);
+    cursor: pointer;
+}
+.em-input-error input { border-color: var(--em-error); }
+.em-input-message { font-size: 12px; color: var(--em-error); }
+
+/* Alert */
+.em-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--em-error-light);
+    color: var(--em-error);
+    font-family: var(--em-font-body);
+    font-size: 13px;
+}
+
+/* Divider */
+.em-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--em-text-light);
+    text-transform: uppercase;
+}
+.em-divider::before,
+.em-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--em-border);
+}
+
+/* Role card */
+.em-role-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    border: 2px solid var(--em-border);
+    border-radius: 16px;
+    background: var(--em-white);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.em-role-card:hover {
+    border-color: var(--em-primary);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(101, 21, 45, 0.15);
+}
+.em-role-card img { width: 100%; height: 240px; object-fit: cover; background: var(--em-primary-light); }
+.em-role-card-text { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 22px; }
+.em-role-card-text h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--em-font-title);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--em-primary);
+}
+.em-role-card-text p { font-size: 14px; color: var(--em-text-light); }
+
+/* Auth layout: picture on the left, form on the right */
+.em-auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    background: var(--em-white);
+}
+.em-auth-picture {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 56px;
+    background-color: var(--em-primary); /* shown until the photo loads */
+    background-size: cover;
+    background-position: center;
+    color: var(--em-white);
+}
+/* dark burgundy fade so the white text is easy to read */
+.em-auth-picture::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(42, 7, 18, 0.9), rgba(42, 7, 18, 0.15) 60%);
+}
+.em-auth-picture h2,
+.em-auth-picture p { position: relative; max-width: 460px; }
+.em-auth-picture h2 {
+    font-family: var(--em-font-title);
+    font-size: 38px;
+    font-weight: 400;
+    line-height: 1.15;
+}
+.em-auth-picture p {
+    font-family: var(--em-font-body);
+    font-size: 16px;
+    opacity: 0.85;
+}
+.em-auth-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* Phones: hide the picture, keep only the form */
+@media (max-width: 900px) {
+    .em-auth { grid-template-columns: 1fr; }
+    .em-auth-picture { display: none; }
+}

@@ -7,11 +7,8 @@ import { Card, CardContent } from "../../../components/ui/card";
 import { getInitials } from "./PageLayout";
 //presence 
 import PresenceDot from "../../presence/components/PresenceDot";
-
-function profilePath(userId)
-{
-    return `/profile/${userId}`;
-}
+import { useAuth } from "../../../context/AuthContext";
+import { providerByUserId } from "../services/friendshipService";
 
 function chatPath(userId)
 {
@@ -22,11 +19,21 @@ function chatPath(userId)
 function FriendCard({ friend })
 {
     const navigate = useNavigate();
+    const { user: currentUser } = useAuth();
     const { id, name, email, avatarUrl } = friend;
 
-    function openProfile()
+    async function openProfile()
     {
-        navigate(profilePath(id));
+        // organizer's friends are providers
+        if (currentUser?.role !== "ORGANIZER")
+            return; // no organizer profile page yet
+
+        try {
+            const provider = await providerByUserId(id);
+            navigate(`/providers/${provider.id}`);
+        } catch {
+            console.error("This user has no provider profile yet.");
+        }
     }
 
     function handleKeyDown(event)

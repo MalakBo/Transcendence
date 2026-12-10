@@ -6,10 +6,18 @@ import { CalendarDays, MapPin, Users, Wallet, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { EditEvent } from "../components/editEvent.jsx";
+// by basma
+import { Link } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 
 export function ViewEvent () {
     const { id } = useParams();
     const navigate = useNavigate();
+    // by basma
+    const { user } = useAuth();
+
+    const isOrganizer = user?.role === "ORGANIZER";
+    const isProvider = user?.role === "PROVIDER";
     const [eventDetail, setEventDetail] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -74,26 +82,42 @@ export function ViewEvent () {
                                 Everything about this event in one place.
                             </p>
                         </div>
-
                         <div className="flex flex-wrap gap-3">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={handleDelete}
-                                disabled={loading}
-                                className="border-red-200 px-6 text-red-700 hover:bg-red-50 hover:text-red-700"
-                            >
-                                {loading ? "Deleting..." : "Delete Event"}
-                            </Button>
 
-                            <Button
-                                type="button"
-                                onClick={() => setEditOpen(true)}
-                                className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
-                            >
-                                Update Event
-                            </Button>
-                        </div>
+    {isOrganizer && user?.id === eventDetail.organizerId && (
+        <>
+            <Button
+                type="button"
+                variant="outline"
+                onClick={handleDelete}
+                disabled={loading}
+                className="border-red-200 px-6 text-red-700 hover:bg-red-50 hover:text-red-700"
+            >
+                {loading ? "Deleting..." : "Delete Event"}
+            </Button>
+
+            <Button
+                type="button"
+                onClick={() => setEditOpen(true)}
+                className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
+            >
+                Update Event
+            </Button>
+        </>
+    )}
+
+    {isProvider && (
+        <Button
+            asChild
+            className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
+        >
+            <Link to={`/bookings/request/${id}`}>
+                Send Booking Request
+            </Link>
+        </Button>
+    )}
+
+</div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
@@ -182,6 +206,7 @@ export function ViewEvent () {
                         </p>
                     </div>
                 </section>
+                {isOrganizer && user?.id === eventDetail.organizerId && (
                 <Dialog open={editOpen} onOpenChange={setEditOpen}>
                     <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                         <DialogHeader>
@@ -198,6 +223,7 @@ export function ViewEvent () {
                         />
                     </DialogContent>
                 </Dialog>
+                )}
             </main>
         </div>
     );

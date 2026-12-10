@@ -324,9 +324,13 @@ export default function App() {
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/view-event/:id" element={<ViewEvent />} />
                         <Route path="/home" element={<OrganizerHome />} />
                     </Route>
+
+                        {/* Shared event details route */}
+                        <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "PROVIDER"]} />}>
+                            <Route path="/view-event/:id" element={<ViewEvent />} />
+                        </Route>
 
                     {/* Provider directory */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>

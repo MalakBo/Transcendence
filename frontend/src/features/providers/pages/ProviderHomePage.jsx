@@ -110,7 +110,8 @@ function HomeEventCard({ event }) {
 
                 <div className="flex justify-end border-t border-[#eee5e7] pt-4">
                     <Button asChild className="provider-primary">
-                        <Link to={`/bookings/request/${event.id}`}>
+                        {/* by basma */}
+                        <Link to={`/view-event/${event.id}`}>
                             View opportunity
                             <ArrowRight className="size-4" />
                         </Link>

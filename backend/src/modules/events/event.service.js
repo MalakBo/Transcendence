@@ -26,13 +26,22 @@ export const getEventService = async () => {
     return getedEvent;
 }
 
-export const getEventByIdService = async (userId, eventId) => {
+export const getEventByIdService = async (userId, eventId, role) => {
     const event = db.orm.public.Event;
-    const getedEventById = await event.where({
-        id : eventId,
-        organizerId : userId
-    }).first();
-    return getedEventById;
+    if(role == "PROVIDER")
+    {
+        return await event.where({
+            id: eventId
+        }).first();
+    }
+    if(role == "ORGANIZER")
+    {
+        return await event.where({
+            id: eventId,
+            organizerId: userId
+        }).first();
+    }
+    return null;
 }
 
 export const updatedEventService = async (userId, eventId, data) => {

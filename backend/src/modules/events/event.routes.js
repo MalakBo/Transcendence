@@ -9,7 +9,9 @@ const router = express.Router();
 
 router.post("/create-event", protect, authorizeRoles("ORGANIZER"), uploadEventImages.array("images", 5), checkEvent, createEvent); // done
 router.get("/", protect, authorizeRoles("ORGANIZER", "PROVIDER"), getEvent); // done
-router.get("/:id", protect, authorizeRoles("ORGANIZER"), getEventById); // done
+// by basma
+router.get("/:id", protect, authorizeRoles("ORGANIZER", "PROVIDER"), getEventById); // done
+
 router.patch("/:id", protect, authorizeRoles("ORGANIZER"), uploadEventImages.array("images", 5), checkUpdateEvent, updateEvent); // done
 router.delete("/:id", protect, authorizeRoles("ORGANIZER"), deleteEvent);
 

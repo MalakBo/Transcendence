@@ -7,7 +7,7 @@ build:
 	docker compose build
 
 up: build
-	docker compose up -d
+	docker compose up -d --build
 
 dev: build
 	docker compose up -d database

@@ -55,8 +55,8 @@ export default function LandingNavbar() {
                     <Link to="/profile/login" className="landing-btn-outline" onClick={closeMenu}>
                         Log in
                     </Link>
-                    <Link to="/profile/signup" className="landing-btn-primary" onClick={closeMenu}>
-                        Sign up
+                    <Link to="/get-started" className="landing-btn-primary" onClick={closeMenu}>
+                        Get started
                     </Link>
                 </nav>
             )}

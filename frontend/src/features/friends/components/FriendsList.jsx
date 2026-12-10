@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
@@ -9,12 +9,7 @@ import { getInitials } from "./PageLayout";
 import PresenceDot from "../../presence/components/PresenceDot";
 import { useAuth } from "../../../context/AuthContext";
 import { providerByUserId } from "../services/friendshipService";
-
-function chatPath(userId)
-{
-    // TODO: fill the chat link here
-    return "";
-}
+import { openConversation } from "../../chat/services/chatApi";
 
 function FriendCard({ friend })
 {
@@ -33,6 +28,17 @@ function FriendCard({ friend })
             navigate(`/providers/${provider.id}`);
         } catch {
             console.error("This user has no provider profile yet.");
+        }
+    }
+
+    async function openChat(event)
+    {
+        event.stopPropagation(); // so the card doesn't also open the profile
+        try {
+            const conversation = await openConversation(id);
+            navigate(`/chat/${conversation.id}`);
+        } catch (e) {
+            console.error("Could not open conversation:", e.message);
         }
     }
 
@@ -66,15 +72,13 @@ function FriendCard({ friend })
                     <span className="truncate text-sm text-muted-foreground">{email}</span>
                 </div>
                 <Button
-                    asChild
                     variant="ghost"
                     size="icon"
                     aria-label="Open conversation"
                     title="Open conversation"
+                    onClick={openChat}
                 >
-                    <Link to={chatPath(id)} onClick={(event) => event.stopPropagation()}>
-                        <MessageCircle className="size-5" />
-                    </Link>
+                    <MessageCircle className="size-5" />
                 </Button>
             </CardContent>
         </Card>

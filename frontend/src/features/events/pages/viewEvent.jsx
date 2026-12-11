@@ -195,25 +195,20 @@ export function ViewEvent() {
     }
 
     return (
-        <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
+        <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
             <main className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-
                 <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-8 lg:p-10">
-
                     {/* Page heading and actions */}
                     <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                         <div>
                             <h1 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-3xl font-semibold sm:text-4xl">
                                 Event Details
                             </h1>
-
                             <p className="mt-2 pl-5 text-sm text-muted-foreground sm:text-base">
                                 Everything about this event in one place.
                             </p>
                         </div>
-
                         <div className="flex flex-wrap gap-3">
-
                             {/* Organizer actions */}
                             {isOwner && (
                                 <>

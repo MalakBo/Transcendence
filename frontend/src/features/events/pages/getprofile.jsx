@@ -155,7 +155,7 @@ export function OrganizerProfile({ isOwner = true }) {
         .slice(0, 3);
 
     return (
-        <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
+        <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
             <main className="!block min-h-screen w-full px-5 py-10 sm:px-8">
                 <div className="w-full max-w-none">
 
@@ -171,7 +171,6 @@ export function OrganizerProfile({ isOwner = true }) {
                                     className="h-full w-full object-cover"
                                 />
                             )}
-
                             {isOwner && (
                                 <>
                                     <input
@@ -224,7 +223,6 @@ export function OrganizerProfile({ isOwner = true }) {
                                                 className="hidden"
                                                 onChange={handleAvatarChange}
                                             />
-
                                             <button
                                                 type="button"
                                                 onClick={() => avatarInputRef.current?.click()}
@@ -281,16 +279,13 @@ export function OrganizerProfile({ isOwner = true }) {
                                     </div>
                                 )}
                             </div>
-
                             {/* About and contact information */}
                             <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto_1fr]">
-
                                 {/* About */}
                                 <div>
                                     <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-lg font-semibold">
                                         About Me
                                     </h2>
-
                                     <p className="mt-3 pl-4 text-sm leading-6 text-muted-foreground">
                                         {profileInfo.description ||
                                             "Tell others a little about yourself and the events you organize."}

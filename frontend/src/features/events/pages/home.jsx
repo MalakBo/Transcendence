@@ -84,7 +84,7 @@ export function OrganizerHome() {
     const Divider = () => <hr className="my-10 border-t border-dashed border-[#e0d3c7]" />;
 
     return (
-        <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
+        <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
             <main className="!block mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 
                 {/* Welcome banner */}

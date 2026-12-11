@@ -5,23 +5,28 @@ import { Check, X, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
 import { Button } from "../../../components/ui/button";
 import { Card, CardContent } from "../../../components/ui/card";
-import { userRequests, acceptRequest, declineRequest } from "../services/friendshipService";
+import { userRequests, acceptRequest, declineRequest, providerByUserId } from "../services/friendshipService";
 import { Page, getInitials } from "../components/PageLayout";
-
-function profilePath(userId)
-{
-    // TODO: fill the profile link here
-    return "";
-}
+import { useAuth } from "../../../context/AuthContext";
 
 function RequestCard({ request, onAccept, onDecline, busy })
 {
     const navigate = useNavigate();
+    const { user: currentUser } = useAuth();
     const { id, name, email, avatarUrl } = request.sender;
 
-    function openProfile()
+    async function openProfile()
     {
-        navigate(profilePath(id));
+        // organizer's friends are providers
+        if (currentUser?.role !== "ORGANIZER")
+            return; // no organizer profile page yet
+
+        try {
+            const provider = await providerByUserId(id);
+            navigate(`/providers/${provider.id}`);
+        } catch {
+            console.error("This user has no provider profile yet.");
+        }
     }
 
     function handleKeyDown(event)

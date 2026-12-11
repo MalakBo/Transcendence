@@ -47,3 +47,8 @@ export async function removeRequest(userId)
         method: "DELETE"
     });
 }
+export async function providerByUserId(userId)
+{
+    const response = await apiRequest(`api/providers/user/${userId}`);
+    return response.data;
+}

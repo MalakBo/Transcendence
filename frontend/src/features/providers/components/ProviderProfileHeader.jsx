@@ -1,9 +1,21 @@
+import { useEffect, useState } from "react";
 import { Camera, ImagePlus, MapPin, Globe, BadgeCheck, Pencil, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getImageUrl } from "@/services/api";
 import { FriendAction } from "../../friends/components/FriendAction";
+import { SendRequestButton } from "../../friends/components/SendRequestButton";
+import { RemoveFriendButton } from "../../friends/components/RemoveFriendButton";
+import { friendshipWith } from "../../friends/services/friendshipService";
 
 export default function ProviderProfileHeader({ provider, currentUser, isOwner = false, onEditProfile, onEditLogo, onEditCover }) {
+    const [friendship, setFriendship] = useState(undefined);
+    useEffect(() => {
+        if (!provider?.userId) return;
+        friendshipWith(provider.userId)
+            .then(setFriendship)
+            .catch(() => setFriendship(null));
+    }, [provider?.userId]);
+
     if (!provider) {
         return null;
     }
@@ -146,14 +158,25 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
 
                     </div>
                 )}
-
-                {canAddFriend && (
+                {/* {canAddFriend && (
                     <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:pb-1">
 
                         <FriendAction
                             key={provider.userId}
                             userId={provider.userId}/>
 
+                    </div>
+                )} */}
+                {canAddFriend && friendship !== undefined && (
+                    <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:pb-1">
+                        {friendship?.status === "ACCEPTED" ? (
+                            <RemoveFriendButton
+                                userId={provider.userId}
+                                name={provider.businessName}
+                                onRemoved={() => setFriendship(null)}/>
+                        ) : (
+                            <SendRequestButton receiverId={provider.userId} />
+                        )}
                     </div>
                 )}
 

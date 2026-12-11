@@ -28,6 +28,29 @@ export async function getProviderById(req, res) {
     });
   }
 }
+
+export async function getProviderByUserId(req, res) {
+  try {
+    const { userId } = req.params;
+    const provider = await findProviderByUserId(userId);
+    if (!provider) {
+      return res.status(404).json({
+        success: false,
+        message: "Provider not found",
+      });
+    }
+    return res.status(200).json({
+      success: true,
+      data: provider,
+    });
+  } catch (error) {
+    console.error("Error fetching provider by user id: ", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+}
 export async function createProvider(req, res) {
   try {
     const { businessName, description, location, websiteUrl } = req.body ?? {};

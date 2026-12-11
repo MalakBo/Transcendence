@@ -50,7 +50,7 @@ export default function ChatPage() {
   if (error) return <p className="p-8 text-destructive">{error}</p>;
   if (conversations.length === 0) {
   return (
-    <div className="flex h-screen items-center justify-center p-6">
+    <div className="flex h-[calc(100dvh_-_5.6rem)] items-center justify-center p-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <p className="text-xl font-semibold">No conversations yet</p>
         <p className="text-muted-foreground">
@@ -66,7 +66,7 @@ export default function ChatPage() {
 
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-[calc(100dvh_-_5.6rem)] overflow-hidden">
       <aside
         className={`${openId ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-r md:w-96`}
       >

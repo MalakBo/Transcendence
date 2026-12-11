@@ -87,12 +87,6 @@ model User {
 
   // notifications
   receivedNotifications Notification[]
-  providerProfile        ProviderProfile?
-  events                 Event[]
-  messages               Message[]
-  organizerReviews       Review[]             @relation("OrganizerReviews")
-  sentFriendRequests     Friendship[]         @relation("SentFriendRequests")
-  receivedFriendRequests Friendship[]         @relation("ReceivedFriendRequests")
 }
 
 // ======================================================

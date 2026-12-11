@@ -4,14 +4,20 @@ export const updateAvatarInDB = async (organiserId, avatarUrl) => {
     const user = db.orm.public.User;
     const updatedUser = await user.where({ id: organiserId }).update({ avatarUrl });
     return updatedUser;
-};
+}
+
+export const updateCoverInDB = async (organiserId, coverImageUrl) => {
+    const user = db.orm.public.User;
+    const updatedUser = await user.where({ id: organiserId }) .update({ coverImageUrl });
+    return updatedUser;
+}
 
 export const getOrganizerByIdService = async (organiserId) => {
     const user = await db.orm.public.User
         .where({ id: organiserId, role: "ORGANIZER" })
         .first();
     return user;
-};
+}
 
 export const updateProfileInDB = async (organiserId, data) => {
     const user = db.orm.public.User;

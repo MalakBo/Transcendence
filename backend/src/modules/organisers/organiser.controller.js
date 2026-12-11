@@ -1,11 +1,10 @@
-import { getOrganizerByIdService, updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB } from "./organizer.service.js"
+import { getOrganizerByIdService, updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB, updateCoverInDB } from "./organizer.service.js"
 
 export const uploadOrganiserAvatar = async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ message: "Please select an image." });
         }
-
         const avatarUrl = `/uploads/organizers/${req.file.filename}`;
         const updatedUser = await updateAvatarInDB(req.user.id, avatarUrl);
 
@@ -16,6 +15,30 @@ export const uploadOrganiserAvatar = async (req, res) => {
     } catch (error) {
         console.error("Avatar upload error:", error);
         res.status(500).json({ message: "Failed to upload avatar." });
+    }
+};
+
+export const uploadOrganiserCover = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please select an image."
+            });
+        }
+        const coverImageUrl = `/uploads/organizers/${req.file.filename}`;
+        const updatedUser = await updateCoverInDB(
+            req.user.id,
+            coverImageUrl
+        );
+        return res.status(200).json({
+            message: "Cover image updated successfully.",
+            coverImageUrl: updatedUser.coverImageUrl
+        });
+    } catch (error) {
+        console.error("Cover upload error:", error);
+        return res.status(500).json({
+            message: "Failed to upload cover image."
+        });
     }
 };
 

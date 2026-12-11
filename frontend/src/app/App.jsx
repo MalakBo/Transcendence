@@ -128,8 +128,6 @@ export default function App() {
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-
-                        
                         <Route path="/home" element={<OrganizerHome />} />
                     </Route>
 

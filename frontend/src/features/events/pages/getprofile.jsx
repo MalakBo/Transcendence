@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { uploadAvatar } from "../services/avatarService.js";
+import { uploadAvatar, uploadCover } from "../services/avatarService.js";
 import { getProfile } from "../services/eventService.js";
 import { useNavigate, useParams } from "react-router-dom";
 import { MyEvents } from "../components/MyEvents";
@@ -77,25 +77,34 @@ export function OrganizerProfile({ isOwner = true }) {
         }
     }
 
-    function handleCoverChange(event) {
+    async function handleCoverChange(event) {
         const file = event.target.files?.[0];
-
         if (!file) return;
-
         const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
         if (!allowedTypes.includes(file.type)) {
             alert("Please select a JPEG, PNG or WebP image.");
+            event.target.value = "";
             return;
         }
-
         if (file.size > 5 * 1024 * 1024) {
             alert("The image must be smaller than 5 MB.");
+            event.target.value = "";
             return;
         }
-
-        setCoverPreview(URL.createObjectURL(file));
-        event.target.value = "";
+        setImageLoading(true);
+        try {
+            const result = await uploadCover(file);
+            setProfile(previous => ({
+                ...previous,
+                coverImageUrl: result.coverImageUrl
+            }));
+            setCoverPreview(null);
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            setImageLoading(false);
+            event.target.value = "";
+        }
     }
 
     return (

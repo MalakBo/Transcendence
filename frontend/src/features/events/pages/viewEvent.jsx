@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { EditEvent } from "../components/editEvent.jsx";
 import { useAuth } from "@/context/AuthContext";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export function ViewEvent () {
     const { id } = useParams();

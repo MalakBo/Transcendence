@@ -15,7 +15,7 @@ router.get("/profile/events", protect, authorizeRoles("ORGANIZER", "ADMIN"), get
 router.get("/profile/events/upcoming", protect, authorizeRoles("ORGANIZER", "ADMIN"), getUpcomingEvents); // done
 router.get("/profile/events/past", protect, authorizeRoles("ORGANIZER", "ADMIN"), getPastEvents); // done
 
-router.get("/profile/:id", protect, authorizeRoles("ORGANIZER", "ADMIN"), getOrganiserProfileByid); // done
+router.get("/profile/:id", protect, authorizeRoles("PROVIDER", "ORGANIZER", "ADMIN"), getOrganiserProfileByid); // done
 router.get("/profile/:id/events", protect, authorizeRoles("PROVIDER", "ORGANIZER", "ADMIN"), getMyEvents); // done
 router.get("/profile/:id/events/upcoming", protect, authorizeRoles("PROVIDER", "ORGANIZER", "ADMIN"), getUpcomingEvents); // done
 router.get("/profile/:id/events/past", protect, authorizeRoles("PROVIDER", "ORGANIZER", "ADMIN"), getPastEvents); // done

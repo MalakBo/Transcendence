@@ -3,8 +3,9 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {
   generateToken,
-  pickOptionalFields,
-  isValidSignup,
+  normalizeEmail,
+  validateSignup,
+  isUniqueViolation,
   hashPassword,
   findUserByEmail,
   findUserById
@@ -30,35 +31,38 @@ const sendAuthResponse = (res, status, user, token) =>
     },
   });
 
-/* Sign up */
-const register = async (req, res) => {
-  if (!isValidSignup(req.body)) {
-    return res.status(401).json({
-      status: "error",
-      message: "Invalid mail or password"
+export async function register(req, res)
+{
+  const validationError = validateSignup(req.body);
+  if (validationError)
+    return res.status(400).json({ status: "error", message: validationError });
+
+  const { name, password, role } = req.body;
+  const email = normalizeEmail(req.body.email);
+
+  if (await findUserByEmail(email))
+    return res.status(409).json({ status: "error", message: "User already exists with this mail" });
+
+  let user;
+  try
+  {
+    user = await Users.create({
+      name: name.trim(),
+      email,
+      password: await hashPassword(password),
+      role
     });
   }
-  const { name, email, password, role } = req.body;
-  if (await findUserByEmail(email)) {
-    return res.status(409).json({
-      status: "error",
-      message: "User already exists with this mail"
-    });
+  catch (error)
+  {
+    if (isUniqueViolation(error))
+      return res.status(409).json({ status: "error", message: "User already exists with this mail" });
+    throw error;
   }
 
-  //TO BE ADDED => checking if the fields (name, mail..) are valid
-
-  const user = await Users.create({
-    name,
-    email,
-    password: await hashPassword(password),
-    role,
-    ...pickOptionalFields(req.body),
-  });
-
-  const token = generateToken(user.id, res);
-  sendAuthResponse(res, 200, user, token);
-};
+  generateToken(user.id, res);
+  sendAuthResponse(res, 201, user, null);
+}
 
 const login = async (req, res) => {
   const { email, password } = req.body;
@@ -133,4 +137,4 @@ const me = async (req, res) => {
   }
 };
 
-export { register, login, logout, me };
+export {login, logout, me };

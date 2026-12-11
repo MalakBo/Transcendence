@@ -9,6 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MapPin, Pencil, Mail, Phone, CalendarDays, Plus, ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { useAuth } from "../../../context/AuthContext";
+import { SendRequestButton } from "../../friends/components/SendRequestButton";
+import { RemoveFriendButton } from "../../friends/components/RemoveFriendButton";
+import { friendshipWith } from "../../friends/services/friendshipService";
+
 
 export function OrganizerProfile({ isOwner = true }) {
     const navigate = useNavigate();
@@ -38,6 +43,25 @@ export function OrganizerProfile({ isOwner = true }) {
 
             loadProfile();
         }, [id, isOwner]);
+
+    // friend button: only when looking at someone else's profile
+    const { user: currentUser } = useAuth();
+    const [friendship, setFriendship] = useState(undefined);
+
+    const canAddFriend = Boolean(
+        !isOwner &&
+        id &&
+        currentUser?.id &&
+        currentUser.id !== id &&
+        (currentUser.role === "ORGANIZER" || currentUser.role === "PROVIDER")
+    );
+
+    useEffect(() => {
+        if (!canAddFriend) return;
+        friendshipWith(id)
+            .then(setFriendship)
+            .catch(() => setFriendship(null));
+    }, [id, canAddFriend]);
 
    return (
         <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
@@ -83,7 +107,18 @@ export function OrganizerProfile({ isOwner = true }) {
                                 <Pencil size={16} /> Edit Profile
                             </Button>
                         )}
-                        // add requset friend button here
+                        {canAddFriend && friendship !== undefined && (
+                            <div className="flex flex-wrap gap-2 sm:pb-1">
+                                {friendship?.status === "ACCEPTED" ? (
+                                    <RemoveFriendButton
+                                        userId={id}
+                                        name={profileInfo.name || "this organizer"}
+                                        onRemoved={() => setFriendship(null)}/>
+                                ) : (
+                                    <SendRequestButton receiverId={id} />
+                                )}
+                            </div>
+                        )}
                         </div>
                         {/* Row 2: About | line | Contact */}
                         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto_1fr]">

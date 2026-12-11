@@ -1,6 +1,6 @@
-
 import { db } from "../../prisma/db.ts";
-import { and, or } from "@prisma/orm-postgres/orm-client";
+import { or } from "@prisma/orm-postgres/orm-client";
+import { notifyFriends } from "../notifications/notification.service.js";
 import { deleteProviderPhoto } from "./providerPhoto.service.js";
 
 const allowedPricingTypes = [
@@ -112,7 +112,8 @@ export async function createProviderService(providerId, userId, data) {
     price: data.price,
     pricingType: data.pricingType,
   });
-
+    // tell the friends about the new service
+    await notifyFriends(userId, "CREATED", "SERVICE", newService.id, `New service: ${newService.name}`);
   return {
     status: "success",
     service: newService,
@@ -230,10 +231,11 @@ export async function updateProviderService( providerId, serviceId, userId, upda
     .where({ id: serviceId, providerId })
     .update(safeUpdates);
 
-  if (!updatedService) {
+     if (!updatedService) {
     return { status: "service_not_found" };
   }
-
+    //tell friends about updated service
+        await notifyFriends(userId, "UPDATED", "SERVICE", serviceId, `Service updated: ${updatedService.name}`);
   return {
     status: "success",
     service: updatedService,
@@ -253,27 +255,42 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
 
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
-    .select("id", "imageUrl")
+    .select("id", "name", "imageUrl")
     .first();
 
   if (!service) {
     return { status: "service_not_found" };
   }
   const existingBooking = await db.orm.public.Booking
-    .where({
-        providerServiceId: serviceId,
-    })
-    .select("id")
-    .first();
+      .where({
+          providerServiceId: serviceId,
+      })
+      .select("id")
+      .first();
 
   if (existingBooking) {
-    return {
-        status: "service_has_bookings",
-    };
+      return {
+          status: "service_has_bookings",
+      };
   }
+  // After the delete the title is gone So i had to save it
+  const existing = await Services.where({providerId: userId, id: serviceId}).first();
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
+    // tell friends about deleted service
+  // Tell friends about the deleted service
+  try {
+      await notifyFriends(
+          userId,
+          "DELETED",
+          "SERVICE",
+          serviceId,
+          `Service deleted: ${service.name}`
+      );
+  } catch (error) {
+      console.error("Service deletion notification error:", error);
+  }
   try {
     await deleteProviderPhoto(service.imageUrl);
   } catch (error) {

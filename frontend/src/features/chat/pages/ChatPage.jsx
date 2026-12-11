@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useMatch } from "react-router-dom";
 import { getConversations } from "../services/chatApi";
 import { useAuth } from "../../../context/AuthContext.jsx";
+import PresenceDot from "../../presence/components/PresenceDot";
 
 function formatTime(iso) {
   const date = new Date(iso);
@@ -47,10 +48,25 @@ export default function ChatPage() {
 
   if (loading) return <p className="p-8 text-muted-foreground">Loading...</p>;
   if (error) return <p className="p-8 text-destructive">{error}</p>;
+  if (conversations.length === 0) {
+  return (
+    <div className="flex h-[calc(100dvh_-_5.6rem)] items-center justify-center p-6">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="text-xl font-semibold">No conversations yet</p>
+        <p className="text-muted-foreground">
+          You don't have any messages yet. Start a conversation with one of your friends!
+        </p>
+        <Link to="/friends" className="text-primary underline underline-offset-4">
+          View your friends
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-[calc(100dvh_-_5.6rem)] overflow-hidden">
       <aside
         className={`${openId ? "hidden md:flex" : "flex"} w-full shrink-0 flex-col border-r md:w-96`}
       >
@@ -71,7 +87,12 @@ export default function ChatPage() {
                     c.id === openId ? "bg-muted" : ""
                   }`}
                 >
-                  <Avatar name={c.with?.name} url={c.with?.avatarUrl} />
+                  <div className="relative shrink-0">
+                    <Avatar name={c.with?.name} url={c.with?.avatarUrl} />
+                    <span className="absolute bottom-0 right-0 flex rounded-full ring-2 ring-background">
+                    <PresenceDot userId={c.with?.id} />
+                    </span>
+                </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="truncate font-semibold">{c.with?.name}</p>

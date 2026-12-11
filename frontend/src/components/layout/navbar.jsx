@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { ShieldCheck } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 import { CalendarDays, Home, Inbox, Menu, MessageSquare, Store, User, Users, Zap } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
@@ -12,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Logout } from "../../features/auth/components/Logout";
-import { useAuth } from "../../context/AuthContext";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
+
 
 // Pages that change depending on the user's role
 const roleLinks = {
@@ -49,6 +52,15 @@ function useNavLinks() {
     profileLink: { label: "Profile", href: role.profile, icon: User },
   };
 }
+
+const links = [
+  { label: "Feed", href: "/", icon: Home },
+  { label: "Friends", href: "/friends", icon: Users },
+  { label: "Requests", href: "/bookings", icon: Inbox },
+  { label: "Conversations", href: "/conversations", icon: MessageSquare },
+];
+
+const profileLink = { label: "Profile", href: "/providers/me", icon: User };
 
 function Brand({ onClick }) {
   const { home } = useNavLinks();
@@ -147,14 +159,45 @@ function MobileMenu() {
     </Sheet>
   );
 }
+// by basma
+function AdminNavbar() {
+    return (
+        <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+                <Brand />
+
+                <div className="flex items-center gap-3">
+                    <NavItem
+                        href="/admin/users"
+                        label="Users"
+                        icon={Users}
+                    />
+
+                    <div className="hidden items-center gap-2 text-sm text-primary sm:flex">
+                        <ShieldCheck className="size-4" />
+                        Admin
+                    </div>
+
+                    <Logout />
+                </div>
+            </div>
+        </header>
+    );
+}
 
 export function Navbar() {
+//  by basma
+  const { user } = useAuth();
+  if(user?.role == "ADMIN")
+      return <AdminNavbar />;
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#ded0d3] bg-white text-[#65152d]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
         <Brand />
         <div className="flex items-center gap-8">
           <DesktopLinks />
+          {/* NOTIFICATIONS added */}
+          <NotificationBell />
           <div className="hidden md:block">
             <ProfileMenu />
           </div>

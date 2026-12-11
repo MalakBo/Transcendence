@@ -2,34 +2,59 @@ import jwt from "jsonwebtoken"
 import { db } from "./auth.config.db.js";
 import bcrypt from "bcryptjs";
 
-//util functions for authentication//
-
 const Users = db.orm.public.User;
 const SIGNUP_ROLES = ["ORGANIZER", "PROVIDER"];
-const OPTIONAL_FIELDS = ["phone", "avatarUrl"];
 
-export const normalizeEmail = (email) => String(email ?? "").trim().toLowerCase();
+export function normalizeEmail(email)
+{
+  return String(email ?? "").trim().toLowerCase();
+}
 
-export const findUserByEmail = (email) => Users.where({ email: normalizeEmail(email) }).first();
+export function findUserByEmail(email)
+{
+  return Users.where({ email: normalizeEmail(email) }).first();
+}
 
-export const findUserById = (id) => {
-     return Users.where({ id }).first();
-};
+export function findUserById(id)
+{
+  return Users.where({ id }).first();
+}
 
-export const hashPassword = async (password) => {
+export async function hashPassword(password)
+{
   const salt = await bcrypt.genSalt(10);
   return bcrypt.hash(password, salt);
-};
+}
 
-export const isValidSignup = ({ name, email, password, role }) =>
-  Boolean(name && email && password && SIGNUP_ROLES.includes(role));
+export function validateSignup(body = {})
+{
+  const { name, email, password, role } = body;
 
-export const pickOptionalFields = (body) =>
-  Object.fromEntries(
-    OPTIONAL_FIELDS.filter((field) => body[field] != null && body[field] !== "").map(
-      (field) => [field, body[field]]
-    )
-  );
+  if (typeof name !== "string" || typeof email !== "string" ||
+      typeof password !== "string" || typeof role !== "string")
+    return "name, email, password and role are required";
+
+  if (!SIGNUP_ROLES.includes(role))
+    return "role must be ORGANIZER or PROVIDER";
+
+  if (name.trim() === "")
+    return "name is required";
+
+  const cleanEmail = email.trim();
+  if (cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
+    return "invalid email";
+
+  if (password.length < 8)
+    return "password must be at least 8 charcters";
+
+  return null;
+}
+
+export function isUniqueViolation(error)
+{
+  const codes = [error?.code, error?.cause?.code, error?.meta?.code];
+  return codes.includes("23505") || codes.includes("P2002");
+}
 
 export const generateToken = (userId, res) => {
     const payload = {id: userId};
@@ -44,9 +69,3 @@ export const generateToken = (userId, res) => {
     });
     return token;
 };
-
-//To be done --> check the @mail.com + uppercase shouldnt create two diff users
-//const isValidInput = (name, email, password, phone, avataUrl) => {
-//};
-
-//util funtion for the admin seed

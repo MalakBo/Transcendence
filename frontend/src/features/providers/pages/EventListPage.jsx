@@ -22,7 +22,7 @@ const labelClassName =
     "mb-2 block text-sm font-medium text-[#48343D]";
 
 
-export default function EventListPage() {
+export default function EentListPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");

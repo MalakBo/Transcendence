@@ -72,7 +72,7 @@ export default function ConversationPage() {
     if (loading) return <p>Loading...</p>;
     if (error) return <p>{error}</p>;
     return (
-  <div className="flex min-h-0 flex-1 flex-col p-4">
+  <div className="flex min-h-0 flex-1 flex-col">
     <div className="flex-1 min-h-0">
       {messages.length === 0 ? (
         <p>No messages yet</p>
@@ -83,8 +83,7 @@ export default function ConversationPage() {
 
     <form
       onSubmit={handleSendMessage}
-      className="flex gap-2 mt-4 border-t pt-4"
-    >
+      className="mt-4 flex shrink-0 gap-2 border-t pt-4">
       <input
         type="text"
         value={newMessage}

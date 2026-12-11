@@ -1,4 +1,4 @@
-import { createEventService, getEventService, getEventByIdService, updatedEventService, deletedEeventSErvice } from "./event.service.js"
+import { createEventService, getEventService, getEventByIdService, updatedEventService, deletedEeventSErvice, updateEventImageService } from "./event.service.js"
 
 export const createEvent = async (req, res) => {
     try
@@ -72,6 +72,51 @@ export const updateEvent = async (req, res) => {
     } catch (error) {
         console.error("Update event error:", error);
         return res.status(404).json({
+            message: error.message
+        });
+    }
+}
+
+export const updateEventImage = async (req, res) => {
+    try {
+        const index = Number(req.body.index);
+        const { action } = req.body;
+        if (!Number.isInteger(index) || index < 0 || index >= 5) {
+            return res.status(400).json({
+                message: "Invalid photo position"
+            });
+        }
+        if (!["add", "delete"].includes(action)) {
+            return res.status(400).json({
+                message: "Invalid image action"
+            });
+        }
+        if (action === "add" && !req.file) {
+            return res.status(400).json({
+                message: "Please select an image"
+            });
+        }
+        if (action === "delete" && req.file) {
+            return res.status(400).json({
+                message: "Unexpected image upload"
+            });
+        }
+        const imageUrl = action === "add"
+            ? `/uploads/events/${req.file.filename}`
+            : null;
+        const updatedEvent = await updateEventImageService(
+            req.user.id,
+            req.params.id,
+            index,
+            action,
+            imageUrl
+        );
+        return res.status(200).json(updatedEvent);
+    } catch (error) {
+        console.error("Update event image error:", error);
+        return res.status(
+            error.message === "Event not found" ? 404 : 400
+        ).json({
             message: error.message
         });
     }

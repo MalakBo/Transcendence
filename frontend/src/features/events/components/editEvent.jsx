@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getEventById } from "../services/eventdetail.js";
 import { useNavigate } from "react-router-dom";
 import { PatchEvent } from "../services/updateEvent.js";
 import { useParams } from "react-router-dom";
@@ -9,6 +10,8 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [newImages, setNewImages] = useState([]);
+    const [imagePreviews, setImagePreviews] = useState([]);
     const [eventInfo, setEventInfo] = useState({
         title: eventDetail.title || "",
         eventType: eventDetail.eventType || "",
@@ -18,28 +21,108 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
         location: eventDetail.location || "",
         guestCount: eventDetail.guestCount || "",
         budget: eventDetail.budget || "",
-        description: eventDetail.description || ""
+        description: eventDetail.description || "",
+        services: eventDetail.services || []
     });
-
     async function handleSubmet(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
-       try {
-            await PatchEvent(eventInfo, eventDetail.id);
-            onUpdated({ ...eventDetail, ...eventInfo });
+        try {
+            await PatchEvent(eventInfo, eventDetail.id, newImages);
+            // Reload the event to get the saved image URLs
+            const updatedEvent = await getEventById(eventDetail.id);
+            onUpdated(updatedEvent);
             onClose();
         }
-        catch(error) {
+        catch (error) {
             setError(error.message);
         }
         finally {
             setLoading(false);
         }
     }
+    function handleImagesChange(event) {
+        const files = Array.from(event.target.files || []);
+        if (files.length > 5) {
+            setError("You can select a maximum of 5 images.");
+            setNewImages([]);
+            setImagePreviews([]);
+            event.target.value = "";
+            return;
+        }
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (files.some(file => !allowedTypes.includes(file.type))) {
+            setError("Only JPEG, PNG and WebP images are allowed.");
+            event.target.value = "";
+            return;
+        }
+        if (files.some(file => file.size > 5 * 1024 * 1024)) {
+            setError("Each image must be smaller than 5 MB.");
+            event.target.value = "";
+            return;
+        }
+        setNewImages(files);
+        setImagePreviews(files.map(file => URL.createObjectURL(file)));
+        setError(null);
+    }
     return (
         <form onSubmit={handleSubmet} className="space-y-5">
+           {/* Event Photos */}
+            <div>
+                <label className="mb-3 block text-sm font-medium text-[#1f1b3a]">
+                    Event Photos
+                </label>
 
+                {/* Show new photos if selected, otherwise show existing photos */}
+                <div className="grid grid-cols-3 gap-3">
+
+                    {imagePreviews.length > 0 ? (
+                        imagePreviews.map((image, index) => (
+                            <img
+                                key={index}
+                                src={image}
+                                alt={`New event photo ${index + 1}`}
+                                className="h-24 w-full rounded-lg object-cover"
+                            />
+                        ))
+                    ) : (
+                        (eventDetail.images || []).map((image, index) => (
+                            <img
+                                key={index}
+                                src={image}
+                                alt={`Current event photo ${index + 1}`}
+                                className="h-24 w-full rounded-lg object-cover"
+                            />
+                        ))
+                    )}
+
+                </div>
+
+                {newImages.length > 0 && (
+                    <p className="mt-3 text-sm font-medium text-[#5D1C34]">
+                        {newImages.length} new photo(s) selected. Previous photos will be replaced.
+                    </p>
+                )}
+
+                <label className="mt-4 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-[#5D1C34] px-4 py-4 text-sm font-medium text-[#5D1C34] transition hover:bg-[#f1dfe5]">
+                    <span>
+                        {newImages.length > 0 ? "Choose different photos" : "Replace event photos"}
+                    </span>
+
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={handleImagesChange}
+                        className="hidden"
+                    />
+                </label>
+
+                <p className="mt-2 text-xs text-muted-foreground">
+                    Maximum 5 photos. Selecting new photos replaces the existing gallery.
+                </p>
+            </div>
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Event Title

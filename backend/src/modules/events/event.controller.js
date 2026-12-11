@@ -47,22 +47,35 @@ export const getEventById = async (req, res) => {
 }
 
 export const updateEvent = async (req, res) => {
-    try
-    {
+    try {
         const images = (req.files || []).map(
             file => `/uploads/events/${file.filename}`
         );
-        const updatedEvent = await updatedEventService(req.user.id, req.params.id,
-            { ...req.body, images });
-        res.status(200).json(updatedEvent);
-    }
-    catch(error)
-    {
-        res.status(404).json({
-            message : error.message
+        const data = { ...req.body };
+        // Convert services back to an array
+        if (data.services !== undefined) {
+            data.services = JSON.parse(data.services);
+        }
+        // Convert numeric fields
+        if (data.budget !== undefined && data.budget !== "") {
+            data.budget = Number(data.budget);
+        }
+        if (data.guestCount !== undefined && data.guestCount !== "") {
+            data.guestCount = Number(data.guestCount);
+        }
+        const updatedEvent = await updatedEventService(
+            req.user.id,
+            req.params.id,
+            { ...data, images }
+        );
+        return res.status(200).json(updatedEvent);
+    } catch (error) {
+        console.error("Update event error:", error);
+        return res.status(404).json({
+            message: error.message
         });
     }
-}
+};
 
 export const deleteEvent = async (req, res) => {
     try

@@ -58,7 +58,9 @@ export const updatedEventService = async (userId, eventId, data) => {
     const newImages = data.images || [];
     const updatedData = {
         ...data,
-        images: [...(existingEvent.images || []), ...newImages]
+        images: newImages.length > 0
+            ? newImages
+            : (existingEvent.images || [])
     };
     await event.where({id: eventId, organizerId: userId}).update(updatedData);
     return "The event has been updated successfully.";

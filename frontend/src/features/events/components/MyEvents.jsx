@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { getMyEvents, getUpComingEvents, getPastEvents } from "../services/eventService";
 import { useNavigate } from "react-router-dom";
 
-export function MyEvents ({ compact = false }) {
+export function MyEvents({ compact = false, organizerId, isOwner = true }) {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
@@ -17,10 +17,9 @@ export function MyEvents ({ compact = false }) {
             const loadEvents = async () => {
                 try
                 {
-                    const allEvents = await getMyEvents();
-                    console.log("All events:", allEvents);
-                    const upCominEveents = await getUpComingEvents();
-                    const pastEvents = await getPastEvents();
+                    const allEvents = await getMyEvents(organizerId);
+                    const upCominEveents = await getUpComingEvents(organizerId);
+                    const pastEvents = await getPastEvents(organizerId);
                     setEvents(allEvents);
                     setUpcomingEvents(upCominEveents);
                     setPastEvents(pastEvents);
@@ -33,7 +32,7 @@ export function MyEvents ({ compact = false }) {
                 }
         };
         loadEvents();
-    }, [])
+    }, [organizerId])
         return (
         <>
             <Tabs defaultValue="all" className="mt-4">

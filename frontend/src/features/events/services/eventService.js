@@ -1,7 +1,10 @@
 import { apiRequest } from "@/services/api";
 
 export async function getProfile (id) {
-    return await apiRequest(`api/organiser/profile/${id}`);
+        const url = id
+        ? `api/organiser/profile/${id}`
+        : "api/organiser/profile";
+    return await apiRequest(url);
 }
 
 export async function getMyEvents(id) {

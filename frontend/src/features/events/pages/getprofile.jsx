@@ -26,7 +26,6 @@ export function OrganizerProfile({ isOwner = true }) {
                     const profile = isOwner
                         ? await getProfile()
                         : await getProfile(id);
-
                     setProfile(profile);
                 }
                 catch (error) {
@@ -84,6 +83,7 @@ export function OrganizerProfile({ isOwner = true }) {
                                 <Pencil size={16} /> Edit Profile
                             </Button>
                         )}
+                        // add requset friend button here
                         </div>
                         {/* Row 2: About | line | Contact */}
                         <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto_1fr]">
@@ -130,7 +130,11 @@ export function OrganizerProfile({ isOwner = true }) {
                             )}
                         </div>
                         {/* Tabs */}
-                        <MyEvents compact={true} />
+                        <MyEvents
+                            compact={true}
+                            organizerId={isOwner ? undefined : id}
+                            isOwner={isOwner}
+                        />
                     </section>
                     
                     <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
@@ -150,7 +154,7 @@ export function OrganizerProfile({ isOwner = true }) {
                         </div>
                         {/* Body: empty for now */}
                         <div className="mt-4 grid min-h-32 place-items-center rounded-xl border border-dashed border-[#e7d9cc] text-sm text-muted-foreground">
-                            No requo nothing.ests yet.
+                            No requests yet.
                         </div>
                     </section>
                    {isOwner && (

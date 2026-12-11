@@ -26,11 +26,10 @@ export const getEventService = async () => {
     return getedEvent;
 }
 
-export const getEventByIdService = async (userId, eventId) => {
+export const getEventByIdService = async (eventId) => {
     const event = db.orm.public.Event;
     const getedEventById = await event.where({
-        id : eventId,
-        organizerId : userId
+        id : eventId
     }).first();
     return getedEventById;
 }

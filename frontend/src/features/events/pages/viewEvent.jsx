@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { getEventById, deleteEvent } from "../services/eventdetail.js";import { useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { getEventById, deleteEvent } from "../services/eventdetail.js";
+import { useAuth } from "@/context/AuthContext";
 import { CalendarDays, MapPin, Users, Wallet, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { EditEvent } from "../components/editEvent.jsx";
-import { useAuth } from "@/context/AuthContext";
 
 export function ViewEvent () {
     const { user } = useAuth();
@@ -49,6 +49,7 @@ export function ViewEvent () {
     }
 
     const images = eventDetail.images || [];
+    const isEventOwner = user?.role === "ORGANIZER" && eventDetail.organizerId === user?.id;
     const info = [
         [CalendarDays, "Date", eventDetail.eventDate ? new Date(eventDetail.eventDate).toLocaleDateString("en-US", { dateStyle: "long" }) : "—"],
         [MapPin, "Location", eventDetail.location || "—"],
@@ -79,8 +80,9 @@ export function ViewEvent () {
                             </p>
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        {/* Organizer actions */}
-                        {user?.role === "ORGANIZER" && (
+
+                        {/* Organizer actions: only the event owner */}
+                        {isEventOwner && (
                             <>
                                 <Button
                                     type="button"
@@ -102,19 +104,23 @@ export function ViewEvent () {
                             </>
                         )}
 
-                        {/* here basma will add therequest booking button */}
-                        {/* Provider action
-                        {user?.role === "PROVIDER" && (
+                        {/* Provider action */}
+                        {user?.role === "PROVIDER" && eventDetail.organizerId && (
                             <Button
                                 type="button"
-                                onClick={() => navigate(`/bookings/request/${id}`)}
-                                className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
+                                variant="outline"
+                                onClick={() =>
+                                    navigate(`/organizer/${eventDetail.organizerId}`)
+                                }
+                                className="border-[#5D1C34] bg-[#5D1C34] px-6 text-white hover:bg-[#4a1629] hover:text-white"
                             >
-                                Request Booking
+                                View Profile
                             </Button>
-                        )} */}
+                        )}
 
-            </div>
+                        {/* bassmae can add Request Booking here */}
+
+                    </div>
                     </div>
 
                     {/* Gallery and event information */}

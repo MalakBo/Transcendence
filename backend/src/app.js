@@ -17,6 +17,7 @@ import eventRoutes from "./modules/events/event.routes.js";
 // chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+
 // notification
 import notificationRoutes from "./modules/notifications/notification.routes.js";
 

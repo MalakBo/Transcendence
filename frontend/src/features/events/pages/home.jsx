@@ -1,27 +1,66 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, Users,
+import { CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, ArrowDownLeft, Users,
     TrendingUp, CheckCircle2, Lightbulb, Trophy,
     } from "lucide-react";
+import { useAuth } from "../../../context/AuthContext";
+import { getMyEvents } from "../services/eventService.js";
+import { getBookings } from "../../bookings/services/bookingServices.js";
+// TODO providers: set your real service file and function, then uncomment
+// import { getProviders } from "../../providers/services/providerServices.js";
 
 export function OrganizerHome() {
     const navigate = useNavigate();
-    // placeholders: replace with your API data later
-    const [name] = useState("Organizer");
-    const [stats] = useState({ events: 0, pending: 0, confirmed: 0 });
-    const [providers] = useState([]);
-    const [requests] = useState([]);
-    const [insights] = useState({ total: 0, acceptance: "N/A", completed: 0, last7days: 0 });
+    const { user } = useAuth();
 
+    const [events, setEvents] = useState([]);
+    const [bookings, setBookings] = useState([]);
+    const [providers, setProviders] = useState([]);
+
+    useEffect(() => {
+        async function load() {
+            try { setEvents(await getMyEvents()); } catch { setEvents([]); }
+            try { setBookings((await getBookings()).bookings); } catch { setBookings([]); }
+            // TODO providers: uncomment once the import above is right
+            // try { setProviders((await getProviders()).slice(0, 4)); } catch { setProviders([]); }
+        }
+        load();
+    }, []);
+
+    // ---- values for every card ----
+    const name = user?.name || user?.username || "Organizer";
+
+    const pending = bookings.filter((b) => b.status === "PENDING").length;
+    const accepted = bookings.filter((b) => b.status === "ACCEPTED").length;
+    const completed = bookings.filter((b) => b.status === "COMPLETED").length;
+    const rejected = bookings.filter((b) => b.status === "REJECTED").length;
+
+    const answered = accepted + completed + rejected;
+    const acceptance = answered ? `${Math.round(((accepted + completed) / answered) * 100)}%` : "N/A";
+
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const last7days = bookings.filter((b) => new Date(b.createdAt).getTime() >= weekAgo).length;
+
+    const serviceCounts = {};
+    bookings.forEach((b) => {
+        if (b.serviceName) serviceCounts[b.serviceName] = (serviceCounts[b.serviceName] || 0) + 1;
+    });
+    const topService = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1])[0];
+
+    const requests = [...bookings]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 3);
+
+    // [icon, number, label, page it opens]
     const overview = [
-        [CalendarDays, stats.events, "My events"],
-        [Mail, stats.pending, "Pending requests"],
-        [CalendarCheck, stats.confirmed, "Confirmed bookings"],
+        [CalendarDays, events.length, "My events", "/organizer/me"],
+        [Mail, pending, "Pending requests", "/bookings"],
+        [CalendarCheck, accepted, "Confirmed bookings", "/bookings"],
     ];
     const activity = [
-        [Mail, insights.total, "Total requests"],
-        [TrendingUp, insights.acceptance, "Acceptance rate"],
-        [CheckCircle2, insights.completed, "Completed bookings"],
+        [Mail, bookings.length, "Total requests"],
+        [TrendingUp, acceptance, "Acceptance rate"],
+        [CheckCircle2, completed, "Completed bookings"],
     ];
 
     const Heading = ({ title, subtitle }) => (
@@ -67,15 +106,11 @@ export function OrganizerHome() {
                     />
 
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        {overview.map(([Icon, value, label]) => (
+                        {overview.map(([Icon, value, label, path]) => (
                             <button
                                 key={label}
                                 type="button"
-                                onClick={() => {
-                                    if (label === "My events") navigate("/services");
-                                    if (label === "Pending requests") navigate("/bookings");
-                                    if (label === "Confirmed bookings") navigate("/send");
-                                }}
+                                onClick={() => navigate(path)}
                                 className="flex items-center gap-4 rounded-xl bg-white p-5 text-left shadow-sm transition hover:bg-[#f1dfe5]"
                             >
                                 <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f1dfe5] text-[#5D1C34]">
@@ -97,7 +132,8 @@ export function OrganizerHome() {
                 <section>
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <Heading title="Discover Providers" subtitle="Find photographers, caterers, decorators and more for your events." />
-                        <button type="button" className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
+                        <button type="button" onClick={() => navigate("/providers")}
+                            className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
                             View all providers <ArrowRight size={16} />
                         </button>
                     </div>
@@ -106,10 +142,11 @@ export function OrganizerHome() {
                     ) : (
                         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
                             {providers.map((p) => (
-                                <div key={p.id} className="rounded-xl bg-white p-4 shadow-sm">
+                                <button key={p.id} type="button" onClick={() => navigate(`/providers/${p.id}`)}
+                                    className="rounded-xl bg-white p-4 text-left shadow-sm transition hover:bg-[#f1dfe5]">
                                     <h3 className="font-serif text-base font-semibold">{p.name}</h3>
                                     <p className="mt-1 text-sm text-muted-foreground">{p.category}</p>
-                                </div>
+                                </button>
                             ))}
                         </div>
                     )}
@@ -121,7 +158,8 @@ export function OrganizerHome() {
                 <section>
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <Heading title="Recent Requests" subtitle="The latest booking activity for your events." />
-                        <button type="button" className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
+                        <button type="button" onClick={() => navigate("/bookings")}
+                            className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
                             View all requests <ArrowRight size={16} />
                         </button>
                     </div>
@@ -130,7 +168,34 @@ export function OrganizerHome() {
                     ) : (
                         <div className="mt-5 space-y-3">
                             {requests.map((r) => (
-                                <div key={r.id} className="rounded-xl bg-white p-4 shadow-sm">{r.title}</div>
+                                <div key={r.id}
+                                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm">
+                                    <div>
+                                        <p className="font-medium">{r.eventTitle || "Unknown Event"}</p>
+                                        <p className="text-sm text-muted-foreground">{r.serviceName || "Unknown Service"}</p>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        {r.direction === "INCOMING"
+                                            ? <ArrowDownLeft size={14} className="text-[#5D1C34]" />
+                                            : <ArrowUpRight size={14} className="text-[#5D1C34]" />}
+                                        {r.direction === "INCOMING" ? "Incoming" : "Outgoing"} ·{" "}
+                                        {new Date(r.createdAt).toLocaleDateString("en-US", { dateStyle: "medium" })}
+                                    </div>
+
+                                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                        r.status === "ACCEPTED" || r.status === "COMPLETED" ? "bg-green-100 text-green-700"
+                                        : r.status === "PENDING" ? "bg-amber-100 text-amber-700"
+                                        : "bg-red-100 text-red-700"
+                                    }`}>
+                                        {r.status}
+                                    </span>
+
+                                    <button type="button" onClick={() => navigate("/bookings")}
+                                        className="rounded-lg border border-[#e7d9cc] px-3 py-1.5 text-sm hover:bg-[#faf6f1]">
+                                        View details
+                                    </button>
+                                </div>
                             ))}
                         </div>
                     )}
@@ -162,11 +227,13 @@ export function OrganizerHome() {
                         <div className="mt-3 space-y-2 border-t border-[#efe6dc] pt-3 text-sm text-muted-foreground">
                             <p className="flex items-center gap-2">
                                 <Trophy size={16} className="text-[#5D1C34]" />
-                                Your most booked service will appear here once you have booking activity.
+                                {topService
+                                    ? `Your most requested service is ${topService[0]} (${topService[1]} requests).`
+                                    : "Your most booked service will appear here once you have booking activity."}
                             </p>
                             <p className="flex items-center gap-2">
                                 <CalendarDays size={16} className="text-[#5D1C34]" />
-                                You have {insights.last7days} booking requests from the last 7 days.
+                                You have {last7days} booking requests from the last 7 days.
                             </p>
                         </div>
                     </div>

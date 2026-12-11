@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useMatch } from "react-router-dom";
 import { getConversations } from "../services/chatApi";
 import { useAuth } from "../../../context/AuthContext.jsx";
+import PresenceDot from "../../presence/components/PresenceDot";
 
 function formatTime(iso) {
   const date = new Date(iso);
@@ -86,7 +87,12 @@ export default function ChatPage() {
                     c.id === openId ? "bg-muted" : ""
                   }`}
                 >
-                  <Avatar name={c.with?.name} url={c.with?.avatarUrl} />
+                  <div className="relative shrink-0">
+                    <Avatar name={c.with?.name} url={c.with?.avatarUrl} />
+                    <span className="absolute bottom-0 right-0 flex rounded-full ring-2 ring-background">
+                    <PresenceDot userId={c.with?.id} />
+                    </span>
+                </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="truncate font-semibold">{c.with?.name}</p>

@@ -1,0 +1,262 @@
+[
+  {
+    "id": "table.Notification",
+    "label": "Create table \"Notification\"",
+    "summary": "Creates table \"Notification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Notification\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Notification\"",
+        "sql": "CREATE TABLE \"public\".\"Notification\" (\n  \"action\" text NOT NULL,\n  \"actorId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"entityId\" text NOT NULL,\n  \"entityType\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isRead\" bool DEFAULT false NOT NULL,\n  \"message\" text NOT NULL,\n  \"recipientId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Notification_action_check_8b03a5b8\" CHECK (\"action\" IN ('CREATED', 'UPDATED', 'DELETED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Notification\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.service_categories",
+    "label": "Insert default service categories",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename old Music category",
+        "sql": "\n                      UPDATE public.\"ServiceCategory\"\n                      SET\n                          \"name\" = 'Music & DJ',\n                          \"updatedAt\" = NOW()\n                      WHERE \"name\" = 'Music'\n                      AND NOT EXISTS (\n                          SELECT 1\n                          FROM public.\"ServiceCategory\"\n                          WHERE \"name\" = 'Music & DJ'\n                      );\n                  "
+      },
+      {
+        "description": "Insert missing categories",
+        "sql": "\n                      INSERT INTO public.\"ServiceCategory\"\n                          (\"id\", \"name\", \"description\", \"updatedAt\")\n                      VALUES\n                          (gen_random_uuid()::text, 'Photography',\n                              'Professional event photography', NOW()),\n              \n                          (gen_random_uuid()::text, 'Videography',\n                              'Video recording and production', NOW()),\n              \n                          (gen_random_uuid()::text, 'Catering',\n                              'Food and catering services', NOW()),\n              \n                          (gen_random_uuid()::text, 'Decoration',\n                              'Event decoration and styling', NOW()),\n              \n                          (gen_random_uuid()::text, 'Music & DJ',\n                              'DJs, musicians and live music', NOW()),\n              \n                          (gen_random_uuid()::text, 'Venue',\n                              'Event venues and reception spaces', NOW()),\n              \n                          (gen_random_uuid()::text, 'Beauty & Makeup',\n                              'Makeup, hairstyling and beauty services', NOW()),\n              \n                          (gen_random_uuid()::text, 'Event planning',\n                              'Event organization and coordination', NOW()),\n              \n                          (gen_random_uuid()::text, 'Transportation',\n                              'Event transportation services', NOW()),\n              \n                          (gen_random_uuid()::text, 'Cake & Pastry',\n                              'Custom cakes, desserts and pastries', NOW()),\n              \n                          (gen_random_uuid()::text, 'Entertainment',\n                              'Performers, shows and event activities', NOW()),\n              \n                          (gen_random_uuid()::text, 'Other',\n                              'Other event-related services', NOW())\n              \n                      ON CONFLICT (\"name\") DO NOTHING;\n                  "
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "checkConstraint.ServiceCategory.ServiceCategory_name_check_a7c52071",
+    "label": "Add check constraint \"ServiceCategory_name_check_a7c52071\" on \"ServiceCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ServiceCategory_name_check_a7c52071",
+        "table": "ServiceCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ServiceCategory_name_check_a7c52071\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ServiceCategory_name_check_a7c52071",
+          "public",
+          "\"public\".\"ServiceCategory\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ServiceCategory_name_check_a7c52071\"",
+        "sql": "ALTER TABLE \"public\".\"ServiceCategory\" ADD CONSTRAINT \"ServiceCategory_name_check_a7c52071\" CHECK (\"name\" IN ('Photography', 'Videography', 'Catering', 'Decoration', 'Music & DJ', 'Venue', 'Beauty & Makeup', 'Event planning', 'Transportation', 'Cake & Pastry', 'Entertainment', 'Other'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ServiceCategory_name_check_a7c52071\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ServiceCategory_name_check_a7c52071",
+          "public",
+          "\"public\".\"ServiceCategory\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Notification.Notification_recipientId_createdAt_idx_4cb575bd",
+    "label": "Create index \"Notification_recipientId_createdAt_idx_4cb575bd\" on \"Notification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Notification_recipientId_createdAt_idx_4cb575bd",
+        "table": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Notification_recipientId_createdAt_idx_4cb575bd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_createdAt_idx_4cb575bd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Notification_recipientId_createdAt_idx_4cb575bd\"",
+        "sql": "CREATE INDEX \"Notification_recipientId_createdAt_idx_4cb575bd\" ON \"public\".\"Notification\" (\"recipientId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Notification_recipientId_createdAt_idx_4cb575bd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_createdAt_idx_4cb575bd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Notification.Notification_recipientId_idx_c9527cf8",
+    "label": "Create index \"Notification_recipientId_idx_c9527cf8\" on \"Notification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Notification_recipientId_idx_c9527cf8",
+        "table": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Notification_recipientId_idx_c9527cf8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_idx_c9527cf8\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Notification_recipientId_idx_c9527cf8\"",
+        "sql": "CREATE INDEX \"Notification_recipientId_idx_c9527cf8\" ON \"public\".\"Notification\" (\"recipientId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Notification_recipientId_idx_c9527cf8\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_idx_c9527cf8\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Notification.Notification_recipientId_isRead_idx_5f19de55",
+    "label": "Create index \"Notification_recipientId_isRead_idx_5f19de55\" on \"Notification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Notification_recipientId_isRead_idx_5f19de55",
+        "table": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Notification_recipientId_isRead_idx_5f19de55\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_isRead_idx_5f19de55\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Notification_recipientId_isRead_idx_5f19de55\"",
+        "sql": "CREATE INDEX \"Notification_recipientId_isRead_idx_5f19de55\" ON \"public\".\"Notification\" (\"recipientId\", \"isRead\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Notification_recipientId_isRead_idx_5f19de55\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Notification_recipientId_isRead_idx_5f19de55\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Notification.Notification_recipientId_fkey",
+    "label": "Add foreign key \"Notification_recipientId_fkey\" on \"Notification\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Notification_recipientId_fkey",
+        "table": "Notification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Notification_recipientId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Notification_recipientId_fkey",
+          "public",
+          "\"public\".\"Notification\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Notification_recipientId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Notification\"\nADD CONSTRAINT \"Notification_recipientId_fkey\"\nFOREIGN KEY (\"recipientId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Notification_recipientId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Notification_recipientId_fkey",
+          "public",
+          "\"public\".\"Notification\""
+        ]
+      }
+    ]
+  }
+]

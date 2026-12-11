@@ -154,8 +154,8 @@ return (
         </section>
 
       {/* Search and filters card */}
-      <section className="mb-6 rounded-2xl border border-[#DED0D3] bg-white p-5 shadow-sm sm:p-6">
-        <div className="mb-5 flex items-center gap-2">
+      <section className="mb-6 flex flex-col gap-5 rounded-2xl border border-[#DED0D3] bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3">
             <SlidersHorizontal className="size-5 text-[#65152D]" />
             <h2 className="text-base font-semibold text-[#48343D]">
                 Find your next event

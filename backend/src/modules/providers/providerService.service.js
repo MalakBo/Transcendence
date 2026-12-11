@@ -1,8 +1,8 @@
 
 import { db } from "../../prisma/db.ts";
+import { and, or } from "@prisma/orm-postgres/orm-client";
 import { deleteProviderPhoto } from "./providerPhoto.service.js";
 
-// Pricing types defined in contract.prisma
 const allowedPricingTypes = [
   "FIXED",
   "PER_HOUR",
@@ -10,7 +10,6 @@ const allowedPricingTypes = [
   "CUSTOM",
 ];
 
-// Fields that a provider is allowed to update
 const editableFields = [
   "categoryId",
   "name",
@@ -19,8 +18,6 @@ const editableFields = [
   "pricingType",
 ];
 
-// Validate service information.
-// This also supports partial data for PATCH requests.
 function validateServiceData(data) {
   if (data.name !== undefined) {
     if (typeof data.name !== "string" || !data.name.trim()) {
@@ -53,8 +50,6 @@ function validateServiceData(data) {
 
   return null;
 }
-
-// Find a provider by ID
 async function findProvider(providerId) {
   return db.orm.public.ProviderProfile
     .where({ id: providerId })
@@ -62,7 +57,6 @@ async function findProvider(providerId) {
     .first();
 }
 
-// Find a service category by ID
 async function findCategory(categoryId) {
   return db.orm.public.ServiceCategory
     .where({ id: categoryId })
@@ -70,59 +64,46 @@ async function findCategory(categoryId) {
     .first();
 }
 
-// POST /api/providers/:providerId/services
-
 export async function createProviderService(providerId, userId, data) {
-  // 1. Check provider exists
   const provider = await findProvider(providerId);
-
   if (!provider) {
     return { status: "provider_not_found" };
   }
 
-  // 2. Check ownership
   if (provider.userId !== userId) {
     return { status: "forbidden" };
   }
 
-  // 3. Validate category ID
   if (
     typeof data.categoryId !== "string" ||
     !data.categoryId.trim()
   ) {
     return { status: "invalid_category" };
   }
-
-  // 4. Validate other fields
   const validationError = validateServiceData(data);
 
   if (validationError) {
     return { status: validationError };
   }
 
-  // 5. Require a service name
   if (typeof data.name !== "string" || !data.name.trim()) {
     return { status: "invalid_name" };
   }
 
-  // 6. Require a valid pricing type
   if (!allowedPricingTypes.includes(data.pricingType)) {
     return { status: "invalid_pricing_type" };
   }
 
-  // 7. Require a price for every pricing type
   if (data.price == null) {
     return { status: "invalid_price" };
   }
 
-  // 8. Check category exists
   const category = await findCategory(data.categoryId.trim());
 
   if (!category) {
     return { status: "category_not_found" };
   }
 
-  // 9. Create the service in PostgreSQL
   const newService = await db.orm.public.ProviderService.create({
     providerId,
     categoryId: data.categoryId.trim(),
@@ -138,17 +119,13 @@ export async function createProviderService(providerId, userId, data) {
   };
 }
 
-// GET /api/providers/:providerId/services
-
 export async function getProviderServices(providerId) {
-  // 1. Check provider exists
   const provider = await findProvider(providerId);
 
   if (!provider) {
     return { status: "provider_not_found" };
   }
 
-  // 2. Get all services for this provider
   const services = await db.orm.public.ProviderService
     .where({ providerId })
     .select(
@@ -169,27 +146,18 @@ export async function getProviderServices(providerId) {
     services,
   };
 }
-// PATCH /api/providers/:providerId/services/:serviceId
 
-export async function updateProviderService(
-  providerId,
-  serviceId,
-  userId,
-  updates,
-) {
-  // 1. Check provider exists
+export async function updateProviderService( providerId, serviceId, userId, updates,) {
   const provider = await findProvider(providerId);
 
   if (!provider) {
     return { status: "provider_not_found" };
   }
 
-  // 2. Check ownership
   if (provider.userId !== userId) {
     return { status: "forbidden" };
   }
 
-  // 3. Find the service belonging to this provider
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .select(
@@ -206,7 +174,6 @@ export async function updateProviderService(
     return { status: "service_not_found" };
   }
 
-  // 4. Only allow specific fields to be updated
   const safeUpdates = {};
 
   for (const field of editableFields) {
@@ -219,14 +186,12 @@ export async function updateProviderService(
     return { status: "invalid_input" };
   }
 
-  // 5. Validate updated values
   const validationError = validateServiceData(safeUpdates);
 
   if (validationError) {
     return { status: validationError };
   }
 
-  // 6. Check category if it is being changed
   if (safeUpdates.categoryId !== undefined) {
     if (
       typeof safeUpdates.categoryId !== "string" ||
@@ -244,7 +209,6 @@ export async function updateProviderService(
     }
   }
 
-  // 7. Price must always exist
   const finalPrice =
     safeUpdates.price !== undefined
       ? safeUpdates.price
@@ -254,7 +218,6 @@ export async function updateProviderService(
     return { status: "invalid_price" };
   }
 
-  // 8. Clean text values
   if (safeUpdates.name !== undefined) {
     safeUpdates.name = safeUpdates.name.trim();
   }
@@ -263,7 +226,6 @@ export async function updateProviderService(
     safeUpdates.description = safeUpdates.description.trim();
   }
 
-  // 9. Update the database record
   const updatedService = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .update(safeUpdates);
@@ -278,25 +240,17 @@ export async function updateProviderService(
   };
 }
 
-// DELETE /api/providers/:providerId/services/:serviceId
-export async function deleteProviderService(
-  providerId,
-  serviceId,
-  userId,
-) {
-  // 1. Check provider exists
+export async function deleteProviderService( providerId, serviceId, userId, ) {
   const provider = await findProvider(providerId);
 
   if (!provider) {
     return { status: "provider_not_found" };
   }
 
-  // 2. Check ownership
   if (provider.userId !== userId) {
     return { status: "forbidden" };
   }
 
-  // 3. Check service exists under this provider
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .select("id", "imageUrl")
@@ -305,13 +259,22 @@ export async function deleteProviderService(
   if (!service) {
     return { status: "service_not_found" };
   }
+  const existingBooking = await db.orm.public.Booking
+    .where({
+        providerServiceId: serviceId,
+    })
+    .select("id")
+    .first();
 
-  // 4. Delete the service
+  if (existingBooking) {
+    return {
+        status: "service_has_bookings",
+    };
+  }
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
   try {
-    // 5. Clean up the service photo if it exists
     await deleteProviderPhoto(service.imageUrl);
   } catch (error) {
     console.error("Deleted service photo cleanup error:", error);
@@ -324,4 +287,155 @@ export async function getServiceCategories() {
     .all();
 
   return categories;
+}
+export async function discoverServices({
+    page = 1,
+    limit = 6,
+    search,
+    location,
+    category,
+    minPrice,
+    maxPrice,
+    sort = "default",
+}) {
+    const offset = (page - 1) * limit;
+
+    let query = db.orm.public.ProviderService
+        .where({ isActive: true });
+
+    if (search) {
+        const matchingProviders = await db.orm.public.ProviderProfile
+            .where((p) => p.businessName.ilike(`%${search}%`))
+            .select("id")
+            .all();
+
+        const providerIds = matchingProviders.map(
+            (provider) => provider.id
+        );
+
+        if (providerIds.length > 0) {
+            query = query.where((s) => or(
+                s.name.ilike(`%${search}%`),
+                s.providerId.in(providerIds)
+            ));
+        } else {
+            query = query.where(
+                (s) => s.name.ilike(`%${search}%`)
+            );
+        }
+    }
+
+    if (location) {
+        const matchingProviders = await db.orm.public.ProviderProfile
+            .where({ location })
+            .select("id")
+            .all();
+
+        const providerIds = matchingProviders.map(
+            (provider) => provider.id
+        );
+
+        if (providerIds.length === 0) {
+            return {
+                services: [],
+                hasMore: false,
+            };
+        }
+
+        query = query.where(
+            (s) => s.providerId.in(providerIds)
+        );
+    }
+
+    if (category) {
+        const matchingCategory = await db.orm.public.ServiceCategory
+            .where({ name: category })
+            .select("id")
+            .first();
+
+        if (!matchingCategory) {
+            return {
+                services: [],
+                hasMore: false,
+            };
+        }
+
+        query = query.where({
+            categoryId: matchingCategory.id,
+        });
+    }
+
+    if (minPrice !== undefined) {
+        query = query.where(
+            (s) => s.price.gte(minPrice)
+        );
+    }
+
+    if (maxPrice !== undefined) {
+        query = query.where(
+            (s) => s.price.lte(maxPrice)
+        );
+    }
+
+    if (sort === "price-low") {
+        query = query.orderBy((s) => s.price.asc());
+    } else if (sort === "price-high") {
+        query = query.orderBy((s) => s.price.desc());
+    } else if (sort === "name") {
+        query = query.orderBy((s) => s.name.asc());
+    }
+
+    query = query.orderBy((s) => s.id.asc());
+
+    const services = await query
+        .select(
+            "id",
+            "providerId",
+            "categoryId",
+            "name",
+            "description",
+            "price",
+            "pricingType",
+            "imageUrl",
+            "isActive"
+        )
+        .offset(offset)
+        .limit(limit + 1)
+        .all();
+
+    const visibleServices = services.slice(0, limit);
+
+    const [providers, categories] = await Promise.all([
+        db.orm.public.ProviderProfile
+            .select(
+                "id",
+                "businessName",
+                "location",
+                "logoUrl"
+            )
+            .all(),
+
+        getServiceCategories(),
+    ]);
+    const providerMap = new Map(
+        providers.map((provider) => [
+            provider.id,
+            provider,
+        ])
+    );
+    const categoryMap = new Map(
+        categories.map((category) => [
+            category.id,
+            category.name,
+        ])
+    );
+    return {
+        services: visibleServices.map((service) => ({
+            ...service,
+            provider: providerMap.get(service.providerId),
+            categoryName: categoryMap.get(service.categoryId),
+        })),
+
+        hasMore: services.length > limit,
+    };
 }

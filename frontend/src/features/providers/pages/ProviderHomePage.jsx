@@ -337,7 +337,7 @@ export default function ProviderHomePage({
                         <Link to={profilePath}>
                             {provider
                                 ? "View my profile"
-                                : "Create my profile"}
+                                : "Complete your profile"}
 
                             <ArrowUpRight className="size-4" />
                         </Link>

@@ -1,5 +1,4 @@
 import { db } from "../../prisma/db.ts";
-import { and } from "@prisma/orm-postgres/orm-client";
 
 export async function findProviderById(id) {
   const provider = await db.orm.public.ProviderProfile.where({ id })
@@ -50,6 +49,58 @@ export async function createProviderProfile(userId, data) {
 });
   return { status: "success", provider: newProvider };
 }
+export async function initializeProviderProfile(userId) {
+    const existingProvider = await findProviderByUserId(userId);
+    if (existingProvider) {
+        return {
+            status: "success",
+            provider: existingProvider,
+        };
+    }
+    const user = await db.orm.public.User
+        .where({ id: userId })
+        .select("id", "name", "role")
+        .first();
+    
+    if (!user) {
+        return { status: "user_not_found" };
+    }
+
+    if (user.role !== "PROVIDER") {
+        return { status: "wrong_role" };
+    }
+
+    try {
+        const result = await createProviderProfile(userId, {
+            businessName: user.name?.trim() || "New provider",
+            location: "",
+            description: null,
+            websiteUrl: null,
+        });
+
+        if (result.status === "already_exists") {
+            const provider = await findProviderByUserId(userId);
+
+            if (provider) {
+                return {
+                    status: "success",
+                    provider,
+                };
+            }
+        }
+        return result;
+
+    } catch (error) {
+        const provider = await findProviderByUserId(userId);
+        if (provider) {
+            return {
+                status: "success",
+                provider,
+            };
+        }
+        throw error;
+    }
+}
 export async function updateProviderProfile(providerId, userId, data) {
   const provider = await db.orm.public.ProviderProfile.where({ id: providerId })
     .select("id", "userId")
@@ -82,64 +133,3 @@ export async function updateProviderProfile(providerId, userId, data) {
 // limit : how many data to fetch in one request.
 // all : fetch all data.
 // slice : to get the data from the array (0 to limit).
-export async function findProviders({ page = 1, limit = 10, location, search, category, minPrice, maxPrice }) {
-  const offset = (page - 1) * limit;
-  let query = db.orm.public.ProviderProfile;
-
-  if(location) {
-    query = query.where({ location });
-  }
-  if(search) {
-    query = query.where((p) => p.businessName.ilike(`%${search}%`));
-  }
-  let categoryId;
-  if(category) {
-    const matchingCategory = await db.orm.public.ServiceCategory
-      .where({ name: category })
-      .select("id")
-      .first();
-    if(!matchingCategory) {
-      return {
-        providers: [],
-        hasMore: false,
-      };
-    }
-    categoryId = matchingCategory.id;
-  }
-  if(categoryId !== undefined || minPrice !== undefined || maxPrice !== undefined) {
-    query = query.where((p) => p.services.some((service) => {
-      const conditions = [service.isActive.eq(true),];
-      if(categoryId !== undefined) {
-        conditions.push(service.categoryId.eq(categoryId));
-      }
-      if(minPrice !== undefined) {
-        conditions.push(service.price.gte(minPrice));
-      }
-      if(maxPrice !== undefined) {
-        conditions.push(service.price.lte(maxPrice));
-      }
-      return and(...conditions);
-    }));
-  }
-
-  const providers = await query
-  .select(
-    "id",
-    "businessName",
-    "description",
-    "location",
-    "websiteUrl",
-    "logoUrl",
-    "coverUrl",
-    "verified"
-  )
-  .orderBy((p) => p.id.asc())
-  .offset(offset)
-  .limit(limit + 1)
-  .all();
-
-  return {
-    providers: providers.slice(0, limit),
-    hasMore: providers.length > limit,
-  }
-}

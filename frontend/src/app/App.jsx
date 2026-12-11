@@ -175,7 +175,9 @@
 //         </Routes>
 //     );
 // }
-
+// Legal pages
+import PrivacyPolicyPage from "../features/legal/pages/PrivacyPolicyPage";
+import TermsOfServicePage from "../features/legal/pages/TermsOfServicePage";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -266,7 +268,9 @@ export default function App() {
             <Route path="/profile/signup" element={<SignUp />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
-
+            {/* Public legal pages */}
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route element={<GuestRoute />}>
                 <Route path="/get-started" element={<GetStarted />} />
             </Route>

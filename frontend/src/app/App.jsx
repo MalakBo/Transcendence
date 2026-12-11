@@ -291,10 +291,9 @@ export default function App() {
                         <Route path="/bookings" element={<BookingsPage />} />
                         <Route path="/send" element={<SendRequestButton />} />
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />
-
                         <Route path="/chat" element={<ChatPage />}>
-                            <Route path=":conversationId" element={<ConversationPage />} />
-                        </Route>
+                        <Route path=":conversationId" element={<ConversationPage />} />
+                    </Route>
                     </Route>
 
                     {/* Admin routes */}
@@ -307,6 +306,7 @@ export default function App() {
                         <Route path="/provider/home" element={<ProviderHomePage />} />
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
+                        <Route path="/organizer/:id" element={<OrganizerProfile isOwner={false} />} />
 
                         <Route
                             path="/bookings/request/:eventId"

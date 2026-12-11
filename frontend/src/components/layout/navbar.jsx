@@ -14,6 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { Logout } from "../../features/auth/components/Logout";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
+
 
 // Pages that change depending on the user's role
 const roleLinks = {
@@ -50,6 +52,15 @@ function useNavLinks() {
     profileLink: { label: "Profile", href: role.profile, icon: User },
   };
 }
+
+const links = [
+  { label: "Feed", href: "/", icon: Home },
+  { label: "Friends", href: "/friends", icon: Users },
+  { label: "Requests", href: "/bookings", icon: Inbox },
+  { label: "Conversations", href: "/conversations", icon: MessageSquare },
+];
+
+const profileLink = { label: "Profile", href: "/providers/me", icon: User };
 
 function Brand({ onClick }) {
   const { home } = useNavLinks();
@@ -185,6 +196,8 @@ export function Navbar() {
         <Brand />
         <div className="flex items-center gap-8">
           <DesktopLinks />
+          {/* NOTIFICATIONS added */}
+          <NotificationBell />
           <div className="hidden md:block">
             <ProfileMenu />
           </div>

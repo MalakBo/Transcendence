@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { getMyEvents, deleteEvent } from "../services/eventdetail.js"
-import { useNavigate } from "react-router-dom";
+import { getEventById, deleteEvent } from "../services/eventdetail.js";import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { CalendarDays, MapPin, Users, Wallet, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { EditEvent } from "../components/editEvent.jsx";
-// by basma
-import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 export function ViewEvent () {
     const { id } = useParams();
@@ -23,10 +21,16 @@ export function ViewEvent () {
     const [error, setError] = useState(null);
     const [selected, setSelected] = useState(0);
     const [editOpen, setEditOpen] = useState(false);
+
+
+    const isOwner =
+        isOrganizer &&
+        Boolean(user?.id) &&
+        eventDetail.organizerId === user.id;
     useEffect (() => {
         const loadEvents = async () => {
             try {
-                const Event = await getMyEvents(id);
+                const Event = await getEventById(id);
                 setEventDetail(Event);
             }
             catch (error) {
@@ -40,6 +44,7 @@ export function ViewEvent () {
     }, [id]);
 
     async function handleDelete() {
+        if (!isOwner) return;
         setLoading(true);
         setError(null);
 
@@ -69,66 +74,70 @@ export function ViewEvent () {
 
     return (
         <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
-            <main className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
-                {/* Main event content */}
-                <section className="rounded-2xl bg-white p-7 shadow-sm sm:p-10 lg:p-12">
+            <main className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
+
+                {/* Event card */}
+                <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+
                     {/* Page heading and actions */}
-                    <div className="mb-20 flex flex-wrap items-center justify-between gap-6">
+                    <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                         <div>
-                            <h1 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-4xl font-semibold">
+                            <h1 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-3xl font-semibold sm:text-4xl">
                                 Event Details
                             </h1>
-                            <p className="mt-3 pl-5 text-base text-muted-foreground">
+
+                            <p className="mt-2 pl-5 text-sm text-muted-foreground sm:text-base">
                                 Everything about this event in one place.
                             </p>
-                        </div>
-                        <div className="flex flex-wrap gap-3">
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        {/* Organizer actions */}
+                        {isOwner && (
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={handleDelete}
+                                    disabled={loading}
+                                    className="border-red-200 px-6 text-red-700 hover:bg-red-50 hover:text-red-700"
+                                >
+                                    {loading ? "Deleting..." : "Delete Event"}
+                                </Button>
 
-    {isOrganizer && user?.id === eventDetail.organizerId && (
-        <>
-            <Button
-                type="button"
-                variant="outline"
-                onClick={handleDelete}
-                disabled={loading}
-                className="border-red-200 px-6 text-red-700 hover:bg-red-50 hover:text-red-700"
-            >
-                {loading ? "Deleting..." : "Delete Event"}
-            </Button>
+                                <Button
+                                    type="button"
+                                    onClick={() => setEditOpen(true)}
+                                    className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
+                                >
+                                    Update Event
+                                </Button>
+                            </>
+                        )}
+                        {/* by basma  */}
+                        {isProvider && (
+                            <Button
+                                asChild
+                                className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
+                            >
+                                <Link to={`/bookings/request/${id}`}>
+                                        Send Booking Request
+                                </Link>
+                            </Button>
+                        )}
 
-            <Button
-                type="button"
-                onClick={() => setEditOpen(true)}
-                className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
-            >
-                Update Event
-            </Button>
-        </>
-    )}
-
-    {isProvider && (
-        <Button
-            asChild
-            className="bg-[#5D1C34] px-6 hover:bg-[#4a1629]"
-        >
-            <Link to={`/bookings/request/${id}`}>
-                Send Booking Request
-            </Link>
-        </Button>
-    )}
-
-</div>
+            </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
+                    {/* Gallery and event information */}
+                    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-9">
 
                         {/* Gallery */}
-                        <div>
-                            <div className="h-80 overflow-hidden rounded-2xl bg-[#f3e6dc] sm:h-[26rem]">
+                        <div className="min-w-0">
+                            <div className="aspect-[1.62] w-full overflow-hidden rounded-2xl bg-[#f3e6dc]">
                                 {images.length > 0 ? (
                                     <img
                                         src={images[selected]}
-                                        alt={eventDetail.title}
+                                        alt={eventDetail.title || "Event image"}
                                         className="h-full w-full object-cover"
                                     />
                                 ) : (
@@ -138,22 +147,23 @@ export function ViewEvent () {
                                 )}
                             </div>
 
+                            {/* Thumbnails */}
                             {images.length > 1 && (
-                                <div className="mt-5 grid grid-cols-4 gap-4 sm:grid-cols-5">
+                                <div className="mt-3 grid grid-cols-4 gap-3 sm:gap-4">
                                     {images.map((src, i) => (
                                         <button
                                             key={i}
                                             type="button"
                                             onClick={() => setSelected(i)}
-                                            className={`h-20 overflow-hidden rounded-xl ${
+                                            className={`aspect-[1.6] w-full overflow-hidden rounded-xl transition ${
                                                 i === selected
-                                                    ? "ring-2 ring-[#5D1C34]"
-                                                    : "border border-[#efe6dc]"
+                                                    ? "ring-2 ring-[#5D1C34] ring-offset-2"
+                                                    : "border border-[#efe6dc] hover:opacity-80"
                                             }`}
                                         >
                                             <img
                                                 src={src}
-                                                alt=""
+                                                alt={`Event image ${i + 1}`}
                                                 className="h-full w-full object-cover"
                                             />
                                         </button>
@@ -163,29 +173,36 @@ export function ViewEvent () {
                         </div>
 
                         {/* Event information */}
-                        <div className="flex flex-col justify-center">
-                            <div>
-                                <span className="inline-block rounded-full bg-[#f1dfe5] px-4 py-2 text-sm font-semibold text-[#5D1C34]">
-                                    {eventDetail.eventType}
-                                </span>
+                        <div className="min-w-0 self-start">
 
-                                <h2 className="mb-8 mt-5 font-serif text-4xl font-semibold leading-tight">
-                                    {eventDetail.title}
-                                </h2>
-                            </div>
+                            <span className="inline-block rounded-full bg-[#f1dfe5] px-4 py-1.5 text-sm font-semibold text-[#5D1C34]">
+                                {eventDetail.eventType}
+                            </span>
 
-                            <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
+                            <h2 className="mb-6 mt-4 break-words font-serif text-3xl font-semibold leading-tight sm:text-4xl">
+                                {eventDetail.title}
+                            </h2>
+
+                            {/* Event details grid */}
+                            <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
                                 {info.map(([Icon, label, value]) => (
-                                    <div key={label} className="flex items-start gap-4">
-                                        <div className="rounded-xl bg-[#faf6f1] p-3">
-                                            <Icon size={20} className="text-[#5D1C34]" />
+                                    <div
+                                        key={label}
+                                        className="flex min-w-0 items-start gap-3"
+                                    >
+                                        <div className="pt-0.5">
+                                            <Icon
+                                                size={18}
+                                                className="text-[#5D1C34]"
+                                            />
                                         </div>
 
                                         <div className="min-w-0">
-                                            <p className="mb-2 text-sm text-muted-foreground">
+                                            <p className="mb-1 text-sm text-muted-foreground">
                                                 {label}
                                             </p>
-                                            <p className="font-medium leading-6">
+
+                                            <p className="break-words font-medium leading-6">
                                                 {value}
                                             </p>
                                         </div>
@@ -196,17 +213,19 @@ export function ViewEvent () {
                     </div>
 
                     {/* Description */}
-                    <div className="mt-14 border-t border-[#efe6dc] pt-9">
+                    <div className="mt-8 border-t border-[#efe6dc] pt-6 sm:mt-8">
                         <h3 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-2xl font-semibold">
-                            About This Event
+                            Description
                         </h3>
 
-                        <p className="mt-5 max-w-5xl pl-5 text-base leading-8 text-muted-foreground">
+                        <p className="mt-4 pl-5 text-base leading-8 text-muted-foreground">
                             {eventDetail.description || "No description provided."}
                         </p>
                     </div>
                 </section>
-                {isOrganizer && user?.id === eventDetail.organizerId && (
+
+                {/* Update event dialog */}
+                {isOwner && (
                 <Dialog open={editOpen} onOpenChange={setEditOpen}>
                     <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                         <DialogHeader>
@@ -215,7 +234,6 @@ export function ViewEvent () {
                             </DialogTitle>
                         </DialogHeader>
 
-                        {/* We'll put the update form here */}
                         <EditEvent
                             eventDetail={eventDetail}
                             onClose={() => setEditOpen(false)}
@@ -224,8 +242,8 @@ export function ViewEvent () {
                     </DialogContent>
                 </Dialog>
                 )}
+
             </main>
         </div>
     );
-
 }

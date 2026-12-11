@@ -28,6 +28,10 @@
       "model": "Message",
       "namespace": "public"
     },
+    "Notification": {
+      "model": "Notification",
+      "namespace": "public"
+    },
     "ProviderAvailability": {
       "model": "ProviderAvailability",
       "namespace": "public"
@@ -154,6 +158,23 @@
               }
             ]
           },
+          "NotificationAction": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CREATED",
+                "value": "CREATED"
+              },
+              {
+                "name": "UPDATED",
+                "value": "UPDATED"
+              },
+              {
+                "name": "DELETED",
+                "value": "DELETED"
+              }
+            ]
+          },
           "PricingType": {
             "codecId": "pg/text@1",
             "members": [
@@ -189,6 +210,59 @@
               {
                 "name": "ADMIN",
                 "value": "ADMIN"
+              }
+            ]
+          },
+          "ServiceCategoryType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PHOTOGRAPHY",
+                "value": "Photography"
+              },
+              {
+                "name": "VIDEOGRAPHY",
+                "value": "Videography"
+              },
+              {
+                "name": "CATERING",
+                "value": "Catering"
+              },
+              {
+                "name": "DECORATION",
+                "value": "Decoration"
+              },
+              {
+                "name": "MUSIC_DJ",
+                "value": "Music & DJ"
+              },
+              {
+                "name": "VENUE",
+                "value": "Venue"
+              },
+              {
+                "name": "BEAUTY_MAKEUP",
+                "value": "Beauty & Makeup"
+              },
+              {
+                "name": "EVENT_PLANNING",
+                "value": "Event planning"
+              },
+              {
+                "name": "TRANSPORTATION",
+                "value": "Transportation"
+              },
+              {
+                "name": "CAKE_PASTRY",
+                "value": "Cake & Pastry"
+              },
+              {
+                "name": "ENTERTAINMENT",
+                "value": "Entertainment"
+              },
+              {
+                "name": "OTHER",
+                "value": "Other"
               }
             ]
           }
@@ -962,6 +1036,130 @@
               "table": "Message"
             }
           },
+          "Notification": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "NotificationAction",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "entityId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "entityType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isRead": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recipientId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "recipient": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "recipientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorId": {
+                  "column": "actorId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "entityId": {
+                  "column": "entityId"
+                },
+                "entityType": {
+                  "column": "entityType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isRead": {
+                  "column": "isRead"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "recipientId": {
+                  "column": "recipientId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Notification"
+            }
+          },
           "ProviderAvailability": {
             "fields": {
               "createdAt": {
@@ -1682,6 +1880,12 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ServiceCategoryType",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "updatedAt": {
@@ -1915,6 +2119,21 @@
                 },
                 "to": {
                   "model": "Friendship",
+                  "namespace": "public"
+                }
+              },
+              "receivedNotifications": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipientId"
+                  ]
+                },
+                "to": {
+                  "model": "Notification",
                   "namespace": "public"
                 }
               },
@@ -2706,6 +2925,129 @@
               },
               "uniques": []
             },
+            "Notification": {
+              "checks": [
+                {
+                  "expression": "\"action\" IN ('CREATED', 'UPDATED', 'DELETED')",
+                  "name": "Notification_action_check_8b03a5b8",
+                  "prefix": "Notification_action_check"
+                }
+              ],
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "NotificationAction",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "entityId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "entityType": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "isRead": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "recipientId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "recipientId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Notification"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "recipientId",
+                    "createdAt"
+                  ],
+                  "name": "Notification_recipientId_createdAt_idx_4cb575bd",
+                  "prefix": "Notification_recipientId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recipientId"
+                  ],
+                  "name": "Notification_recipientId_idx_c9527cf8",
+                  "prefix": "Notification_recipientId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recipientId",
+                    "isRead"
+                  ],
+                  "name": "Notification_recipientId_isRead_idx_5f19de55",
+                  "prefix": "Notification_recipientId_isRead_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "ProviderAvailability": {
               "checks": [
                 {
@@ -3240,6 +3582,13 @@
               ]
             },
             "ServiceCategory": {
+              "checks": [
+                {
+                  "expression": "\"name\" IN ('Photography', 'Videography', 'Catering', 'Decoration', 'Music & DJ', 'Venue', 'Beauty & Makeup', 'Event planning', 'Transportation', 'Cake & Pastry', 'Entertainment', 'Other')",
+                  "name": "ServiceCategory_name_check_a7c52071",
+                  "prefix": "ServiceCategory_name_check"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -3268,7 +3617,13 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ServiceCategoryType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -3449,6 +3804,14 @@
                 "ACCEPTED"
               ]
             },
+            "NotificationAction": {
+              "kind": "valueSet",
+              "values": [
+                "CREATED",
+                "UPDATED",
+                "DELETED"
+              ]
+            },
             "PricingType": {
               "kind": "valueSet",
               "values": [
@@ -3465,6 +3828,23 @@
                 "PROVIDER",
                 "ADMIN"
               ]
+            },
+            "ServiceCategoryType": {
+              "kind": "valueSet",
+              "values": [
+                "Photography",
+                "Videography",
+                "Catering",
+                "Decoration",
+                "Music & DJ",
+                "Venue",
+                "Beauty & Makeup",
+                "Event planning",
+                "Transportation",
+                "Cake & Pastry",
+                "Entertainment",
+                "Other"
+              ]
             }
           }
         },
@@ -3472,10 +3852,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "46ffcead4e9971b7d2fc0156ade672471858a9c9846bfbd87e2310f0fae68ec0"
+    "storageHash": "33192917920e56c29774e82c78b3254dbd62cb7d0eedc05abf471daeb48a4141"
   },
   "execution": {
-    "executionHash": "2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7",
+    "executionHash": "79144561107c62429e482ffc653b6f0d9991abbec2eeb9ae05c4bf07cf83f801",
     "mutations": {
       "defaults": [
         {
@@ -3615,6 +3995,17 @@
           },
           "ref": {
             "entry": "Message",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Notification",
             "field": "id",
             "namespace": "public"
           }

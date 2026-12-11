@@ -34,8 +34,7 @@ export const getEvent = async (req, res) => {
 export const getEventById = async (req, res) => {
     try
     {
-        // by basma
-        const getedEventById = await getEventByIdService(req.user.id, req.params.id, req.user.role);
+        const getedEventById = await getEventByIdService(req.params.id);
         if (!getedEventById) throw new Error("Not found");
         res.status(200).json(getedEventById);
     }

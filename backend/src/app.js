@@ -4,7 +4,6 @@ import "temporal-polyfill/full/global";
 // by basma
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
-// Think of app as the central object that organizes your backend's HTTP behavior.
 import authRoutes from "./modules/auth/auth.routes.js";
 import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
@@ -17,6 +16,9 @@ import eventRoutes from "./modules/events/event.routes.js";
 // chat
 import chatRoutes from "./modules/chat/chat.routes.js";
 
+// notification
+import notificationRoutes from "./modules/notifications/notification.routes.js";
+
 // pesence status
 import Presenceroutes from "./modules/presence/presence.routes.js";
 
@@ -26,6 +28,8 @@ import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 import reviewRoutes from "./modules/reviews/review.routes.js";
 // admin
 import adminRoutes from "./modules/admin/admin.routes.js";
+import notFoundMiddleware from "./middleware/notFound.middleware.js";
+import errorMiddleware from "./middleware/error.middleware.js";
 const app = express();
 
 // Middleware
@@ -33,7 +37,7 @@ app.use(cors({
   origin: "https://localhost:5173",
   credentials: true
 }));
-// thats what enables express to parse incoming JSON into req.body
+
 app.use(cookieParser());
 app.use(express.json());
 // Serve public provider photos
@@ -83,7 +87,13 @@ app.use("/api/providers", providerRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/api/admin", adminRoutes);
 
+
+//Notificatons
+app.use("/api/notifications", notificationRoutes);
 // Reviews routes
 app.use("/api/reviews", reviewRoutes);
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
 
 export default app;

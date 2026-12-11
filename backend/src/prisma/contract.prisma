@@ -49,6 +49,29 @@ enum FriendshipStatus {
   ACCEPTED
 }
 
+enum NotificationAction {
+  CREATED
+  UPDATED
+  DELETED
+}
+
+enum ServiceCategoryType {
+  @@type("pg/text@1")
+
+  PHOTOGRAPHY    = "Photography"
+  VIDEOGRAPHY    = "Videography"
+  CATERING       = "Catering"
+  DECORATION     = "Decoration"
+  MUSIC_DJ       = "Music & DJ"
+  VENUE          = "Venue"
+  BEAUTY_MAKEUP  = "Beauty & Makeup"
+  EVENT_PLANNING = "Event planning"
+  TRANSPORTATION = "Transportation"
+  CAKE_PASTRY    = "Cake & Pastry"
+  ENTERTAINMENT  = "Entertainment"
+  OTHER          = "Other"
+}
+
 // ======================================================
 // USERS
 // ======================================================
@@ -72,12 +95,15 @@ model User {
   updatedAt temporal.updatedAt()
 
   // Relations
-  providerProfile        ProviderProfile?
-  events                 Event[]
-  messages               Message[]
-  organizerReviews       Review[]             @relation("OrganizerReviews")
-  sentFriendRequests     Friendship[]         @relation("SentFriendRequests")
-  receivedFriendRequests Friendship[]         @relation("ReceivedFriendRequests")
+  providerProfile  ProviderProfile?
+  events           Event[]
+  messages         Message[]
+  organizerReviews Review[] @relation("OrganizerReviews")
+  sentFriendRequests      Friendship[] @relation("SentFriendRequests")
+  receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
+
+  // notifications
+  receivedNotifications Notification[]
 }
 
 // ======================================================
@@ -126,7 +152,7 @@ model ProviderPortfolioPhoto {
 // ======================================================
 model ServiceCategory {
   id                    String                 @id @default(uuid())
-  name                  String                 @unique
+  name                  ServiceCategoryType                 @unique
   description           String?
   iconUrl               String?
 
@@ -353,4 +379,26 @@ model Friendship {
   @@unique([senderId, receiverId])
   @@index([receiverId, status])
   @@index([senderId, status])
+}
+
+
+model Notification {
+  id String @id @default(uuid())
+
+  recipientId String
+  recipient   User
+    @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  actorId    String
+  action     NotificationAction
+  entityType String
+  entityId   String
+  message    String
+
+  isRead Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([recipientId, isRead])
+  @@index([recipientId, createdAt])
 }

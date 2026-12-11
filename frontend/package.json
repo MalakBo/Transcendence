@@ -10,9 +10,11 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
+    "@radix-ui/react-slot": "^1.5.1",
     "@shadcn/react": "^0.3.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "cookie": "^2.0.2",
     "cookie": "^2.0.2",
     "embla-carousel-react": "^8.6.0",
     "js-cookie": "^3.0.8",

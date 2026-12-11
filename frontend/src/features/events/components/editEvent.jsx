@@ -1,14 +1,11 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { PatchEvent } from "../services/updateEvent.js";
-import { useParams } from "react-router-dom";
 
+import { useState } from "react";
+import { PatchEvent } from "../services/updateEvent.js";
 
 export function EditEvent({ eventDetail, onClose, onUpdated }) {
-    const { id } = useParams();
-    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+
     const [eventInfo, setEventInfo] = useState({
         title: eventDetail.title || "",
         eventType: eventDetail.eventType || "",
@@ -16,56 +13,70 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
             ? eventDetail.eventDate.slice(0, 10)
             : "",
         location: eventDetail.location || "",
-        guestCount: eventDetail.guestCount || "",
-        budget: eventDetail.budget || "",
-        description: eventDetail.description || ""
+        guestCount: eventDetail.guestCount ?? "",
+        budget: eventDetail.budget ?? "",
+        description: eventDetail.description || "",
+        services: eventDetail.services || []
     });
 
-    async function handleSubmet(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
-       try {
+
+        try {
             await PatchEvent(eventInfo, eventDetail.id);
-            onUpdated({ ...eventDetail, ...eventInfo });
+
+            onUpdated({
+                ...eventDetail,
+                ...eventInfo
+            });
+
             onClose();
-        }
-        catch(error) {
+        } catch (error) {
             setError(error.message);
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     }
-    return (
-        <form onSubmit={handleSubmet} className="space-y-5">
 
+    return (
+        <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Event Title */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Event Title
                 </label>
+
                 <input
                     type="text"
                     placeholder="Enter event title"
-                    value={eventInfo.title || ""}
-                    onChange={(event) => setEventInfo({
-                        ...eventInfo,
-                        title: event.target.value
-                    })}
+                    value={eventInfo.title}
+                    onChange={(event) =>
+                        setEventInfo({
+                            ...eventInfo,
+                            title: event.target.value
+                        })
+                    }
                     className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
 
+            {/* Event Type */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Event Type
                 </label>
+
                 <select
-                    value={eventInfo.eventType || ""}
-                    onChange={(event) => setEventInfo({
-                        ...eventInfo,
-                        eventType: event.target.value
-                    })}
+                    value={eventInfo.eventType}
+                    onChange={(event) =>
+                        setEventInfo({
+                            ...eventInfo,
+                            eventType: event.target.value
+                        })
+                    }
                     className="w-full rounded-lg border border-[#e7d9cc] bg-white p-3 outline-none focus:border-[#5D1C34]"
                 >
                     <option value="">Select event type</option>
@@ -76,36 +87,46 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                 </select>
             </div>
 
+            {/* Event Date */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Event Date
                 </label>
+
                 <input
                     type="date"
-                    value={eventInfo.eventDate || ""}
-                    onChange={(event) => setEventInfo({
-                        ...eventInfo,
-                        eventDate: event.target.value
-                    })}
+                    value={eventInfo.eventDate}
+                    onChange={(event) =>
+                        setEventInfo({
+                            ...eventInfo,
+                            eventDate: event.target.value
+                        })
+                    }
                     className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
 
+            {/* Location */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Location
                 </label>
+
                 <input
                     type="text"
                     placeholder="Enter location"
-                    value={eventInfo.location || ""}
-                    onChange={(event) => setEventInfo({
-                        ...eventInfo,
-                        location: event.target.value
-                    })}
+                    value={eventInfo.location}
+                    onChange={(event) =>
+                        setEventInfo({
+                            ...eventInfo,
+                            location: event.target.value
+                        })
+                    }
                     className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
+
+            {/* Services */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Services
@@ -127,10 +148,10 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                         >
                             <input
                                 type="checkbox"
-                                checked={(eventInfo.services || []).includes(service)}
+                                checked={eventInfo.services.includes(service)}
                                 onChange={(event) => {
                                     const services = event.target.checked
-                                        ? [...(eventInfo.services || []), service]
+                                        ? [...eventInfo.services, service]
                                         : eventInfo.services.filter(
                                             (item) => item !== service
                                         );
@@ -148,54 +169,71 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     ))}
                 </div>
             </div>
+
+            {/* Guest Count and Budget */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                     <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                         Guest Count
                     </label>
+
                     <input
                         type="number"
-                        value={eventInfo.guestCount || ""}
-                        onChange={(event) => setEventInfo({
-                            ...eventInfo,
-                            guestCount: event.target.value
-                        })}
+                        value={eventInfo.guestCount}
+                        onChange={(event) =>
+                            setEventInfo({
+                                ...eventInfo,
+                                guestCount: event.target.value
+                            })
+                        }
                         className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                     />
                 </div>
+
                 <div>
                     <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                         Budget (MAD)
                     </label>
+
                     <input
                         type="number"
-                        value={eventInfo.budget || ""}
-                        onChange={(event) => setEventInfo({
-                            ...eventInfo,
-                            budget: event.target.value
-                        })}
+                        value={eventInfo.budget}
+                        onChange={(event) =>
+                            setEventInfo({
+                                ...eventInfo,
+                                budget: event.target.value
+                            })
+                        }
                         className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                     />
                 </div>
             </div>
+
+            {/* Description */}
             <div>
                 <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
                     Description
                 </label>
+
                 <textarea
                     placeholder="Describe your event"
                     rows={4}
-                    value={eventInfo.description || ""}
-                    onChange={(event) => setEventInfo({
-                        ...eventInfo,
-                        description: event.target.value
-                    })}
+                    value={eventInfo.description}
+                    onChange={(event) =>
+                        setEventInfo({
+                            ...eventInfo,
+                            description: event.target.value
+                        })
+                    }
                     className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
+
             {error && (
                 <p className="text-sm text-red-600">{error}</p>
             )}
+
+            {/* Actions */}
             <div className="flex justify-end gap-3 border-t border-[#efe6dc] pt-5">
                 <button
                     type="button"
@@ -204,6 +242,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                 >
                     Cancel
                 </button>
+
                 <button
                     type="submit"
                     disabled={loading}
@@ -214,5 +253,4 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
             </div>
         </form>
     );
-
 }

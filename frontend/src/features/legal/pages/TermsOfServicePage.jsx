@@ -83,18 +83,10 @@ const sections = [
         ]
     },
     {
-        id: "reviews",
-        title: "Reviews and Ratings",
-        paragraphs: [
-            "Reviews and ratings must reflect genuine experiences and be submitted honestly and respectfully.",
-            "False reviews, manipulated ratings, personal attacks and misleading feedback are prohibited."
-        ]
-    },
-    {
         id: "content",
         title: "User-Generated Content",
         paragraphs: [
-            "Users are responsible for the descriptions, messages, images, reviews and other content they submit.",
+            "Users are responsible for the descriptions, messages, images and other content they submit.",
             "Users must have the necessary permission to upload or share content belonging to other individuals or organizations.",
             "By submitting content, users permit the platform to store and display that content as necessary to provide its functionality."
         ]

@@ -24,8 +24,6 @@ import Presenceroutes from "./modules/presence/presence.routes.js";
 
 // photos
 import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
-// reviews
-import reviewRoutes from "./modules/reviews/review.routes.js";
 // admin
 import adminRoutes from "./modules/admin/admin.routes.js";
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
@@ -90,8 +88,6 @@ app.use("/api/admin", adminRoutes);
 
 //Notificatons
 app.use("/api/notifications", notificationRoutes);
-// Reviews routes
-app.use("/api/reviews", reviewRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

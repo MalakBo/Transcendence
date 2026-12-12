@@ -13,7 +13,6 @@ import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderPhotoDialog from "../components/ProviderPhotoDialog";
 import ProviderServices from "../components/ProviderServices";
 import ProviderPortfolio from "../components/ProviderPortfolio";
-import ProviderReviews from "../components/ProviderReviews";
 
 import "../components/provider-dialogs.css";
 
@@ -362,7 +361,6 @@ function ProviderDetail({ id }) {
                         </section>
 
                         <ProviderPortfolio key={provider.id} providerId={provider.id} isOwner={isOwner}/>
-                        <ProviderReviews key={`reviews-${provider.id}`} providerId={provider.id}/>
 
                         {isOwner && dialog?.type === "profile" && (
                             <Dialog open onOpenChange={handleDialogChange}>

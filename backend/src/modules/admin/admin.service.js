@@ -239,7 +239,6 @@ export const deleteUser = async (id, adminId) => {
         orm.Event.where({ organizerId: id }).first(),
         orm.ProviderProfile.where({ userId: id }).first(),
         orm.Message.where({ senderId: id }).first(),
-        orm.Review.where({ organizerId: id }).first(),
         orm.Conversation.where({ userLowId: id }).first(),
         orm.Conversation.where({ userHighId: id }).first(),
         orm.Friendship.where({ senderId: id }).first(),

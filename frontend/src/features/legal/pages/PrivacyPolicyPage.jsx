@@ -71,14 +71,6 @@ const sections = [
         ]
     },
     {
-        id: "reviews",
-        title: "Reviews and Ratings",
-        paragraphs: [
-            "When users submit reviews, the platform processes ratings, written feedback and information linking the review to the relevant users or booking.",
-            "Reviews may be displayed to authorized users to help them evaluate service providers and make informed decisions."
-        ]
-    },
-    {
         id: "authentication",
         title: "Cookies and Authentication",
         paragraphs: [

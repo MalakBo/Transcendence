@@ -4,10 +4,12 @@ import { Server } from "socket.io";
 import app from "./app.js";
 import { connectDB } from "./modules/auth/auth.config.db.js";
 import { seedAdmin } from "./modules/profiles/seedAdmin.js";
+import { seedCategories } from "./modules/providers/seedCategories.js";
 import { registerPresence } from "./modules/presence/presence.socket.js";
 import { registerChat } from "./modules/chat/chat.socket.js";
 import { registerNotifications } from "./modules/notifications/notification.socket.js";
 import { initializeStorage } from "./config/storage.js";
+
 
 const PORT = process.env.PORT || 3000;
 
@@ -32,6 +34,8 @@ const start = async () => {
     await connectDB();
 
     await seedAdmin();
+
+    await seedCategories();
 
     httpServer.listen(PORT, () => {
       console.log(`EventMatch API running on http://localhost:${PORT}`);

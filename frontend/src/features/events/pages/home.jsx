@@ -4,7 +4,7 @@ import { CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, ArrowDownL
     TrendingUp, CheckCircle2, Lightbulb, Trophy,
     } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
-import { getMyEvents } from "../services/eventService.js";
+import { getMyEvents, getProfile } from "../services/eventService.js";
 import { getBookings } from "../../bookings/services/bookingServices.js";
 // TODO providers: set your real service file and function, then uncomment
 // import { getProviders } from "../../providers/services/providerServices.js";
@@ -15,14 +15,16 @@ export function OrganizerHome() {
 
     const [events, setEvents] = useState([]);
     const [bookings, setBookings] = useState([]);
-    const [providers, setProviders] = useState([]);
+    const [services, setServices] = useState([]);
+    const [coverImageUrl, setCoverImageUrl] = useState(null);
 
     useEffect(() => {
         async function load() {
             try { setEvents(await getMyEvents()); } catch { setEvents([]); }
             try { setBookings((await getBookings()).bookings); } catch { setBookings([]); }
-            // TODO providers: uncomment once the import above is right
-            // try { setProviders((await getProviders()).slice(0, 4)); } catch { setProviders([]); }
+            try { const profile = await getProfile();
+                    setCoverImageUrl(profile.coverImageUrl);
+            } catch { setCoverImageUrl(null); }
         }
         load();
     }, []);
@@ -82,20 +84,38 @@ export function OrganizerHome() {
     const Divider = () => <hr className="my-10 border-t border-dashed border-[#e0d3c7]" />;
 
     return (
-        <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
+        <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
             <main className="!block mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 
                 {/* Welcome banner */}
-                <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#5D1C34] to-[#2a0d18] p-8 text-white sm:p-12">
-                    <p className="text-lg">Welcome back,</p>
-                    <h1 className="mt-1 font-serif text-4xl font-semibold">{name}</h1>
-                    <p className="mt-3 max-w-md text-sm text-white/80">
-                        Plan your events, find the right providers, and manage every booking in one place.
-                    </p>
-                    <button type="button" onClick={() => navigate("/organizer/me")}
-                        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#5D1C34] hover:bg-[#faf6f1]">
-                        View my profile <ArrowUpRight size={16} />
-                    </button>
+                <section
+                    className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#5D1C34] to-[#2a0d18] p-8 text-white sm:p-12"
+                >
+                    {coverImageUrl && (
+                        <>
+                            <img
+                                src={coverImageUrl}
+                                alt=""
+                                className="absolute inset-0 z-0 h-full w-full object-cover"/>
+                            <div className="absolute inset-0 z-0 bg-black/50" />
+                        </>
+                    )}
+                    <div className="relative z-10">
+                        <p className="text-lg">Welcome back,</p>
+                        <h1 className="mt-1 font-serif text-4xl font-semibold">
+                            {name}
+                        </h1>
+                        <p className="mt-3 max-w-md text-sm text-white/80">
+                            Plan your events, find the right providers, and manage every booking in one place.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/organizer/me")}
+                            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#5D1C34] hover:bg-[#faf6f1]">
+                            View my profile
+                            <ArrowUpRight size={16} />
+                        </button>
+                    </div>
                 </section>
 
                 {/* Events overview */}
@@ -128,25 +148,48 @@ export function OrganizerHome() {
 
                 <Divider />
 
-                {/* Discover providers */}
+                
+                {/* Discover Services */}
                 <section>
                     <div className="flex flex-wrap items-start justify-between gap-4">
-                        <Heading title="Discover Providers" subtitle="Find photographers, caterers, decorators and more for your events." />
-                        <button type="button" onClick={() => navigate("/providers")}
+                        <Heading
+                            title="Discover Services"
+                            subtitle="Explore services offered by providers for your events."/>
+                        <button
+                            type="button"
+                            onClick={() => navigate("/providers")}
                             className="flex items-center gap-1 text-sm font-medium text-[#5D1C34] hover:underline">
                             View all providers <ArrowRight size={16} />
                         </button>
                     </div>
-                    {providers.length === 0 ? (
-                        <Empty icon={Users} title="No providers yet" text="Recommended providers will appear here." />
-                    ) : (
-                        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                            {providers.map((p) => (
-                                <button key={p.id} type="button" onClick={() => navigate(`/providers/${p.id}`)}
-                                    className="rounded-xl bg-white p-4 text-left shadow-sm transition hover:bg-[#f1dfe5]">
-                                    <h3 className="font-serif text-base font-semibold">{p.name}</h3>
-                                    <p className="mt-1 text-sm text-muted-foreground">{p.category}</p>
-                                </button>
+                    {services.length === 0 ? (
+                        <Empty
+                            icon={Users}
+                            title="No services available yet"
+                            text="Provider services will appear here."/>
+                        ) : (
+                        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {services.slice(0, 6).map((service) => (
+                                <div
+                                    key={service.id}
+                                    className="rounded-xl bg-white p-5 shadow-sm transition hover:bg-[#f1dfe5]">
+                                    <h3 className="font-serif text-lg font-semibold">
+                                        {service.name || service.title || "Unnamed Service"}
+                                    </h3>
+                                    <p className="mt-2 text-sm text-muted-foreground">
+                                        {service.category || service.type || "Service"}
+                                    </p>
+                                    {service.description && (
+                                        <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">
+                                            {service.description}
+                                        </p>
+                                    )}
+                                    {service.price != null && (
+                                        <p className="mt-3 font-medium text-[#5D1C34]">
+                                            {Number(service.price).toLocaleString()} MAD
+                                        </p>
+                                    )}
+                                </div>
                             ))}
                         </div>
                     )}

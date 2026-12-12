@@ -28,10 +28,11 @@ export const getEventService = async () => {
     return getedEvent;
 }
 
+
 export const getEventByIdService = async (eventId) => {
     const event = db.orm.public.Event;
     const getedEventById = await event.where({
-        id : eventId
+        id : eventId,
     }).first();
     return getedEventById;
 }
@@ -61,7 +62,9 @@ export const updatedEventService = async (userId, eventId, data) => {
     const newImages = data.images || [];
     const updatedData = {
         ...data,
-        images: [...(existingEvent.images || []), ...newImages]
+        images: newImages.length > 0
+            ? newImages
+            : (existingEvent.images || [])
     };
     await event.where({id: eventId, organizerId: userId}).update(updatedData);
     await notifyFriends(
@@ -72,7 +75,7 @@ export const updatedEventService = async (userId, eventId, data) => {
         `Event updated: ${existingEvent.title}`
     );
     return "The event has been updated successfully.";
-};
+}
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;
@@ -85,3 +88,46 @@ export const deletedEeventSErvice = async (userId, eventId) => {
     }
     return (deletedEvent);
 }
+
+export const updateEventImageService = async (userId, eventId, index, action, imageUrl
+) => {
+    const event = db.orm.public.Event;
+    const existingEvent = await event.where({
+        id: eventId,
+        organizerId: userId
+    }).first();
+    if (!existingEvent)
+        throw new Error("Event not found");
+    if (!Number.isInteger(index) || index < 0 || index >= 5)
+        throw new Error("Invalid photo position");
+    // Always maintain five positions.
+    const images = Array.from(
+        { length: 5 },
+        (_, i) => existingEvent.images?.[i] || ""
+    );
+    if (action === "delete") {
+        if (!images[index]) 
+            throw new Error("There is no photo in this position");
+        images[index] = "";
+    }
+    else if (action === "add") {
+        if (!imageUrl)
+            throw new Error("Please select an image");
+        if (images[index])
+            throw new Error("This position already contains an image");
+        if (images.filter(Boolean).length >= 5)
+            throw new Error("Maximum 5 photos allowed");
+        images[index] = imageUrl;
+    }
+    else
+        throw new Error("Invalid image action");
+    await event.where({
+        id: eventId,
+        organizerId: userId
+    }).update({ images });
+
+    return await event.where({
+        id: eventId,
+        organizerId: userId
+    }).first();
+};

@@ -1,4 +1,5 @@
 
+import { messages } from "../chat/chat.controller.js";
 import { createProviderService, getProviderServices, updateProviderService, deleteProviderService, getServiceCategories, discoverServices, } from "./providerService.service.js";
 
 // CREATE PROVIDER SERVICE
@@ -345,6 +346,27 @@ export async function getCategories(req, res) {
 
 export async function getDiscoverServices(req, res) {
     try {
+        const allowedParams = [
+          "page",
+          "limit",
+          "search",
+          "location",
+          "category",
+          "sort",
+          "minPrice",
+          "maxPrice",
+        ];
+
+        for(const param of allowedParams) {
+          if (req.query[param] !== undefined && typeof req.query[param] !== "string")
+          {
+            return res.status(400).json({
+              success: false,
+              message: `Invalid ${param} parameter.`,
+            });
+          }
+        }
+        
         const page = Number(req.query.page ?? 1);
         const limit = Number(req.query.limit ?? 6);
 

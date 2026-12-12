@@ -274,7 +274,7 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
       };
   }
   // After the delete the title is gone So i had to save it
-  const existing = await Services.where({providerId: userId, id: serviceId}).first();
+  //const existing = await Services.where({providerId: userId, id: serviceId}).first();
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
@@ -305,6 +305,9 @@ export async function getServiceCategories() {
 
   return categories;
 }
+function escapeLikePattern(value) {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
 export async function discoverServices({
     page = 1,
     limit = 6,
@@ -321,8 +324,9 @@ export async function discoverServices({
         .where({ isActive: true });
 
     if (search) {
+        const searchPattern = `%${escapeLikePattern(search)}%`;
         const matchingProviders = await db.orm.public.ProviderProfile
-            .where((p) => p.businessName.ilike(`%${search}%`))
+            .where((p) => p.businessName.ilike(searchPattern))
             .select("id")
             .all();
 
@@ -332,19 +336,20 @@ export async function discoverServices({
 
         if (providerIds.length > 0) {
             query = query.where((s) => or(
-                s.name.ilike(`%${search}%`),
+                s.name.ilike(searchPattern),
                 s.providerId.in(providerIds)
             ));
         } else {
             query = query.where(
-                (s) => s.name.ilike(`%${search}%`)
+                (s) => s.name.ilike(searchPattern)
             );
         }
     }
 
     if (location) {
+        const locationPattern = `%${escapeLikePattern(location)}%`;
         const matchingProviders = await db.orm.public.ProviderProfile
-            .where({ location })
+            .where((p) => p.location.ilike(locationPattern))
             .select("id")
             .all();
 
@@ -422,8 +427,24 @@ export async function discoverServices({
 
     const visibleServices = services.slice(0, limit);
 
+    if(visibleServices.length === 0) {
+      return {
+        services: [],
+        hasMore: false,
+      };
+    }
+    
+    const providerIds = [
+      ...new Set(visibleServices.map((service) => service.providerId)),
+    ];
+
+    const categoryIds = [
+      ...new Set(visibleServices.map((service) => service.categoryId)),
+    ];
+
     const [providers, categories] = await Promise.all([
         db.orm.public.ProviderProfile
+            .where((p) => p.id.in(providerIds))
             .select(
                 "id",
                 "businessName",
@@ -431,8 +452,10 @@ export async function discoverServices({
                 "logoUrl"
             )
             .all(),
-
-        getServiceCategories(),
+        db.orm.public.ServiceCategory
+            .where((c) => c.id.in(categoryIds))
+            .select("id", "name")
+            .all(),
     ]);
     const providerMap = new Map(
         providers.map((provider) => [

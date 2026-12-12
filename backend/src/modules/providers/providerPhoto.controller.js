@@ -50,6 +50,12 @@ export async function uploadProviderPhoto(req, res) {
     let databaseUpdated = false;
 
     try {
+        if(!req.file?.buffer) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select an image",
+            });
+        }
         const provider = req.photoProvider;
         const field = req.photoField;
         const oldPhotoUrl = provider[field] ?? null;

@@ -18,7 +18,6 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
 
     const [formData, setFormData] = useState({
         name: profileInfo.name || "",
-        phone: profileInfo.phone || "",
         location: profileInfo.location || "",
         description: profileInfo.description || ""
     });
@@ -30,7 +29,6 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
     useEffect(() => {
         const initialData = {
             name: profileInfo.name || "",
-            phone: profileInfo.phone || "",
             location: profileInfo.location || "",
             description: profileInfo.description || ""
         };
@@ -113,20 +111,6 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
                                 placeholder="Enter your full name"
                             />
                         </div>
-
-                        {/* Phone */}
-                        <div className="space-y-2">
-                            <Label htmlFor="phone">Phone Number</Label>
-                            <Input
-                                id="phone"
-                                name="phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={handleChange}
-                                placeholder="Enter your phone number"
-                            />
-                        </div>
-
                         {/* Location */}
                         <div className="space-y-2">
                             <Label htmlFor="location">Location</Label>

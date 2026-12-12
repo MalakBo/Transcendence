@@ -8,7 +8,7 @@ import { MyEvents } from "../components/MyEvents";
 import { EditProfile } from "../components/editProfile.jsx";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MapPin, Pencil, Mail, Phone, CalendarDays, Plus, ArrowRight, ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { MapPin, Pencil, Mail, CalendarDays, Plus, ArrowRight, ArrowDownLeft, ArrowUpRight, Camera } from "lucide-react";
 
 import { useAuth } from "../../../context/AuthContext";
 import { SendRequestButton } from "../../friends/components/SendRequestButton";
@@ -27,7 +27,6 @@ export function OrganizerProfile({ isOwner = true }) {
     const [bookings, setBookings] = useState([]);
     const [friendship, setFriendship] = useState(undefined);
 
-    // Check whether the current user can send a friend request.
     const canAddFriend = Boolean(
         !isOwner &&
         id &&
@@ -65,7 +64,6 @@ export function OrganizerProfile({ isOwner = true }) {
         loadBookings();
     }, [id, isOwner]);
 
-    // Load friendship status when viewing another user's profile.
     useEffect(() => {
         if (!canAddFriend) {
             setFriendship(undefined);
@@ -88,15 +86,12 @@ export function OrganizerProfile({ isOwner = true }) {
             event.target.value = "";
             return;
         }
-
         if (file.size > 5 * 1024 * 1024) {
             alert("The image must be smaller than 5 MB.");
             event.target.value = "";
             return;
         }
-
         setImageLoading(true);
-
         try {
             const result = await uploadAvatar(file);
 
@@ -111,30 +106,23 @@ export function OrganizerProfile({ isOwner = true }) {
             event.target.value = "";
         }
     }
-
     async function handleCoverChange(event) {
         const file = event.target.files?.[0];
         if (!file) return;
-
         const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
         if (!allowedTypes.includes(file.type)) {
             alert("Please select a JPEG, PNG or WebP image.");
             event.target.value = "";
             return;
         }
-
         if (file.size > 5 * 1024 * 1024) {
             alert("The image must be smaller than 5 MB.");
             event.target.value = "";
             return;
         }
-
         setImageLoading(true);
-
         try {
             const result = await uploadCover(file);
-
             setProfile(previous => ({
                 ...previous,
                 coverImageUrl: result.coverImageUrl
@@ -147,23 +135,16 @@ export function OrganizerProfile({ isOwner = true }) {
         }
     }
 
-    const recentRequests = [...bookings]
-        .sort(
-            (a, b) =>
-                new Date(b.createdAt) - new Date(a.createdAt)
-        )
-        .slice(0, 3);
+    const recentRequests = [...bookings].sort((a, b) => new Date(b.createdAt) - 
+                            new Date(a.createdAt)).slice(0, 3);
 
     return (
         <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
-            <main className="!block min-h-screen w-full px-5 py-10 sm:px-8">
-                <div className="w-full max-w-none">
-
-                    {/* Profile */}
+            <main className="!block min-h-screen w-full px-4 py-8 sm:px-8">
+                <div className="mx-auto max-w-6xl">
+                    {/* Cover photo */}
                     <section>
-
-                        {/* Cover photo */}
-                        <div className="relative h-48 overflow-hidden rounded-2xl bg-[#ece6df] sm:h-64">
+                        <div className="relative h-44 w-full overflow-hidden rounded-2xl border-[3px] border-white bg-[#ece6df] sm:h-64">
                             {profileInfo.coverImageUrl && (
                                 <img
                                     src={profileInfo.coverImageUrl}
@@ -180,40 +161,35 @@ export function OrganizerProfile({ isOwner = true }) {
                                         className="hidden"
                                         onChange={handleCoverChange}
                                     />
-
                                     <button
                                         type="button"
                                         onClick={() => coverInputRef.current?.click()}
                                         disabled={imageLoading}
-                                        className="absolute bottom-4 right-4 z-10 flex size-10 items-center justify-center rounded-full border-2 border-white bg-[#5D1C34] text-white shadow-lg transition hover:bg-[#4a1629] disabled:opacity-50"
+                                        className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-medium text-[#1f1b3a] shadow-sm transition hover:bg-white disabled:opacity-50"
                                         title="Edit cover photo"
                                     >
-                                        <Pencil size={18} />
+                                        <Camera size={15} />
+                                        Edit cover
                                     </button>
                                 </>
                             )}
                         </div>
-
-                        {/* Profile card */}
-                        <div className="relative -mt-10 rounded-2xl bg-white shadow-sm">
-
-                            {/* Avatar and organizer information */}
-                            <div className="flex flex-col gap-4 px-6 sm:flex-row sm:items-end">
-
-                                {/* Profile avatar */}
-                                <div className="relative -mt-16 size-32 shrink-0">
+                        {/* Profile information row */}
+                        <div className="flex flex-col gap-4 border-b border-[#dfd0ca] px-2 pb-6 sm:flex-row sm:items-end sm:justify-between">
+                            <div className="flex min-w-0 items-end gap-4 sm:gap-5">
+                                {/* Avatar */}
+                                <div className="relative -mt-12 size-[104px] shrink-0 sm:-mt-16 sm:size-[130px]">
                                     {profileInfo.avatarUrl ? (
                                         <img
                                             src={profileInfo.avatarUrl}
                                             alt={profileInfo.name || "Organizer"}
-                                            className="size-full rounded-2xl border-4 border-white object-cover shadow"
+                                            className="size-full rounded-2xl border-4 border-white bg-white object-cover shadow-sm"
                                         />
                                     ) : (
-                                        <div className="grid size-full place-items-center rounded-2xl border-4 border-white bg-[#ece6df] text-lg text-muted-foreground shadow">
+                                        <div className="grid size-full place-items-center rounded-2xl border-4 border-white bg-[#ece6df] text-2xl text-muted-foreground shadow-sm">
                                             {profileInfo.name?.slice(0, 2).toUpperCase() || "OR"}
                                         </div>
                                     )}
-
                                     {isOwner && (
                                         <>
                                             <input
@@ -227,46 +203,43 @@ export function OrganizerProfile({ isOwner = true }) {
                                                 type="button"
                                                 onClick={() => avatarInputRef.current?.click()}
                                                 disabled={imageLoading}
-                                                className="absolute bottom-1 right-1 flex size-9 items-center justify-center rounded-full border-2 border-white bg-[#5D1C34] text-white shadow-lg transition hover:bg-[#4a1629] disabled:opacity-50"
+                                                className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full border border-[#e7d9cc] bg-white text-[#1f1b3a] shadow-sm transition hover:bg-[#f9f1ed] disabled:opacity-50"
                                                 title="Edit profile picture"
                                             >
-                                                <Pencil size={15} />
+                                                <Camera size={14} />
                                             </button>
                                         </>
                                     )}
                                 </div>
-
-                                {/* Organizer information */}
-                                <div className="flex-1">
-                                    <h1 className="font-serif text-2xl font-semibold">
+                                {/* Name and location */}
+                                <div className="min-w-0 pb-1">
+                                    <h1 className="truncate font-serif text-3xl font-semibold text-[#1f1b3a] sm:text-4xl">
                                         {profileInfo.name || "Organizer"}
                                     </h1>
-
-                                    <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                                        <MapPin size={15} />
+                                    <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground sm:text-base">
+                                        <MapPin size={16} />
                                         {profileInfo.location || "Not provided"}
                                     </p>
-
-                                    <Badge className="mt-2 gap-1 bg-[#5D1C34]">
+                                    <Badge className="mt-2 gap-1 bg-[#5D1C34] text-xs">
                                         <CalendarDays size={12} />
                                         Event Organizer
                                     </Badge>
                                 </div>
-
-                                {/* Owner: Edit Profile */}
+                            </div>
+                            {/* Profile actions */}
+                            <div className="flex flex-wrap items-center gap-3 sm:pb-1">
                                 {isOwner && (
                                     <Button
                                         onClick={() => setEditOpen(true)}
-                                        className="bg-[#5D1C34] hover:bg-[#4a1629]"
+                                        variant="outline"
+                                        className="border-[#d9c5bd] bg-white text-[#1f1b3a] hover:bg-[#f9f1ed]"
                                     >
-                                        <Pencil size={16} />
-                                        Edit Profile
+                                        <Pencil size={15} />
+                                        Edit profile
                                     </Button>
                                 )}
-
-                                {/* Other users: Friendship buttons */}
                                 {canAddFriend && friendship !== undefined && (
-                                    <div className="flex flex-wrap gap-2 sm:pb-1">
+                                    <div className="flex flex-wrap gap-2">
                                         {friendship?.status === "ACCEPTED" ? (
                                             <RemoveFriendButton
                                                 userId={id}
@@ -279,85 +252,60 @@ export function OrganizerProfile({ isOwner = true }) {
                                     </div>
                                 )}
                             </div>
-                            {/* About and contact information */}
-                            <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_auto_1fr]">
-                                {/* About */}
-                                <div>
-                                    <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-lg font-semibold">
-                                        About Me
-                                    </h2>
-                                    <p className="mt-3 pl-4 text-sm leading-6 text-muted-foreground">
-                                        {profileInfo.description ||
-                                            "Tell others a little about yourself and the events you organize."}
-                                    </p>
-                                </div>
-                                {/* Divider */}
-                                <div className="hidden w-px self-stretch bg-[#e7d9cc] lg:block" />
-                                {/* Contact information */}
-                                <div>
-                                    <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-lg font-semibold">
-                                        Contact Information
-                                    </h2>
-                                    <div className="mt-3 space-y-2 pl-4 text-sm text-muted-foreground">
-                                        <p className="flex items-center gap-3">
-                                            <Mail size={16} className="text-[#5D1C34]" />
-                                            {profileInfo.email || "Not provided"}
-                                        </p>
-                                        <p className="flex items-center gap-3">
-                                            <Phone size={16} className="text-[#5D1C34]" />
-                                            {profileInfo.phone || "Not provided"}
-                                        </p>
-                                        <p className="flex items-center gap-3">
-                                            <MapPin size={16} className="text-[#5D1C34]" />
-                                            {profileInfo.location || "Not provided"}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </section>
-
+                    {/* About */}
+                    <section className="border-b border-[#dfd0ca] px-2 py-8">
+                        <h2 className="font-serif text-2xl font-semibold text-[#1f1b3a] sm:text-3xl">
+                            About me
+                        </h2>
+                        <p className="mt-3 text-base leading-7 text-muted-foreground">
+                            {profileInfo.description ||
+                                "Tell others a little about yourself and the events you organize."}
+                        </p>
+                    </section>
                     {/* My Events */}
-                    <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-                        <div className="flex flex-wrap items-start justify-between gap-4">
+                    <section className="border-b border-[#dfd0ca] px-2 py-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-xl font-semibold">
+                                <h2 className="font-serif text-2xl font-semibold text-[#1f1b3a] sm:text-3xl">
                                     My Events
                                 </h2>
-                                <p className="mt-1 pl-4 text-sm text-muted-foreground">
+                                <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
                                     Manage your events and track their progress.
                                 </p>
                             </div>
                             {isOwner && (
                                 <Button
                                     onClick={() => navigate("/create-event")}
-                                    className="bg-[#5D1C34] hover:bg-[#4a1629]">
+                                    className="bg-[#5D1C34] hover:bg-[#4a1629]"
+                                >
                                     <Plus size={16} />
                                     Create Event
                                 </Button>
                             )}
                         </div>
-                        <MyEvents
-                            compact={true}
-                            organizerId={isOwner ? undefined : id}
-                            isOwner={isOwner}
-                        />
-                    </section>
 
+                        <div className="mt-6">
+                            <MyEvents
+                                compact={true}
+                                organizerId={isOwner ? undefined : id}
+                                isOwner={isOwner}
+                            />
+                        </div>
+                    </section>
                     {/* Recent Requests */}
                     {isOwner && (
-                        <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-                            <div className="flex flex-wrap items-start justify-between gap-4">
+                        <section className="px-2 py-8">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-xl font-semibold">
+                                    <h2 className="font-serif text-2xl font-semibold text-[#1f1b3a] sm:text-3xl">
                                         Recent Requests
                                     </h2>
-
-                                    <p className="mt-1 pl-4 text-sm text-muted-foreground">
+                                    <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
                                         The latest booking requests for your events.
                                     </p>
                                 </div>
-
                                 <button
                                     type="button"
                                     onClick={() => navigate("/bookings")}
@@ -367,62 +315,43 @@ export function OrganizerProfile({ isOwner = true }) {
                                     <ArrowRight size={16} />
                                 </button>
                             </div>
-
                             {recentRequests.length === 0 ? (
-                                <div className="mt-5 grid min-h-32 place-items-center rounded-xl border border-dashed border-[#e7d9cc] text-center text-sm text-muted-foreground">
+                                <div className="mt-6 grid min-h-32 place-items-center rounded-xl border border-dashed border-[#d9c5bd] text-center text-sm text-muted-foreground">
                                     <div>
                                         <Mail size={24} className="mx-auto mb-2 text-[#5D1C34]" />
                                         No booking requests yet.
                                     </div>
                                 </div>
                             ) : (
-                                <div className="mt-5 space-y-3">
+                                <div className="mt-6 space-y-3">
                                     {recentRequests.map((request) => (
                                         <div
                                             key={request.id}
-                                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#faf6f1] p-4"
+                                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e7d9cc] bg-white/60 p-4"
                                         >
                                             <div>
                                                 <p className="font-medium">
                                                     {request.eventTitle || "Unknown Event"}
                                                 </p>
-
                                                 <p className="text-sm text-muted-foreground">
                                                     {request.serviceName || "Unknown Service"}
                                                 </p>
                                             </div>
-
                                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                                 {request.direction === "INCOMING" ? (
-                                                    <ArrowDownLeft
-                                                        size={14}
-                                                        className="text-[#5D1C34]"
-                                                    />
+                                                    <ArrowDownLeft size={14} className="text-[#5D1C34]" />
                                                 ) : (
-                                                    <ArrowUpRight
-                                                        size={14}
-                                                        className="text-[#5D1C34]"
-                                                    />
+                                                    <ArrowUpRight size={14} className="text-[#5D1C34]" />
                                                 )}
-
-                                                {request.direction === "INCOMING"
-                                                    ? "Incoming"
-                                                    : "Outgoing"}
-
+                                                {request.direction === "INCOMING" ? "Incoming" : "Outgoing"}
                                                 {" · "}
-
                                                 {request.createdAt
-                                                    ? new Date(request.createdAt).toLocaleDateString(
-                                                        "en-US",
-                                                        { dateStyle: "medium" }
-                                                    )
+                                                    ? new Date(request.createdAt).toLocaleDateString("en-US", { dateStyle: "medium" })
                                                     : "Date unavailable"}
                                             </div>
-
                                             <span
                                                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                    request.status === "ACCEPTED" ||
-                                                    request.status === "COMPLETED"
+                                                    request.status === "ACCEPTED" || request.status === "COMPLETED"
                                                         ? "bg-green-100 text-green-700"
                                                         : request.status === "PENDING"
                                                             ? "bg-amber-100 text-amber-700"
@@ -431,7 +360,6 @@ export function OrganizerProfile({ isOwner = true }) {
                                             >
                                                 {request.status}
                                             </span>
-
                                             <button
                                                 type="button"
                                                 onClick={() => navigate("/bookings")}
@@ -445,7 +373,6 @@ export function OrganizerProfile({ isOwner = true }) {
                             )}
                         </section>
                     )}
-
                     {/* Edit Profile Dialog */}
                     {isOwner && (
                         <EditProfile
@@ -457,7 +384,6 @@ export function OrganizerProfile({ isOwner = true }) {
                                     ...previous,
                                     ...updatedProfile
                                 }));
-
                                 setEditOpen(false);
                             }}
                         />

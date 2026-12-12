@@ -23,7 +23,6 @@ import notificationRoutes from "./modules/notifications/notification.routes.js";
 import Presenceroutes from "./modules/presence/presence.routes.js";
 
 // photos
-import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 import { ORGANIZER_UPLOAD_DIR, EVENT_UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
 
 // admin

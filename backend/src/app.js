@@ -24,6 +24,8 @@ import Presenceroutes from "./modules/presence/presence.routes.js";
 
 // photos
 import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+import { ORGANIZER_UPLOAD_DIR, EVENT_UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+
 // admin
 import adminRoutes from "./modules/admin/admin.routes.js";
 import notFoundMiddleware from "./middleware/notFound.middleware.js";
@@ -39,21 +41,25 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 // Serve public provider photos
-app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, {
-  dotfiles: "deny",
-  index: false,
-  redirect: false,
-  maxAge: "1d",
-  setHeaders: (res) => {
-    res.setHeader("X-Content-type-Options", "nosniff");
-  },
-}));
+const imageStaticOptions = {
+    dotfiles: "deny",
+    index: false,
+    redirect: false,
+    maxAge: "1d",
+    setHeaders: (res) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    }
+};
+
+app.use("/uploads/organizers", express.static(ORGANIZER_UPLOAD_DIR, imageStaticOptions));
+app.use("/uploads/events", express.static(EVENT_UPLOAD_DIR, imageStaticOptions));
+app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, imageStaticOptions));
 // by basma
 app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-app.use("/uploads", express.static(UPLOAD_DIR)); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);

@@ -14,7 +14,6 @@ export function ViewEvent() {
 
     // by basma
     const { user } = useAuth();
-
     const isOrganizer = user?.role === "ORGANIZER";
     const isProvider = user?.role === "PROVIDER";
 
@@ -23,7 +22,6 @@ export function ViewEvent() {
     const [error, setError] = useState(null);
     const [selected, setSelected] = useState(0);
     const [editOpen, setEditOpen] = useState(false);
-
     const [imageUpdating, setImageUpdating] = useState(false);
     const [imageError, setImageError] = useState(null);
 
@@ -205,7 +203,7 @@ export function ViewEvent() {
                                 Event Details
                             </h1>
                             <p className="mt-2 pl-5 text-sm text-muted-foreground sm:text-base">
-                                Everything about this event in one place.
+                                Everything about this event.
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-3">
@@ -231,7 +229,6 @@ export function ViewEvent() {
                                     </Button>
                                 </>
                             )}
-
                             {/* Provider action from event branch */}
                             {isProvider && eventDetail.organizerId && (
                                 <Button
@@ -245,7 +242,6 @@ export function ViewEvent() {
                                     View Profile
                                 </Button>
                             )}
-
                             {/* Provider action from main */}
                             {isProvider && (
                                 <Button
@@ -259,13 +255,10 @@ export function ViewEvent() {
                             )}
                         </div>
                     </div>
-
                     {/* Gallery and event information */}
                     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-9">
-
                         {/* Event gallery */}
                         <div className="min-w-0">
-
                             {/* Main selected image */}
                             <div className="aspect-[1.62] w-full overflow-hidden rounded-2xl bg-[#f3e6dc]">
                                 {activeImage ? (
@@ -280,15 +273,12 @@ export function ViewEvent() {
                                     </div>
                                 )}
                             </div>
-
                             {/* Five photo slots */}
                             <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
-
                                 {gallerySlots.map(({ src, index }) => (
                                     <div
                                         key={index}
-                                        className="relative aspect-[1.2] min-w-0"
-                                    >
+                                        className="relative aspect-[1.2] min-w-0">
                                         {src ? (
                                             <>
                                                 <button
@@ -299,15 +289,13 @@ export function ViewEvent() {
                                                         activeImageIndex === index
                                                             ? "ring-2 ring-[#5D1C34] ring-offset-2"
                                                             : "border border-[#efe6dc] hover:opacity-80"
-                                                    }`}
-                                                >
+                                                    }`}>
                                                     <img
                                                         src={src}
                                                         alt={`Event image ${index + 1}`}
                                                         className="h-full w-full object-cover"
                                                     />
                                                 </button>
-
                                                 {/* Delete photo button */}
                                                 {isEventOwner && (
                                                     <button
@@ -315,8 +303,7 @@ export function ViewEvent() {
                                                         onClick={() => handleRemoveImage(index)}
                                                         disabled={imageUpdating}
                                                         aria-label={`Delete photo ${index + 1}`}
-                                                        className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50"
-                                                    >
+                                                        className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50">
                                                         <X size={15} />
                                                     </button>
                                                 )}
@@ -330,8 +317,7 @@ export function ViewEvent() {
                                                         imageUpdating
                                                             ? "pointer-events-none opacity-50"
                                                             : ""
-                                                    }`}
-                                                >
+                                                    }`}>
                                                     <input
                                                         id={`event-image-${index}`}
                                                         type="file"
@@ -340,60 +326,47 @@ export function ViewEvent() {
                                                         disabled={imageUpdating}
                                                         onChange={(event) =>
                                                             handleAddImage(index, event)
-                                                        }
-                                                    />
-
+                                                        }/>
                                                     <Plus size={25} />
                                                 </label>
                                             )
                                         )}
                                     </div>
                                 ))}
-
                             </div>
-
                             {imageUpdating && (
                                 <p className="mt-3 text-sm text-muted-foreground">
                                     Updating photos...
                                 </p>
                             )}
-
                             {imageError && (
                                 <p className="mt-3 text-sm text-red-600">
                                     {imageError}
                                 </p>
                             )}
                         </div>
-
                         {/* Event information */}
                         <div className="min-w-0 self-start">
-
                             <span className="inline-block rounded-full bg-[#f1dfe5] px-4 py-1.5 text-sm font-semibold text-[#5D1C34]">
                                 {eventDetail.eventType}
                             </span>
-
                             <h2 className="mb-6 mt-4 break-words font-serif text-3xl font-semibold leading-tight sm:text-4xl">
                                 {eventDetail.title}
                             </h2>
-
                             <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
                                 {info.map(([Icon, label, value]) => (
                                     <div
                                         key={label}
-                                        className="flex min-w-0 items-start gap-3"
-                                    >
+                                        className="flex min-w-0 items-start gap-3">
                                         <div className="pt-0.5">
                                             <Icon
                                                 size={18}
-                                                className="text-[#5D1C34]"
-                                            />
+                                                className="text-[#5D1C34]"/>
                                         </div>
-
                                         <div className="min-w-0">
                                             <p className="mb-1 text-sm text-muted-foreground">
                                                 {label}
                                             </p>
-
                                             <p className="break-words font-medium leading-6">
                                                 {value}
                                             </p>
@@ -403,19 +376,16 @@ export function ViewEvent() {
                             </div>
                         </div>
                     </div>
-
                     {/* Description */}
                     <div className="mt-8 border-t border-[#efe6dc] pt-6 sm:mt-8">
                         <h3 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-2xl font-semibold">
                             Description
                         </h3>
-
                         <p className="mt-4 whitespace-pre-wrap pl-5 text-base leading-8 text-muted-foreground">
                             {eventDetail.description || "No description provided."}
                         </p>
                     </div>
                 </section>
-
                 {/* Update event dialog */}
                 {isOwner && (
                     <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -425,7 +395,6 @@ export function ViewEvent() {
                                     Update Event
                                 </DialogTitle>
                             </DialogHeader>
-
                             <EditEvent
                                 eventDetail={eventDetail}
                                 onClose={() => setEditOpen(false)}
@@ -437,7 +406,6 @@ export function ViewEvent() {
                         </DialogContent>
                     </Dialog>
                 )}
-
             </main>
         </div>
     );

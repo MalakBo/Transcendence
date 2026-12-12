@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarDays, Mail, CalendarCheck, ArrowRight, ArrowUpRight, ArrowDownLeft, Users,
-    TrendingUp, CheckCircle2, Lightbulb, Trophy,
+    TrendingUp, CheckCircle2, Lightbulb, Trophy, Layers
     } from "lucide-react";
 import { useAuth } from "../../../context/AuthContext";
 import { getMyEvents, getProfile } from "../services/eventService.js";
@@ -55,7 +55,7 @@ export function OrganizerHome() {
 
     // [icon, number, label, page it opens]
     const overview = [
-        [CalendarDays, events.length, "My events", "/organizer/me"],
+        [Layers, events.length, "My events", "/organizer/me"],
         [Mail, pending, "Pending requests", "/bookings"],
         [CalendarCheck, accepted, "Confirmed bookings", "/bookings"],
     ];

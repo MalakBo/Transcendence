@@ -291,27 +291,22 @@ export function OrganizerProfile({ isOwner = true }) {
                                             "Tell others a little about yourself and the events you organize."}
                                     </p>
                                 </div>
-
                                 {/* Divider */}
                                 <div className="hidden w-px self-stretch bg-[#e7d9cc] lg:block" />
-
                                 {/* Contact information */}
                                 <div>
                                     <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-lg font-semibold">
                                         Contact Information
                                     </h2>
-
                                     <div className="mt-3 space-y-2 pl-4 text-sm text-muted-foreground">
                                         <p className="flex items-center gap-3">
                                             <Mail size={16} className="text-[#5D1C34]" />
                                             {profileInfo.email || "Not provided"}
                                         </p>
-
                                         <p className="flex items-center gap-3">
                                             <Phone size={16} className="text-[#5D1C34]" />
                                             {profileInfo.phone || "Not provided"}
                                         </p>
-
                                         <p className="flex items-center gap-3">
                                             <MapPin size={16} className="text-[#5D1C34]" />
                                             {profileInfo.location || "Not provided"}
@@ -329,23 +324,19 @@ export function OrganizerProfile({ isOwner = true }) {
                                 <h2 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-xl font-semibold">
                                     My Events
                                 </h2>
-
                                 <p className="mt-1 pl-4 text-sm text-muted-foreground">
                                     Manage your events and track their progress.
                                 </p>
                             </div>
-
                             {isOwner && (
                                 <Button
                                     onClick={() => navigate("/create-event")}
-                                    className="bg-[#5D1C34] hover:bg-[#4a1629]"
-                                >
+                                    className="bg-[#5D1C34] hover:bg-[#4a1629]">
                                     <Plus size={16} />
                                     Create Event
                                 </Button>
                             )}
                         </div>
-
                         <MyEvents
                             compact={true}
                             organizerId={isOwner ? undefined : id}

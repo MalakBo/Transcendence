@@ -1,11 +1,13 @@
 
-import { useState } from "react";
+import { use, useState } from "react";
 import { PatchEvent } from "../services/updateEvent.js";
+import { useNavigate } from "react-router-dom";
 
 export function EditEvent({ eventDetail, onClose, onUpdated }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
+    const navigate = useNavigate();
     const [eventInfo, setEventInfo] = useState({
         title: eventDetail.title || "",
         eventType: eventDetail.eventType || "",
@@ -246,6 +248,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                 <button
                     type="submit"
                     disabled={loading}
+                    onClick={() => navigate("/organizer/me")}
                     className="rounded-lg bg-[#5D1C34] px-6 py-2.5 text-white hover:bg-[#4a1629] disabled:opacity-50"
                 >
                     {loading ? "Saving..." : "Save Changes"}

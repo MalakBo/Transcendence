@@ -274,7 +274,7 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
       };
   }
   // After the delete the title is gone So i had to save it
-  const existing = await Services.where({providerId: userId, id: serviceId}).first();
+  // const existing = await Services.where({providerId: userId, id: serviceId}).first();
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();

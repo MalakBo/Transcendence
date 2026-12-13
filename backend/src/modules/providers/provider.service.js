@@ -127,6 +127,13 @@ export async function updateProviderProfile(providerId, userId, data) {
     if(!updatedProvider) {
       return { status: "not_found" };
     }
+    if(Object.hasOwn(updateData, "businessName")) {
+      await db.orm.public.User
+        .where({ id: userId })
+        .update({
+          name: updatedProvider.businessName,
+        });
+    }
     return { status: "success", provider: updatedProvider };
 }
 // offset : how many data to skip before starting to fetch the next data.

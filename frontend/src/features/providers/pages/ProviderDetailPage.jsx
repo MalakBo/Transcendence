@@ -26,7 +26,7 @@ function ProviderDetail({ id }) {
     const [provider, setProvider] = useState(null);
     const [services, setServices] = useState([]);
     const [categories, setCategories] = useState([]);
-    const { user: currentUser } = useAuth();
+    const { user: currentUser, setUser } = useAuth();
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -135,6 +135,16 @@ function ProviderDetail({ id }) {
             ...previous,
             ...updatedProvider,
         }));
+
+        if(isOwner && updatedProvider.businessName) {
+            setUser((previous) => previous
+                ? {
+                    ...previous,
+                    name: updatedProvider.businessName,
+                }
+                : previous
+            );
+        }
 
         closeDialog();
     }
@@ -457,6 +467,7 @@ function ProviderDetail({ id }) {
                                                 </DialogTitle>
 
                                                 <DialogDescription>
+                                                    Only services without bookings can be deleted.
                                                     This action cannot be undone.
                                                 </DialogDescription>
                                             </div>

@@ -23,6 +23,7 @@ export function AuthProvider({ children }) {
         checkAuth();
     }, []);
 
+    const userId = user?.id;
     useEffect(() => {
         if (loading) return;
 
@@ -35,7 +36,7 @@ export function AuthProvider({ children }) {
         return () => {
             socket.disconnect();
         };
-    }, [user, loading]);
+    }, [userId, loading]);
 
     async function login(credentials) {
         const response = await authService.login(credentials);

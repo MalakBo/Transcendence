@@ -1,7 +1,7 @@
 import express from "express";
-import { protect, authorizeRoles } from "./auth.middleware.js";
+import { protect, authorizeRoles } from "../../middleware/auth.middleware.js";
 import { getOrganiserProfile, updateOrganiserProfile, getMyEvents, getUpcomingEvents,
-    getPastEvents, uploadOrganiserAvatar, uploadOrganiserCover, getOrganiserProfileByid } from "../organisers/organiser.controller.js"
+    getPastEvents, uploadOrganiserAvatar, uploadOrganiserCover, getOrganiserProfileByid } from "./organiser.controller.js"
 import { checkData } from "../../middleware/validate.middleware.js";
 import uploadAvatar from "../../middleware/uploadAvatar.js";
 

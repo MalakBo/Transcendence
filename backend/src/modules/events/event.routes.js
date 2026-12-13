@@ -1,7 +1,7 @@
 import express from "express";
 
 import { getEvent, createEvent, getEventById, updateEvent, deleteEvent, updateEventImage } from "./event.controller.js";
-import { protect, authorizeRoles} from "../profiles/auth.middleware.js";
+import { protect, authorizeRoles} from "../../middleware/auth.middleware.js";
 import checkEvent, { checkUpdateEvent } from "../../middleware/validate.middleware.js";
 import uploadEventImages from "../../middleware/uploadEventImages.js"
 

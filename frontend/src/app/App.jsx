@@ -246,7 +246,7 @@ function HomePage() {
     }
 
     if (user.role === "ORGANIZER") {
-        return <Navigate to="/my-events" replace />;
+        return <Navigate to="/organizer/home" replace />;
     }
 
     return <Navigate to="/notAllowed" replace />;
@@ -316,7 +316,7 @@ export default function App() {
 
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/my-events" element={<MyEvents />} />
+                        {/* <Route path="/my-events" element={<MyEvents />} /> */}
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
 
@@ -328,7 +328,7 @@ export default function App() {
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/home" element={<OrganizerHome />} />
+                        <Route path="/organizer/home" element={<OrganizerHome />} />
                     </Route>
 
                         {/* Shared event details route */}

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { getProviderById, createProvider, updateProvider, getMyProvider, initializeMyProvider, getProviderByUserId } from "./provider.controller.js";
 import { createService, getServices, updateService, deleteService, getCategories, getDiscoverServices } from "./providerService.controller.js";
-import { protect, authorizeRoles } from "../profiles/auth.middleware.js";
+import { protect, authorizeRoles } from "../../middleware/auth.middleware.js";
 import { checkPhotoOwnership, uploadProviderPhoto, removeProviderPhoto } from "./providerPhoto.controller.js";
 import { uploadImage } from "../../middleware/upload.middleware.js";
 import { checkServicePhotoOwnership, uploadServicePhoto, removeServicePhoto } from "./providerServicePhoto.controller.js";

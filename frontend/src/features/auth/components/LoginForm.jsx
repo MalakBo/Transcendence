@@ -24,7 +24,7 @@ export function LoginForm() {
         if (role === "PROVIDER") {
             navigate("/provider/home");
         } else {
-            navigate("/home");
+            navigate("/organizer/home");
         }
     }
 

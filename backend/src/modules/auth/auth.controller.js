@@ -1,35 +1,14 @@
-import { db } from "./auth.config.db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Users, findUserByEmail, findUserById } from "./auth.service.js";
 import {
   generateToken,
   normalizeEmail,
   validateSignup,
   isUniqueViolation,
   hashPassword,
-  findUserByEmail,
-  findUserById
+  sendAuthResponse
 } from "./auth.utils.js";
-
-const Users = db.orm.public.User;
-
-const sendAuthResponse = (res, status, user, token) =>
-  res.status(status).json({
-    status: "success",
-    data: {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        avatarUrl: user.avatarUrl,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-      },
-      token,
-    },
-  });
 
 export async function register(req, res)
 {
@@ -61,10 +40,11 @@ export async function register(req, res)
   }
 
   generateToken(user.id, res);
-  sendAuthResponse(res, 201, user, null);
+  sendAuthResponse(res, 201, user);
 }
 
-const login = async (req, res) => {
+export async function login(req, res)
+{
   const { email, password } = req.body;
   const user = await findUserByEmail(email);
   const isPasswordValid = user && (await bcrypt.compare(password, user.password));
@@ -82,15 +62,15 @@ const login = async (req, res) => {
     });
   }
 
-  const token = generateToken(user.id, res);
-  sendAuthResponse(res, 200, user, token);
+  generateToken(user.id, res);
+  sendAuthResponse(res, 200, user);
 };
 
-/* Logout */
-const logout = async (req, res) => {
+export async function logout(req, res) 
+{
   res.clearCookie("jwt", { 
     httpOnly: true,
-    secure: process.env.NODE_ENV == "production",
+    secure: true,
     sameSite: "strict",
     path: "/",
   });
@@ -103,13 +83,12 @@ const logout = async (req, res) => {
       token: null,
     },
   });
-};
+}
 
-/* me */
-const me = async (req, res) => {
+export async function me(req, res)
+{
   const token = req.cookies.jwt;
 
-  // No cookie: nobody is logged in
   if (!token) {
     return res.status(200).json({
       status: "success",
@@ -128,7 +107,7 @@ const me = async (req, res) => {
       });
     }
 
-    return sendAuthResponse(res, 200, user, null);
+    return sendAuthResponse(res, 200, user);
   } catch (error) {
     return res.status(200).json({
       status: "success",
@@ -136,5 +115,3 @@ const me = async (req, res) => {
     });
   }
 };
-
-export {login, logout, me };

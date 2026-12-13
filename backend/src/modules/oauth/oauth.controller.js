@@ -35,7 +35,7 @@ export function finishGoogleLogin(req, res)
     if (role === "PROVIDER")
         page = "/provider/home";
     else if (role == "ORGANIZER")
-        page = "/home";
+        page = "/organizer/home";
     else
         return res.redirect(`${process.env.FRONTEND_URL}/profile/login`);
     return res.redirect(`${process.env.FRONTEND_URL}${page}`);

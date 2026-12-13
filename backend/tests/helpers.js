@@ -16,14 +16,14 @@ process.env.JWT_SECRET ??= "test-secret";
 
 // App modules are imported AFTER the env is set (static imports would hoist above it)
 const { default: app } = await import("../src/app.js");
-const { db, connectDB, disconnectDB } = await import("../src/modules/auth/auth.config.db.js");
+const { db } = await import("../src/prisma/db.ts");
 const { hashPassword, normalizeEmail } = await import("../src/modules/auth/auth.utils.js");
 const { protect, authorizeRoles } = await import("../src/middleware/auth.middleware.js");
 
 export const Users = db.orm.public.User;
 export const PASSWORD = "Passw0rd!";
-export const connect = connectDB;
-export const disconnect = disconnectDB;
+export const connect = () => db.connect();
+export const disconnect = () => db.close();
 
 // ---- HTTP clients ----
 export const api = () => supertest(app);

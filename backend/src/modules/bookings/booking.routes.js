@@ -12,7 +12,7 @@ import { getBookings,
 import {
     protect,
     authorizeRoles
-} from "../profiles/auth.middleware.js"
+} from "../../middleware/auth.middleware.js";
 
 
 // to create my router dedicated to booking and it manages only booking endpoints

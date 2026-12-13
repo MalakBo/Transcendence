@@ -58,7 +58,8 @@ function OverviewCard({ icon: Icon, title, value, to }) {
 }
 function HomeEventCard({ event }) {
     const imageUrl = getImageUrl(
-        event.images?.[0] ||
+        event.images?.find(
+            (image) => typeof image === "string" && image.trim()) || 
         event.coverUrl ||
         event.imageUrl
     );
@@ -257,7 +258,6 @@ export default function ProviderHomePage({
     const upcomingEvents = events
         .filter((event) => {
             return (
-                event.status === "PUBLISHED" &&
                 new Date(event.eventDate).getTime() >= Date.now()
             );
         })

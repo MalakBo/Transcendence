@@ -27,7 +27,9 @@ export default function EventCard({ event }) {
 
     const EventIcon = eventIcons[eventType] || CalendarDays;
 
-    const uploadedImage = event.imageUrl || event.coverUrl;
+    const uploadedImage = event.images?.find(
+        (image) => typeof image === "string" && image.trim()
+    ) || event.imageUrl || event.coverUrl;
 
     const imageUrl = uploadedImage
         ? getImageUrl(uploadedImage)

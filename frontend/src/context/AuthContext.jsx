@@ -23,6 +23,14 @@ export function AuthProvider({ children }) {
         checkAuth();
     }, []);
 
+    useEffect(() => {
+        function handleExpired() {
+            setUser(null);
+        }
+        window.addEventListener("session-expired", handleExpired);
+        return () => window.removeEventListener("session-expired", handleExpired);
+    }, []);
+
     const userId = user?.id;
     useEffect(() => {
         if (loading) return;

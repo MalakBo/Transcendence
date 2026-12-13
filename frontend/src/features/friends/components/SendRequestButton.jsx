@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Check, UserPlus } from "lucide-react";
 
-import { Button } from "../../../components/ui/button";
 import { sendRequest } from "../services/friendshipService";
 
 export function SendRequestButton({ receiverId })
@@ -33,15 +32,16 @@ export function SendRequestButton({ receiverId })
         return <><UserPlus />Add friend</>;
     }
 
+    const color = error ? "danger" : status === "sent" ? "white" : "primary";
+
     return (
-        <Button
-            variant={error ? "destructive" : "outline"}
-            size="sm"
+        <button
+            className={`em-button em-button-${color} em-button-sm`}
             title={error ?? undefined}
             disabled={status !== "idle"}
             onClick={handleClick}
         >
             {renderLabel()}
-        </Button>
+        </button>
     );
 }

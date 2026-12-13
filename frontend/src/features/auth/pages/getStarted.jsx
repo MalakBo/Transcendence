@@ -18,7 +18,7 @@ export default function GetStarted() {
     }
 
     return (
-        <div style={{ minHeight: "100vh", background: "var(--em-cream)", padding: "32px 24px" }}>
+        <div style={{ minHeight: "100vh", background: "var(--background)", padding: "32px 24px" }}>
             <Logo />
 
             <div style={{ maxWidth: 820, margin: "40px auto 0", display: "flex", flexDirection: "column", gap: 32, textAlign: "center" }}>
@@ -39,9 +39,9 @@ export default function GetStarted() {
                     />
                 </div>
 
-                <p style={{ color: "var(--em-text-light)" }}>
+                <p style={{ color: "var(--muted-foreground)" }}>
                     Already have an account?{" "}
-                    <Link to="/profile/login" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Log in</Link>
+                    <Link to="/profile/login" style={{ color: "var(--primary)", fontWeight: 600 }}>Log in</Link>
                 </p>
             </div>
         </div>

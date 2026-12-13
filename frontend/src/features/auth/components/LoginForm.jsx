@@ -80,9 +80,9 @@ export function LoginForm() {
                 <GoogleButton onClick={loginGoogleAuth} />
             </form>
 
-            <p style={{ textAlign: "center", color: "var(--em-text-light)" }}>
+            <p style={{ textAlign: "center", color: "var(--muted-foreground)" }}>
                 Don't have an account?{" "}
-                <Link to="/get-started" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Sign up</Link>
+                <Link to="/get-started" style={{ color: "var(--primary)", fontWeight: 600 }}>Sign up</Link>
             </p>
         </AuthLayout>
     );

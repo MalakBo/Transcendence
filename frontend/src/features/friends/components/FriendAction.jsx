@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Check, X } from "lucide-react";
 
-import { Button } from "../../../components/ui/button";
 import { friendshipWith, acceptRequest, declineRequest } from "../services/friendshipService";
 import { SendRequestButton } from "./SendRequestButton";
 import { RemoveFriendButton } from "./RemoveFriendButton";
@@ -36,25 +35,23 @@ function ReceivedRequestButtons({ friendshipId, onAccepted, onDeclined })
     }
 
     return (
-        <div className="flex gap-2" title={error ?? undefined}>
-            <Button
-                size="sm"
-                variant={error ? "destructive" : "default"}
+        <div className="em-friend-actions" title={error ?? undefined}>
+            <button
+                className={`em-button em-button-${error ? "danger" : "primary"} em-button-sm`}
                 disabled={busy}
                 onClick={() => run(acceptRequest, onAccepted)}
             >
                 <Check />
-                Confirm
-            </Button>
-            <Button
-                size="sm"
-                variant="outline"
+                Accept
+            </button>
+            <button
+                className="em-button em-button-white em-button-sm"
                 disabled={busy}
                 onClick={() => run(declineRequest, onDeclined)}
             >
                 <X />
-                Cancel
-            </Button>
+                Decline
+            </button>
         </div>
     );
 }
@@ -83,9 +80,9 @@ export function FriendAction({ userId })
     }, [userId]);
 
     if (error)
-        return <span className="text-xs text-red-600">Friend button: {error}</span>;
+        return <span className="em-friend-meta" style={{ color: "var(--danger)" }}>{error}</span>;
     if (friendship === undefined)
-        return <span className="text-xs text-neutral-500">Loading...</span>;
+        return <span className="em-friend-meta">Loading...</span>;
     if (friendship === null)
         return <SendRequestButton receiverId={userId} />;
     if (friendship.status === "ACCEPTED")
@@ -98,9 +95,9 @@ export function FriendAction({ userId })
         );
     if (friendship.sentByMe)
         return (
-            <Button variant="outline" size="sm" disabled>
+            <button className="em-button em-button-white em-button-sm" disabled>
                 Request sent
-            </Button>
+            </button>
         );
     return (
         <ReceivedRequestButtons

@@ -119,11 +119,11 @@ export function SignUp() {
                 <GoogleButton onClick={startGoogleAuth} />
             </form>
 
-            <p style={{ textAlign: "center", color: "var(--em-text-light)" }}>
+            <p style={{ textAlign: "center", color: "var(--muted-foreground)" }}>
                 Already have an account?{" "}
-                <Link to="/profile/login" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Log in</Link>
+                <Link to="/profile/login" style={{ color: "var(--primary)", fontWeight: 600 }}>Log in</Link>
                 {" · "}
-                <Link to="/get-started" style={{ color: "var(--em-primary)", fontWeight: 600 }}>Change role</Link>
+                <Link to="/get-started" style={{ color: "var(--primary)", fontWeight: 600 }}>Change role</Link>
             </p>
         </AuthLayout>
     );

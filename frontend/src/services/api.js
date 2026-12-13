@@ -1,17 +1,15 @@
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430"; // i changd this after https
-
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430";
 export async function apiRequest(
   endpoint,
   { method = "GET", body, token, ...options } = {}
 ) {
   const headers = new Headers(options.headers);
-  const isFormData = body instanceof FormData; //image upload will be sent as FormData, so we don't want to set Content-Type for that
-
+  const isFormData = body instanceof FormData;
   if (body !== undefined && !isFormData) {
     headers.set("Content-Type", "application/json");
   }
   if(isFormData) {
-    headers.delete("Content-Type"); // Let the browser set the correct Content-Type for FormData
+    headers.delete("Content-Type");
   }
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
@@ -29,6 +27,11 @@ const response = await fetch(url, {
 
   const data = await response.json().catch(() => null);
 
+  // token expired or missing: tell the app the session ended
+  if (response.status === 401) {
+    window.dispatchEvent(new Event("session-expired"));
+  }
+
   if (!response.ok) {
     throw new Error(
       data?.message || data?.error || `Request failed (${response.status})`
@@ -38,14 +41,11 @@ const response = await fetch(url, {
   return data;
 }
 
-// converts backend image paths into URLs that the browser can display.
-export function getImageUrl(imagePath) {
+export function getImageUrl(imagePath)
+{
   if (!imagePath) return null;
 
-  const apiUrl = new URL(
-    API_BASE_URL,
-    window.location.origin
-  );
+  const apiUrl = new URL(API_BASE_URL, window.location.origin);
 
   return new URL(imagePath, apiUrl).href;
 }

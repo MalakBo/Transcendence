@@ -56,7 +56,7 @@ export default function ChatPage() {
         <p className="text-muted-foreground">
           You don't have any messages yet. Start a conversation with one of your friends!
         </p>
-        <Link to="/friends" className="text-primary underline underline-offset-4">
+        <Link to="/friends/list" className="text-primary underline underline-offset-4">
           View your friends
         </Link>
       </div>

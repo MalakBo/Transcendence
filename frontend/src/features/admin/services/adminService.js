@@ -36,3 +36,14 @@ export function deleteUser(id)
         method: "DELETE"
     });
 }
+
+export function uploadUserImage(id, file) {
+    const body = new FormData();
+
+    body.append("file", file);
+
+    return apiRequest(`${BASE_URL}/${id}/avatar`, {
+        method: "PATCH",
+        body
+    });
+}

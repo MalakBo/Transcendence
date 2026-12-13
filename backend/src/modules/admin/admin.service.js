@@ -1,6 +1,7 @@
 import { db } from "../../prisma/db.ts";
 import { findUserByEmail } from "../auth/auth.service.js";
-import { normalizeEmail, hashPassword} from "../auth/auth.utils.js";
+import { normalizeEmail, hashPassword } from "../auth/auth.utils.js";
+
 
 const Users = db.orm.public.User;
 
@@ -18,6 +19,22 @@ const USER_FIELDS = [
     "updatedAt"
 ];
 
+const DELETE_DEPENDENCIES = [
+    { model: "Event", field: "organizerId" },
+    { model: "ProviderProfile", field: "userId" },
+    { model: "Message", field: "senderId" },
+    { model: "Conversation", field: "userLowId" },
+    { model: "Conversation", field: "userHighId" },
+    { model: "Friendship", field: "senderId" },
+    { model: "Friendship", field: "receiverId" }
+];
+
+const DELETE_REASONS = {
+    ADMIN: "Administrator accounts cannot be deleted",
+    ASSOCIATED_DATA:
+        "This user has associated data. Deactivate the account instead."
+};
+
 const createError = (message, statusCode) => {
     const error = new Error(message);
     error.statusCode = statusCode;
@@ -31,10 +48,67 @@ const isDuplicateEmailError = (error) => {
     );
 };
 
+const hasAssociatedData = async (id) => {
+    const orm = db.orm.public;
+
+    const dependencies = await Promise.all(
+        DELETE_DEPENDENCIES.map(({ model, field }) =>
+            orm[model]
+                .where({ [field]: id })
+                .first()
+        )
+    );
+
+    return dependencies.some(Boolean);
+};
+
+const getUsersWithDependencies = async () => {
+    const orm = db.orm.public;
+
+    const results = await Promise.all(
+        DELETE_DEPENDENCIES.map(({ model, field }) =>
+            orm[model]
+                .select(field)
+                .all()
+        )
+    );
+
+    const userIds = new Set();
+
+    results.forEach((records, index) => {
+        const { field } = DELETE_DEPENDENCIES[index];
+
+        records.forEach(record => {
+            if (record[field]) {
+                userIds.add(record[field]);
+            }
+        });
+    });
+
+    return userIds;
+};
+
 export const getAllUsers = async () => {
-    return await Users
-        .select(...USER_FIELDS)
-        .all();
+    const [users, usersWithDependencies] = await Promise.all([
+        Users.select(...USER_FIELDS).all(),
+        getUsersWithDependencies()
+    ]);
+
+    return users.map(user => {
+        let deleteReason = null;
+
+        if (user.role === "ADMIN") {
+            deleteReason = DELETE_REASONS.ADMIN;
+        } else if (usersWithDependencies.has(user.id)) {
+            deleteReason = DELETE_REASONS.ASSOCIATED_DATA;
+        }
+
+        return {
+            ...user,
+            canDelete: deleteReason === null,
+            deleteReason
+        };
+    });
 };
 
 export const getUserById = async (id) => {
@@ -224,26 +298,14 @@ export const deleteUser = async (id, adminId) => {
 
     if (id === adminId || user.role === "ADMIN") {
         throw createError(
-            "Administrator accounts cannot be deleted",
+            DELETE_REASONS.ADMIN,
             403
         );
     }
 
-    const orm = db.orm.public;
-
-    const dependencies = await Promise.all([
-        orm.Event.where({ organizerId: id }).first(),
-        orm.ProviderProfile.where({ userId: id }).first(),
-        orm.Message.where({ senderId: id }).first(),
-        orm.Conversation.where({ userLowId: id }).first(),
-        orm.Conversation.where({ userHighId: id }).first(),
-        orm.Friendship.where({ senderId: id }).first(),
-        orm.Friendship.where({ receiverId: id }).first()
-    ]);
-
-    if (dependencies.some(Boolean)) {
+    if (await hasAssociatedData(id)) {
         throw createError(
-            "This user has associated data. Deactivate the account instead.",
+            DELETE_REASONS.ASSOCIATED_DATA,
             409
         );
     }
@@ -251,4 +313,42 @@ export const deleteUser = async (id, adminId) => {
     await Users.where({ id }).delete();
 
     return { id };
+};
+export const getEditableUser = async (id) => {
+    const user = await getUserById(id);
+
+    if (user.role === "ADMIN") {
+        throw createError(
+            "Administrator accounts cannot be modified here",
+            403
+        );
+    }
+
+    return user;
+};
+
+export const updateUserAvatar = async (
+    id,
+    oldAvatarUrl,
+    avatarUrl
+) => {
+    const user = await getEditableUser(id);
+
+    const updatedUser = await Users
+        .where({
+            id,
+            role: user.role,
+            avatarUrl: oldAvatarUrl
+        })
+        .select(...USER_FIELDS)
+        .update({ avatarUrl });
+
+    if (!updatedUser) {
+        throw createError(
+            "User information changed. Please try again.",
+            409
+        );
+    }
+
+    return updatedUser;
 };

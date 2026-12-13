@@ -59,6 +59,12 @@ export async function AreTheyFriendsBefore(senderId, receiverId)
     return (await findFriendshipBetween(senderId, receiverId)) !== null;
 }
 
+export async function AreTheyFriends(userA, userB)
+{
+    const friendship = await findFriendshipBetween(userA, userB);
+    return friendship?.status === "ACCEPTED";
+}
+
 export async function getUserFriend(userId)
 {
     const friendships = await db.orm.public.Friendship

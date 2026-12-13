@@ -52,24 +52,34 @@ const categories = [
 ];
 
 export async function seedCategories() {
+    const existingCategories = await db.orm.public.ServiceCategory
+        .select("name")
+        .all();
+    const existingNames = new Set(existingCategories.map((category) => category.name));
+    const missingCategories = categories.filter((category) => !existingNames.has(category.name));
     let created = 0;
 
-    for (const category of categories) {
-        const existing = await db.orm.public.ServiceCategory
-            .where({ name: category.name })
-            .select("id")
-            .first();
-
-        if (!existing) {
+    for (const category of missingCategories) {
+        try {
             await db.orm.public.ServiceCategory.create({
                 name: category.name,
                 description: category.description,
             });
-
             created++;
+        } catch (error) {
+            if(error.sqltate !== "23505") {
+                throw error;
+            }
+            const existing = await db.orm.public.ServiceCategory
+                .where({ name: category.name })
+                .select("id")
+                .first();
+
+            if (!existing) {
+                throw error;
+            }
         }
     }
-
     console.log(
         `Service categories initialized: ${created} new categories`
     );

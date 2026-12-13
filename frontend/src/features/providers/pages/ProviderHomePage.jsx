@@ -257,7 +257,6 @@ export default function ProviderHomePage({
     const upcomingEvents = events
         .filter((event) => {
             return (
-                event.status === "PUBLISHED" &&
                 new Date(event.eventDate).getTime() >= Date.now()
             );
         })

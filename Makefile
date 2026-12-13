@@ -4,9 +4,16 @@
 all: dev
 
 build:
+	mkdir -p nginx/certs
+	openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+		-keyout nginx/certs/localhost.key \
+		-out nginx/certs/localhost.crt \
+		-subj "/CN=localhost" \
+		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 	docker compose build
 
 up: build
+
 	docker compose up -d --build
 
 dev: build
@@ -24,6 +31,7 @@ wait-db:
 
 down:
 	docker compose down
+	rm -rf nginx/certs
 
 restart:
 	docker compose down

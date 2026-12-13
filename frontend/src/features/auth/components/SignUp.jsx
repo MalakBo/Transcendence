@@ -36,7 +36,7 @@ export function SignUp() {
         if (userRole === "PROVIDER") {
             navigate("/provider/home", { replace: true });
         } else if (userRole === "ORGANIZER") {
-            navigate("/home", { replace: true });
+            navigate("/organizer/home", { replace: true });
         }
     }
 

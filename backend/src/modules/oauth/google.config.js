@@ -13,7 +13,6 @@ const googleOptions = {
 
 async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
 {
-    console.log("google profile:", profile.emails?.[0]?.value, "role cookie:", req.cookies.userRole);
     try
     {
         if (!profile.emails || !profile.emails[0])
@@ -24,6 +23,8 @@ async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
             return done(null, false);
 
         const existingUser = await findUserByEmail(email);
+        if (existingUser && !existingUser.isActive)
+            return done(null, false);
         if (existingUser)
             return done(null, existingUser);
 

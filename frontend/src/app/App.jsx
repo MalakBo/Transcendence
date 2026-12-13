@@ -273,21 +273,20 @@ export default function App() {
             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route element={<GuestRoute />}>
                 <Route path="/get-started" element={<GetStarted />} />
+                <Route
+                    path="/notAllowed"
+                    element={<Placeholder title="No active account uses this Google email. Please sign up first." />}
+                />
             </Route>
 
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
-                <Route
-                    path="/notAllowed"
-                    element={<Placeholder title="You are not allowed" />}
-                />
-
                 <Route element={<AppLayout />}>
 
                     {/* Shared Organizer and Provider routes */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
-                        <Route path="/friends" element={<ListFriends />} />
-                        <Route path="/friends/requests" element={<FriendRequests />} />
+                        <Route path="/friends" element={<FriendRequests />} />
+                        <Route path="/friends/list" element={<ListFriends />} />
                         <Route path="/bookings" element={<BookingsPage />} />
                         <Route path="/send" element={<SendRequestButton />} />
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />

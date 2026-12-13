@@ -1,12 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
-import { Button } from "../../../components/ui/button";
-import { Card, CardContent } from "../../../components/ui/card";
-import { getInitials } from "./PageLayout";
-//presence 
-import PresenceDot from "../../presence/components/PresenceDot";
+import { FriendAvatar } from "./PageLayout";
 import { useAuth } from "../../../context/AuthContext";
 import { providerByUserId } from "../services/friendshipService";
 import { openConversation } from "../../chat/services/chatApi";
@@ -15,16 +10,16 @@ function FriendCard({ friend })
 {
     const navigate = useNavigate();
     const { user: currentUser } = useAuth();
-    const { id, name, email, avatarUrl } = friend;
+    const isProvider = currentUser?.role === "PROVIDER";
 
     async function openProfile()
     {
-        // organizer's friends are providers
-        if (currentUser?.role !== "ORGANIZER")
-            return; // no organizer profile page yet
-
+        if (isProvider) {
+            navigate(`/organizer/${friend.id}`);
+            return;
+        }
         try {
-            const provider = await providerByUserId(id);
+            const provider = await providerByUserId(friend.id);
             navigate(`/providers/${provider.id}`);
         } catch {
             console.error("This user has no provider profile yet.");
@@ -33,9 +28,9 @@ function FriendCard({ friend })
 
     async function openChat(event)
     {
-        event.stopPropagation(); // so the card doesn't also open the profile
+        event.stopPropagation();
         try {
-            const conversation = await openConversation(id);
+            const conversation = await openConversation(friend.id);
             navigate(`/chat/${conversation.id}`);
         } catch (e) {
             console.error("Could not open conversation:", e.message);
@@ -49,46 +44,38 @@ function FriendCard({ friend })
     }
 
     return (
-        <Card
+        <div
+            className="em-friend-card clickable"
             role="link"
             tabIndex={0}
-            className="w-full cursor-pointer transition-colors hover:bg-muted/50"
             onClick={openProfile}
             onKeyDown={handleKeyDown}
         >
-            <CardContent className="flex items-center gap-3 p-4">
-                {/* PRESENCE status added */}
-                <div className="relative">
-                    <Avatar>
-                        <AvatarImage src={avatarUrl} alt={name} />
-                        <AvatarFallback>{getInitials(name)}</AvatarFallback>
-                    </Avatar>
-                    <span className="absolute bottom-0 right-0 flex rounded-full ring-2 ring-background">
-                        <PresenceDot userId={id} />
-                    </span>
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-medium">{name}</span>
-                    <span className="truncate text-sm text-muted-foreground">{email}</span>
-                </div>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Open conversation"
-                    title="Open conversation"
+            <FriendAvatar user={friend} showPresence />
+            <div className="em-friend-info">
+                <span className="em-friend-name">{friend.name}</span>
+                <span className="em-friend-meta">
+                    {isProvider ? "Organizer" : "Provider"}
+                </span>
+            </div>
+            <div className="em-friend-actions">
+                <button
+                    className="em-icon-button"
+                    aria-label={`Message ${friend.name}`}
+                    title="Send a message"
                     onClick={openChat}
                 >
-                    <MessageCircle className="size-5" />
-                </Button>
-            </CardContent>
-        </Card>
+                    <MessageCircle />
+                </button>
+            </div>
+        </div>
     );
 }
 
 export function FriendsList({ friends })
 {
     return (
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+        <div className="em-friend-list">
             {friends.map((friend) => (
                 <FriendCard key={friend.id} friend={friend} />
             ))}

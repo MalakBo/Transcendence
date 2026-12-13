@@ -16,6 +16,7 @@ export function checkGoogleLogin(req, res, next)
 {
     const options = {
         session: false,
+        failureRedirect: `${process.env.FRONTEND_URL}/notAllowed`,
     };
 
     const googleCheck = passport.authenticate("google", options);
@@ -28,14 +29,13 @@ export function finishGoogleLogin(req, res)
     generateToken(req.user.id, res);
 
     const role = req.user.role;
-    req.user.isActive = true;
     let page;
-
-    console.log("google callback reached:", req.user);
     if (role === "PROVIDER")
         page = "/provider/home";
     else if (role == "ORGANIZER")
         page = "/organizer/home";
+    else if (role == "ADMIN")
+        page = "/admin/users";
     else
         return res.redirect(`${process.env.FRONTEND_URL}/profile/login`);
     return res.redirect(`${process.env.FRONTEND_URL}${page}`);

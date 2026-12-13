@@ -6,6 +6,18 @@ export async function findUser(userId)
     return await db.orm.public.User.where({ id: userId }).first();
 }
 
+export async function photoOf(user)
+{
+    if (user.role !== "PROVIDER")
+        return user.avatarUrl ?? null;
+
+    const profile = await db.orm.public.ProviderProfile
+        .where({ userId: user.id })
+        .select("logoUrl")
+        .first();
+    return profile?.logoUrl ?? user.avatarUrl ?? null;
+}
+
 export async function findFriendship(friendshipId)
 {
     const rows = await db.orm.public.Friendship
@@ -76,7 +88,7 @@ export async function getUserFriend(userId)
                 id: friend.id,
                 name: friend.name,
                 email: friend.email,
-                avatarUrl: friend.avatarUrl
+                avatarUrl: await photoOf(friend)
             });
         }
     }
@@ -107,12 +119,19 @@ export async function listSentRequests(userId)
 
 export async function listReceivedRequests(userId)
 {
-    return db.orm.public.Friendship
+    const requests = await db.orm.public.Friendship
         .where({ receiverId: userId })
         .where({ status: "PENDING" })
-        .include("sender", (sender) => sender.select("id", "name", "avatarUrl"))
+        .include("sender", (sender) => sender.select("id", "name", "avatarUrl", "role"))
         .orderBy((friendship) => friendship.createdAt.desc())
         .all();
+
+    const result = [];
+    for (const request of requests) {
+        const sender = { ...request.sender, avatarUrl: await photoOf(request.sender) };
+        result.push({ ...request, sender });
+    }
+    return result;
 }
 
 export async function acceptRequest(friendshipId)

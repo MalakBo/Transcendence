@@ -1,10 +1,6 @@
-import { db } from "../auth/auth.config.db.js";
-
-import {
-    normalizeEmail,
-    hashPassword,
-    findUserByEmail
-} from "../auth/auth.utils.js";
+import { db } from "../../prisma/db.ts";
+import { findUserByEmail } from "../auth/auth.service.js";
+import { normalizeEmail, hashPassword} from "../auth/auth.utils.js";
 
 const Users = db.orm.public.User;
 

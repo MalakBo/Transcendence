@@ -3,7 +3,7 @@ import express from "express";
 import {
     protect,
     authorizeRoles
-} from "../profiles/auth.middleware.js";
+} from "../../middleware/auth.middleware.js";
 
 import {
     getUsers,

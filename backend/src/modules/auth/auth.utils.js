@@ -1,23 +1,11 @@
 import jwt from "jsonwebtoken"
-import { db } from "./auth.config.db.js";
 import bcrypt from "bcryptjs";
 
-const Users = db.orm.public.User;
-const SIGNUP_ROLES = ["ORGANIZER", "PROVIDER"];
+export const SIGNUP_ROLES = ["ORGANIZER", "PROVIDER"];
 
 export function normalizeEmail(email)
 {
   return String(email ?? "").trim().toLowerCase();
-}
-
-export function findUserByEmail(email)
-{
-  return Users.where({ email: normalizeEmail(email) }).first();
-}
-
-export function findUserById(id)
-{
-  return Users.where({ id }).first();
 }
 
 export async function hashPassword(password)
@@ -52,20 +40,39 @@ export function validateSignup(body = {})
 
 export function isUniqueViolation(error)
 {
-  const codes = [error?.code, error?.cause?.code, error?.meta?.code];
-  return codes.includes("23505") || codes.includes("P2002");
+  return ["23505", "P2002"].includes(error?.code);
 }
 
-export const generateToken = (userId, res) => {
+export function generateToken(userId, res)
+{
+    const Time = Number(process.env.JWT_EXPIRES_IN) || 7;
     const payload = {id: userId};
-    const token = jwt.sign(payload, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRES_IN  || "7d",
+    const token = jwt.sign(payload,
+        process.env.JWT_SECRET, {
+        expiresIn:  `${Time}d`,
     });
     res.cookie("jwt", token, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: true,
         sameSite: "lax",
-        maxAge: (1000 * 60 * 60 * 24) * 7,
+        maxAge: (1000 * 60 * 60 * 24) * Time,
     });
     return token;
 };
+
+export function sendAuthResponse(res, status, user)
+{
+  res.status(status).json({
+    status: "success",
+    data: {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+      },
+    },
+  });
+}

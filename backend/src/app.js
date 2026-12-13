@@ -8,7 +8,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
-import organiserRoutes from "./modules/profiles/organiser.routes.js";
+import organiserRoutes from "./modules/organisers/organiser.routes.js";
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";

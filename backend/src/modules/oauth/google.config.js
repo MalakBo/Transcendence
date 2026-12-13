@@ -1,10 +1,8 @@
 import passport from "passport";
 import { Strategy } from "passport-google-oauth20";
-import { db } from "../auth/auth.config.db";
-import { findUserByEmail, normalizeEmail } from "../auth/auth.utils";
-
-const Users= db.orm.public.User;
-const Roles = ["ORGANIZER", "PROVIDER"];
+import { db } from "../../prisma/db.ts";
+import { Users, findUserByEmail } from "../auth/auth.service.js";
+import { SIGNUP_ROLES, normalizeEmail } from "../auth/auth.utils.js";
 
 const googleOptions = {
     clientID: process.env.GOOGLE_CLIENT_ID,
@@ -30,7 +28,7 @@ async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
             return done(null, existingUser);
 
         const role = req.cookies.userRole;
-        if (!Roles.includes(role))
+        if (!SIGNUP_ROLES.includes(role))
             return done(null, false);
 
         const newUser = await Users.create({

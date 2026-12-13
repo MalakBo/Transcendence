@@ -1,5 +1,5 @@
 import { and, or} from "@prisma/orm-postgres/orm-client";
-import { db } from "../auth/auth.config.db.js";
+import { db } from "../../prisma/db.ts";
 
 export async function findUser(userId)
 {

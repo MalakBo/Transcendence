@@ -304,7 +304,7 @@ export async function deleteService(req, res) {
     if (result.status === "service_has_bookings") {
       return res.status(409).json({
         success: false,
-        message: "This service cannot be deleted because it has existing bookings.",
+        message: "This service cannot be deleted because it has booking history..",
       });
     }
     if(result.status !== "success") {
@@ -366,7 +366,7 @@ export async function getDiscoverServices(req, res) {
             });
           }
         }
-        
+
         const page = Number(req.query.page ?? 1);
         const limit = Number(req.query.limit ?? 6);
 

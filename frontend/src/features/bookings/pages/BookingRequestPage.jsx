@@ -2,12 +2,16 @@
 import { useParams, Link } from "react-router-dom";
 import BookingRequestForm from "../components/BookingRequestForm.jsx";
 import { useState, useEffect } from "react";
-import { getAvailableServices } from "../services/bookingServices.js";
+import {
+  getAvailableServices,
+  getBookings
+} from "../services/bookingServices.js";
 import { getMyEvents } from "../../events/services/eventService.js";
 import { useAuth } from "../../../context/AuthContext";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+
 import {
   Card,
   CardHeader,
@@ -25,49 +29,66 @@ export default function BookingRequestPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [bookings, setBookings] = useState([]);
 
-useEffect(() => {
-  if (!role) return;
 
-  let cancelled = false;
+    useEffect(() => {
+    if (!role) return;
 
-  async function loadData() {
-    setLoading(true);
-    setError("");
+    let cancelled = false;
 
-    try {
-      if (role === "PROVIDER") {
-        const data = await getAvailableServices();
+    async function loadData() {
+      setLoading(true);
+      setError("");
 
-        if (!cancelled) {
-          setServices(data);
+      try {
+        if (role === "PROVIDER") {
+          const [servicesData, bookingsData] = await Promise.all([
+            getAvailableServices(),
+            getBookings()
+          ]);
+
+          if (!cancelled) {
+            setServices(servicesData);
+            setBookings(bookingsData.bookings);
+          }
+
+        } else if (role === "ORGANIZER") {
+          const [eventsData, bookingsData] = await Promise.all([
+            getMyEvents(),
+            getBookings()
+          ]);
+
+          if (!cancelled) {
+            setEvents(eventsData);
+            setBookings(bookingsData.bookings);
+          }
+
+        } else {
+          throw new Error(
+            "You are not authorized to create bookings."
+          );
         }
-      } else if (role === "ORGANIZER") {
-        const data = await getMyEvents();
 
+      } catch (err) {
         if (!cancelled) {
-          setEvents(data);
+          setError(
+            err.message || "Failed to load booking information."
+          );
         }
-      } else {
-        throw new Error("You are not authorized to create bookings.");
-      }
-    } catch (err) {
-      if (!cancelled) {
-        setError(err.message || "Failed to load booking information.");
-      }
-    } finally {
-      if (!cancelled) {
-        setLoading(false);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
-  }
 
-  loadData();
+    loadData();
 
-  return () => {
-    cancelled = true;
-  };
-}, [role]);
+    return () => {
+      cancelled = true;
+    };
+  }, [role, currentUser?.id, eventId, providerServiceId]);
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -131,6 +152,7 @@ useEffect(() => {
               providerServiceId={providerServiceId}
               services={services}
               events={events}
+              bookings={bookings}
             />
           )}
         </CardContent>

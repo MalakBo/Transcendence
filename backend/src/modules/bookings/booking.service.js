@@ -1,4 +1,5 @@
 import { db } from "../../prisma/db.ts";
+import { withBookingLock } from "./booking.lock.js";
 // async means our fct performs an asynchronous operation
 // await : wait for our database query to finish
 // .all() : retrieves the booking records
@@ -121,7 +122,9 @@ export const createBooking = async (
     message,
     userId,
     role
-) => {
+) => withBookingLock(
+    `create:${eventId}:${providerServiceId}`,
+    async () => {
     // 1. Check whether the Event exists
     const event = await db.orm.public.Event
         .where({ id: eventId })
@@ -214,7 +217,7 @@ export const createBooking = async (
     });
 
     return booking;
-};
+});
 
 export const updateBookingStatus = async (
     bookingId,
@@ -222,7 +225,9 @@ export const updateBookingStatus = async (
     message,
     userId,
     role
-) => {
+) => withBookingLock(
+    `status:${bookingId}`,
+    async () => {
 
     // Validate the user's role
     if (role !== "ORGANIZER" && role !== "PROVIDER")
@@ -352,7 +357,7 @@ export const updateBookingStatus = async (
     }
 
     return updatedBooking;
-};
+});
 
 export const getAvailableServices = async (userId) => {
     // 1. Find the authenticated provider's profile

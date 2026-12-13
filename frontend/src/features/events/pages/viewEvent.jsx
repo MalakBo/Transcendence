@@ -1,10 +1,27 @@
 
-import { useEffect, useState } from 'react';
-import { getEventById, deleteEvent, updateEventImage } from "../services/eventdetail.js";
+import { useEffect, useState } from "react";
+import {
+    getEventById,
+    deleteEvent,
+    updateEventImage
+} from "../services/eventdetail.js";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { CalendarDays, MapPin, Users, Wallet, Sparkles, Plus, X } from "lucide-react";
+import {
+    CalendarDays,
+    MapPin,
+    Users,
+    Wallet,
+    Sparkles,
+    Plus,
+    X
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle
+} from "@/components/ui/dialog";
 import { EditEvent } from "../components/editEvent.jsx";
 import { useAuth } from "@/context/AuthContext";
 
@@ -12,8 +29,8 @@ export function ViewEvent() {
     const { id } = useParams();
     const navigate = useNavigate();
 
-    // by basma
     const { user } = useAuth();
+
     const isOrganizer = user?.role === "ORGANIZER";
     const isProvider = user?.role === "PROVIDER";
 
@@ -25,16 +42,11 @@ export function ViewEvent() {
     const [imageUpdating, setImageUpdating] = useState(false);
     const [imageError, setImageError] = useState(null);
 
-    // Original ownership check from main.
+    // Check whether the current organizer owns this event.
     const isOwner =
         isOrganizer &&
         Boolean(user?.id) &&
-        eventDetail.organizerId === user.id;
-
-    // Ownership check from event branch.
-    const isEventOwner =
-        user?.role === "ORGANIZER" &&
-        String(eventDetail.organizerId) === String(user?.id);
+        String(eventDetail.organizerId) === String(user.id);
 
     // Load event details.
     useEffect(() => {
@@ -151,7 +163,7 @@ export function ViewEvent() {
         activeImageIndex !== -1 ? images[activeImageIndex] : "";
 
     // Owners see all five slots. Providers see only uploaded photos.
-    const gallerySlots = isEventOwner
+    const gallerySlots = isOwner
         ? images.map((src, index) => ({ src, index }))
         : images
             .map((src, index) => ({ src, index }))
@@ -196,17 +208,21 @@ export function ViewEvent() {
         <div className="min-h-screen w-full bg-[#f2e9e6] text-[#1f1b3a]">
             <main className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
                 <section className="rounded-2xl bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+
                     {/* Page heading and actions */}
                     <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                         <div>
                             <h1 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-3xl font-semibold sm:text-4xl">
                                 Event Details
                             </h1>
+
                             <p className="mt-2 pl-5 text-sm text-muted-foreground sm:text-base">
                                 Everything about this event.
                             </p>
                         </div>
+
                         <div className="flex flex-wrap gap-3">
+
                             {/* Organizer actions */}
                             {isOwner && (
                                 <>
@@ -229,7 +245,8 @@ export function ViewEvent() {
                                     </Button>
                                 </>
                             )}
-                            {/* Provider action from event branch */}
+
+                            {/* Provider action: view organizer profile */}
                             {isProvider && eventDetail.organizerId && (
                                 <Button
                                     type="button"
@@ -242,7 +259,8 @@ export function ViewEvent() {
                                     View Profile
                                 </Button>
                             )}
-                            {/* Provider action from main */}
+
+                            {/* Provider action: send booking request */}
                             {isProvider && (
                                 <Button
                                     asChild
@@ -255,10 +273,13 @@ export function ViewEvent() {
                             )}
                         </div>
                     </div>
+
                     {/* Gallery and event information */}
                     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-9">
+
                         {/* Event gallery */}
                         <div className="min-w-0">
+
                             {/* Main selected image */}
                             <div className="aspect-[1.62] w-full overflow-hidden rounded-2xl bg-[#f3e6dc]">
                                 {activeImage ? (
@@ -273,12 +294,14 @@ export function ViewEvent() {
                                     </div>
                                 )}
                             </div>
+
                             {/* Five photo slots */}
                             <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
                                 {gallerySlots.map(({ src, index }) => (
                                     <div
                                         key={index}
-                                        className="relative aspect-[1.2] min-w-0">
+                                        className="relative aspect-[1.2] min-w-0"
+                                    >
                                         {src ? (
                                             <>
                                                 <button
@@ -289,35 +312,39 @@ export function ViewEvent() {
                                                         activeImageIndex === index
                                                             ? "ring-2 ring-[#5D1C34] ring-offset-2"
                                                             : "border border-[#efe6dc] hover:opacity-80"
-                                                    }`}>
+                                                    }`}
+                                                >
                                                     <img
                                                         src={src}
                                                         alt={`Event image ${index + 1}`}
                                                         className="h-full w-full object-cover"
                                                     />
                                                 </button>
+
                                                 {/* Delete photo button */}
-                                                {isEventOwner && (
+                                                {isOwner && (
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRemoveImage(index)}
                                                         disabled={imageUpdating}
                                                         aria-label={`Delete photo ${index + 1}`}
-                                                        className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50">
+                                                        className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50"
+                                                    >
                                                         <X size={15} />
                                                     </button>
                                                 )}
                                             </>
                                         ) : (
                                             /* Empty slot: upload photo */
-                                            isEventOwner && (
+                                            isOwner && (
                                                 <label
                                                     htmlFor={`event-image-${index}`}
                                                     className={`flex h-full w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#d9c5cc] bg-[#faf6f1] text-[#5D1C34] transition hover:border-[#5D1C34] hover:bg-[#f3e6dc] ${
                                                         imageUpdating
                                                             ? "pointer-events-none opacity-50"
                                                             : ""
-                                                    }`}>
+                                                    }`}
+                                                >
                                                     <input
                                                         id={`event-image-${index}`}
                                                         type="file"
@@ -326,7 +353,9 @@ export function ViewEvent() {
                                                         disabled={imageUpdating}
                                                         onChange={(event) =>
                                                             handleAddImage(index, event)
-                                                        }/>
+                                                        }
+                                                    />
+
                                                     <Plus size={25} />
                                                 </label>
                                             )
@@ -334,39 +363,48 @@ export function ViewEvent() {
                                     </div>
                                 ))}
                             </div>
+
                             {imageUpdating && (
                                 <p className="mt-3 text-sm text-muted-foreground">
                                     Updating photos...
                                 </p>
                             )}
+
                             {imageError && (
                                 <p className="mt-3 text-sm text-red-600">
                                     {imageError}
                                 </p>
                             )}
                         </div>
+
                         {/* Event information */}
                         <div className="min-w-0 self-start">
                             <span className="inline-block rounded-full bg-[#f1dfe5] px-4 py-1.5 text-sm font-semibold text-[#5D1C34]">
                                 {eventDetail.eventType}
                             </span>
+
                             <h2 className="mb-6 mt-4 break-words font-serif text-3xl font-semibold leading-tight sm:text-4xl">
                                 {eventDetail.title}
                             </h2>
+
                             <div className="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2">
                                 {info.map(([Icon, label, value]) => (
                                     <div
                                         key={label}
-                                        className="flex min-w-0 items-start gap-3">
+                                        className="flex min-w-0 items-start gap-3"
+                                    >
                                         <div className="pt-0.5">
                                             <Icon
                                                 size={18}
-                                                className="text-[#5D1C34]"/>
+                                                className="text-[#5D1C34]"
+                                            />
                                         </div>
+
                                         <div className="min-w-0">
                                             <p className="mb-1 text-sm text-muted-foreground">
                                                 {label}
                                             </p>
+
                                             <p className="break-words font-medium leading-6">
                                                 {value}
                                             </p>
@@ -376,16 +414,19 @@ export function ViewEvent() {
                             </div>
                         </div>
                     </div>
+
                     {/* Description */}
                     <div className="mt-8 border-t border-[#efe6dc] pt-6 sm:mt-8">
                         <h3 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-2xl font-semibold">
                             Description
                         </h3>
+
                         <p className="mt-4 whitespace-pre-wrap pl-5 text-base leading-8 text-muted-foreground">
                             {eventDetail.description || "No description provided."}
                         </p>
                     </div>
                 </section>
+
                 {/* Update event dialog */}
                 {isOwner && (
                     <Dialog open={editOpen} onOpenChange={setEditOpen}>
@@ -395,6 +436,7 @@ export function ViewEvent() {
                                     Update Event
                                 </DialogTitle>
                             </DialogHeader>
+
                             <EditEvent
                                 eventDetail={eventDetail}
                                 onClose={() => setEditOpen(false)}

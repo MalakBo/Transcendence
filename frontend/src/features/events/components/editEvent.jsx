@@ -1,12 +1,13 @@
-
-import { use, useState } from "react";
+import { useState } from "react";
 import { PatchEvent } from "../services/updateEvent.js";
 import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function EditEvent({ eventDetail, onClose, onUpdated }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-
     const navigate = useNavigate();
     const [eventInfo, setEventInfo] = useState({
         title: eventDetail.title || "",
@@ -25,15 +26,12 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
         event.preventDefault();
         setLoading(true);
         setError(null);
-
         try {
             await PatchEvent(eventInfo, eventDetail.id);
-
             onUpdated({
                 ...eventDetail,
                 ...eventInfo
             });
-
             onClose();
         } catch (error) {
             setError(error.message);
@@ -44,43 +42,28 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
-
             {/* Event Title */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Event Title
-                </label>
-
-                <input
+            <div className="space-y-2">
+                <Label>Event Title</Label>
+                <Input
                     type="text"
                     placeholder="Enter event title"
                     value={eventInfo.title}
                     onChange={(event) =>
-                        setEventInfo({
-                            ...eventInfo,
-                            title: event.target.value
-                        })
+                        setEventInfo({ ...eventInfo, title: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
 
             {/* Event Type */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Event Type
-                </label>
-
+            <div className="space-y-2">
+                <Label>Event Type</Label>
                 <select
                     value={eventInfo.eventType}
                     onChange={(event) =>
-                        setEventInfo({
-                            ...eventInfo,
-                            eventType: event.target.value
-                        })
+                        setEventInfo({ ...eventInfo, eventType: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#e7d9cc] bg-white p-3 outline-none focus:border-[#5D1C34]"
-                >
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <option value="">Select event type</option>
                     <option value="Wedding">Wedding</option>
                     <option value="Birthday">Birthday</option>
@@ -90,51 +73,34 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
             </div>
 
             {/* Event Date */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Event Date
-                </label>
-
-                <input
+            <div className="space-y-2">
+                <Label>Event Date</Label>
+                <Input
                     type="date"
                     value={eventInfo.eventDate}
                     onChange={(event) =>
-                        setEventInfo({
-                            ...eventInfo,
-                            eventDate: event.target.value
-                        })
+                        setEventInfo({ ...eventInfo, eventDate: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
 
             {/* Location */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Location
-                </label>
-
-                <input
+            <div className="space-y-2">
+                <Label>Location</Label>
+                <Input
                     type="text"
                     placeholder="Enter location"
                     value={eventInfo.location}
                     onChange={(event) =>
-                        setEventInfo({
-                            ...eventInfo,
-                            location: event.target.value
-                        })
+                        setEventInfo({ ...eventInfo, location: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                 />
             </div>
-
             {/* Services */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Services
-                </label>
+            <div className="min-w-0 space-y-2">
+                <Label>Services</Label>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
                     {[
                         "Music / DJ",
                         "Catering",
@@ -142,11 +108,17 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                         "Photography",
                         "Lighting",
                         "Transportation",
+                        "Videography",
+                        "Venue",
+                        "Beauty & Makeup",
+                        "Event planning",
+                        "Cake & Pastry",
+                        "Entertainment",
                         "other"
                     ].map((service) => (
                         <label
                             key={service}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e7d9cc] p-3 hover:bg-[#faf6f1]"
+                            className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-border p-3 hover:bg-muted"
                         >
                             <input
                                 type="checkbox"
@@ -158,101 +130,73 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                                             (item) => item !== service
                                         );
 
-                                    setEventInfo({
-                                        ...eventInfo,
-                                        services
-                                    });
+                                    setEventInfo({ ...eventInfo, services });
                                 }}
-                                className="accent-[#5D1C34]"
+                                className="shrink-0 accent-primary"
                             />
 
-                            <span className="text-sm">{service}</span>
+                            <span className="break-words text-sm text-foreground">
+                                {service}
+                            </span>
                         </label>
                     ))}
                 </div>
             </div>
-
             {/* Guest Count and Budget */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                    <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                        Guest Count
-                    </label>
-
-                    <input
+                <div className="space-y-2">
+                    <Label>Guest Count</Label>
+                    <Input
                         type="number"
                         value={eventInfo.guestCount}
                         onChange={(event) =>
-                            setEventInfo({
-                                ...eventInfo,
-                                guestCount: event.target.value
-                            })
+                            setEventInfo({ ...eventInfo, guestCount: event.target.value })
                         }
-                        className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                     />
                 </div>
-
-                <div>
-                    <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                        Budget (MAD)
-                    </label>
-
-                    <input
+                <div className="space-y-2">
+                    <Label>Budget (MAD)</Label>
+                    <Input
                         type="number"
                         value={eventInfo.budget}
                         onChange={(event) =>
-                            setEventInfo({
-                                ...eventInfo,
-                                budget: event.target.value
-                            })
+                            setEventInfo({ ...eventInfo, budget: event.target.value })
                         }
-                        className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
                     />
                 </div>
             </div>
 
             {/* Description */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-[#1f1b3a]">
-                    Description
-                </label>
-
+            <div className="space-y-2">
+                <Label>Description</Label>
                 <textarea
                     placeholder="Describe your event"
                     rows={4}
                     value={eventInfo.description}
                     onChange={(event) =>
-                        setEventInfo({
-                            ...eventInfo,
-                            description: event.target.value
-                        })
+                        setEventInfo({ ...eventInfo, description: event.target.value })
                     }
-                    className="w-full rounded-lg border border-[#e7d9cc] p-3 outline-none focus:border-[#5D1C34]"
+                    className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 />
             </div>
 
             {error && (
-                <p className="text-sm text-red-600">{error}</p>
+                <p className="text-sm text-danger">{error}</p>
             )}
 
             {/* Actions */}
-            <div className="flex justify-end gap-3 border-t border-[#efe6dc] pt-5">
-                <button
-                    type="button"
-                    onClick={onClose}
-                    className="rounded-lg border border-[#e7d9cc] px-5 py-2.5 text-[#5D1C34] hover:bg-[#faf6f1]"
-                >
+            <div className="flex justify-end gap-3 border-t border-border pt-5">
+                <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
-                </button>
+                </Button>
 
-                <button
+                <Button
                     type="submit"
                     disabled={loading}
                     onClick={() => navigate("/organizer/me")}
-                    className="rounded-lg bg-[#5D1C34] px-6 py-2.5 text-white hover:bg-[#4a1629] disabled:opacity-50"
                 >
                     {loading ? "Saving..." : "Save Changes"}
-                </button>
+                </Button>
             </div>
         </form>
     );

@@ -17,11 +17,14 @@ export const list = async (req, res) => {
 
 export const messages = async (req, res) => {
   try {
-    res.json(await service.listMessages(req.params.id, req.user.id));
-    }
-  catch (e) {
+    const limit = Number(req.query.limit) || 50;
+
+    res.json(
+      await service.listMessages(req.params.id, req.user.id, limit)
+    );
+  } catch (e) {
     fail(res, e);
-    }
+  }
 };
 
 export const open = async (req, res) => {

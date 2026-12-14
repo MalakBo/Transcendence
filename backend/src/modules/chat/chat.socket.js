@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import cookie from "cookie";
 import { getForMember, saveMessage } from "./chat.service.js";
 import { findUserById } from "../auth/auth.service.js";
+ import { AreTheyFriends } from "../friendship/friendship.service.js";
 
 export function registerChat(io) {
   io.use(async (socket, next) => {
@@ -49,6 +50,59 @@ export function registerChat(io) {
         console.error("Conversation join error:", error.message);
       }
     });
+
+    socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
+      const reply = typeof ack === "function" ? ack : () => {};
+
+      try {
+        if (socket.tokenExpired) {
+          reply({ ok: false, error: "expired" });
+          socket.disconnect();
+          return;
+        }
+        
+        const conversation = await getForMember(conversationId, socket.userId);
+      
+        if (!conversation) {
+          reply({ ok: false, error: "forbidden" });
+          return;
+        }
+
+        const otherId =
+          conversation.userLowId === socket.userId
+            ? conversation.userHighId
+            : conversation.userLowId;
+        const [sender, areFriends] = await Promise.all([
+          findUserById(socket.userId),
+          AreTheyFriends(socket.userId, otherId)
+        ]);
+      
+        if (!sender || !sender.isActive) {
+          reply({ ok: false, error: "unauthorized" });
+          socket.disconnect();
+          return;
+        }
+      
+        if (!areFriends) {
+          reply({ ok: false, error: "not friends" });
+          return;
+        }
+      
+        const message = await saveMessage({
+          conversationId,
+          senderId: socket.userId,
+          content
+    });
+
+    io.to(`conv:${conversationId}`).emit("message:new", message);
+
+      reply({ ok: true, id: message.id });
+
+    }catch (error) {
+      console.error("message:send error:", error);
+      reply({ ok: false, error: "failed" });
+    }
+});
 
     socket.on("message:send", async ({ conversationId, content } = {}) => {
       try {

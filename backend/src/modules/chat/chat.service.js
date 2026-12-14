@@ -71,7 +71,6 @@ export async function listConversations(userId) {
     .map(({ sortTime, ...item }) => item);
 }
 
-
 export async function openConversationWith(userId, otherUserId) {
 
     if (typeof otherUserId !== 'string' || otherUserId.trim().length === 0)

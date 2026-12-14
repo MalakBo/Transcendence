@@ -1,12 +1,12 @@
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
 import { getForMember, saveMessage } from "./chat.service.js";
+import { findUserById } from "../auth/auth.service.js";
 
 export function registerChat(io) {
-
-  io.use((socket, next) => {
-    try {
-      const cookies = cookie.parse(
+  io.use(async (socket, next) => {
+  try {
+    const cookies = cookie.parse(
         socket.handshake.headers.cookie || ""
       );
       const token = cookies.jwt;
@@ -14,16 +14,17 @@ export function registerChat(io) {
       if (!token) {
         return next(new Error("unauthorized"));
       }
-
       const payload = jwt.verify(token, process.env.JWT_SECRET);
-      socket.userId = payload.id;
-
-      next();
-
-    } catch (error) {
-      next(new Error("unauthorized"));
-    }
-  });
+      const user = await findUserById(payload.id);
+    if (!user || !user.isActive)
+      return next(new Error("unauthorized"));
+    socket.userId = payload.id;
+    socket.tokenExp = payload.exp * 1000;
+    next()
+  } catch (error) {
+    next(new Error("unauthorized"));
+  }
+});
 
   io.on("connection", (socket) => {
 

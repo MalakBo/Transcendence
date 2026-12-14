@@ -430,9 +430,9 @@ export function ViewEvent() {
                 {/* Update event dialog */}
                 {isOwner && (
                     <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+                        <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-2xl! sm:p-6">
                             <DialogHeader>
-                                <DialogTitle className="font-serif text-2xl text-[#5D1C34]">
+                                <DialogTitle className="pr-8 font-serif text-xl text-[#5D1C34] sm:text-2xl">
                                     Update Event
                                 </DialogTitle>
                             </DialogHeader>

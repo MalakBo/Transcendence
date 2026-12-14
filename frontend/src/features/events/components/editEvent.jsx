@@ -100,7 +100,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
             <div className="min-w-0 space-y-2">
                 <Label>Services</Label>
 
-                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:grid-cols-3">
                     {[
                         "Photography",
                         "Videography",
@@ -184,8 +184,8 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
             )}
 
             {/* Actions */}
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
-                <Button type="button" variant="outline" onClick={onClose}>
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+                <Button type="button" variant="outline" onClick={onClose} className="w-full sm:w-auto">
                     Cancel
                 </Button>
 
@@ -193,6 +193,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     type="submit"
                     disabled={loading}
                     onClick={() => navigate("/organizer/me")}
+                    className="w-full sm:w-auto"
                 >
                     {loading ? "Saving..." : "Save Changes"}
                 </Button>

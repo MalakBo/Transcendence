@@ -173,7 +173,7 @@ export function OrganizerHome() {
     );
 
     return (
-        <div className="min-h-screen w-full bg-background text-foreground">
+        <div className="provider-page min-h-screen w-full bg-background pb-10">
             <main className="!block mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 
                 {/* Welcome banner */}

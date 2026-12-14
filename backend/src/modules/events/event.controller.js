@@ -11,11 +11,11 @@ export const createEvent = async (req, res) => {
         res.status(201).json(createdEvent);
     }
     catch (error) {
-    console.error("Create event failed:", error);
-    return res.status(400).json({
-        message: error.message
-    });
-}
+        console.error("Create event failed:", error);
+        return res.status(500).json({
+            message: "Failed to create event. Please try again later."
+        });
+    }
 }
 export const getEvent = async (req, res) => {
     try

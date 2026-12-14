@@ -11,6 +11,8 @@ export default function checkEvent(req, res, next) {
             throw new Error("Event date must be in the future.");
         if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
             throw new Error("invalide title.");
+        if (req.body.budget === undefined || req.body.budget === null || req.body.budget === "")
+            throw new Error("Budget is required.");
         if (req.body.budget < 0)
             throw new Error("the budget must be positif.");
         if (req.body.guestCount <= 0)
@@ -27,16 +29,16 @@ export default function checkEvent(req, res, next) {
 
 // validate data before update the a profile data
 
-function isValideNumder(value) {
-    if (value.length !== 10 || !(value.startsWith("06") || value.startsWith("07")))
-        return false;
-    for (let i = 0; i < value.length; i++)
-    {
-        if (value[i] < '0' || value[i] > '9')
-                return false;
-    }
-    return true
-}
+// function isValideNumder(value) {
+//     if (value.length !== 10 || !(value.startsWith("06") || value.startsWith("07")))
+//         return false;
+//     for (let i = 0; i < value.length; i++)
+//     {
+//         if (value[i] < '0' || value[i] > '9')
+//                 return false;
+//     }
+//     return true
+// }
 
 function isValidAvatarUrl(value) {
     if (!isNonemptyString(value)) return false;
@@ -64,10 +66,10 @@ export function checkData(req, res, next) {
             if (!isNonemptyString(req.body.description))
                 throw new Error("Invalid description");
         }
-        if (req.body.phone !== undefined) {
-            if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
-                throw new Error("the number phone must be 06X XXX XXXX");
-        }
+        // if (req.body.phone !== undefined) {
+        //     if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
+        //         throw new Error("the number phone must be 06X XXX XXXX");
+        // }
         if (req.body.avatarUrl !== undefined) {
             if (!isNonemptyString(req.body.avatarUrl) || !isValidAvatarUrl(req.body.avatarUrl))
                     throw new Error("invalide avatar");
@@ -94,7 +96,7 @@ export function checkUpdateEvent(req, res, next) {
             throw new Error("Invalid location.");
         if (eventDate !== undefined) {
             const date = new Date(eventDate).getTime();
-            if (typeof eventDate !== "string" || !eventDate.trim() || Number.isNaN(date) || date < Date.now())
+            if (typeof eventDate !== "string" || !eventDate.trim() || Number.isNaN(date) || date <= new Date().setHours(0, 0, 0, 0))
                 throw new Error("Event date must be in the future.");
         }
         if (budget !== undefined && (budget === "" || !Number.isFinite(Number(budget)) || Number(budget) < 0))

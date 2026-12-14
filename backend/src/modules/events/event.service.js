@@ -11,8 +11,8 @@ export const createEventService = async (data, Id) => {
             description : data.description,
             eventDate: Temporal.Instant.from(`${data.eventDate}T00:00:00Z`), // cuz in prisma the eventDate in DateTime
             location : data.location,
-            guestCount : data.guestCount,
-            budget : data.budget,
+            guestCount : Number(data.guestCount),
+            budget : Number(data.budget),
             images: data.images || [],
             services: data.services || []
         }

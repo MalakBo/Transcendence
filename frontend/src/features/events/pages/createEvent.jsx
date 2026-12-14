@@ -113,15 +113,15 @@ export function CreateEvent() {
                             <option value="">Choose a service</option>
                             <option value="Catering">Catering</option>
                             <option value="Photography">Photography</option>
-                            <option value="Music / DJ">Music & DJ</option>
+                            <option value="Music & DJ">Music & DJ</option>
                             <option value="Decoration">Decoration</option>
-                            <option value="Decoration">Videography</option>
-                            <option value="Decoration">Venue</option>
-                            <option value="Decoration">Beauty & Makeup</option>
-                            <option value="Decoration">Event planning</option>
-                            <option value="Decoration">Transportation</option>
-                            <option value="Decoration">Cake & Pastry</option>
-                            <option value="Decoration">Entertainment</option>
+                            <option value="Videography">Videography</option>
+                            <option value="Venue">Venue</option>
+                            <option value="Beauty & Makeup">Beauty & Makeup</option>
+                            <option value="Event planning">Event planning</option>
+                            <option value="Transportation">Transportation</option>
+                            <option value="Cake & Pastry">Cake & Pastry</option>
+                            <option value="Entertainment">Entertainment</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>

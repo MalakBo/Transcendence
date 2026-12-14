@@ -102,19 +102,18 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
 
                 <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
                     {[
-                        "Music / DJ",
+                        "Photography",
+                        "Videography",
                         "Catering",
                         "Decoration",
-                        "Photography",
-                        "Lighting",
-                        "Transportation",
-                        "Videography",
+                        "Music & DJ",
                         "Venue",
                         "Beauty & Makeup",
                         "Event planning",
+                        "Transportation",
                         "Cake & Pastry",
                         "Entertainment",
-                        "other"
+                        "Other"
                     ].map((service) => (
                         <label
                             key={service}

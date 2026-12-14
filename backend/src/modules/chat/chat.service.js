@@ -25,15 +25,37 @@ export async function getForMember(conversationId, userId) {
   return conversation;
 }
 
-export async function listMessages(conversationId, userId) {
-  if (!(await getForMember(conversationId, userId))) throw new Error("forbidden");
-  const rows = await Messages.where({ conversationId }).all();
-  return rows.sort((a, b) => time(a.createdAt) - time(b.createdAt));
+export async function listMessages(conversationId, userId, limit = 50) {
+  if (!(await getForMember(conversationId, userId))) {
+    throw new Error("forbidden");
+  }
+
+  const safeLimit =
+    Number.isInteger(limit) && limit > 0
+      ? Math.min(limit, 100)
+      : 50;
+
+  const rows = await Messages.where({ conversationId })
+    .orderBy((m) => m.createdAt.desc())
+    .limit(safeLimit)
+    .all();
+
+  return rows.reverse();
 }
 
 export async function saveMessage(conversationId, userId, content) {
-  if (!(await getForMember(conversationId, userId))) throw new Error("forbidden");
-  if (!content || !content.trim()) throw new Error("empty message");
+  if (!(await getForMember(conversationId, userId))) {
+    throw new Error("forbidden");
+  }
+
+  if (typeof content !== "string" || !content.trim()) {
+    throw new Error("empty message");
+  }
+
+  if (content.length > 2000) {
+    throw new Error("message too long");
+  }
+
   return Messages.create({
     conversationId,
     senderId: userId,
@@ -53,9 +75,12 @@ export async function listConversations(userId) {
       const otherId = c.userLowId === userId ? c.userHighId : c.userLowId;
       const [other, messages] = await Promise.all([
         Users.where({ id: otherId }).select("id", "name", "avatarUrl").first(),
-        Messages.where({ conversationId: c.id }).all(),
+        Messages.where({ conversationId: c.id })
+            .orderBy((m) => m.createdAt.desc())
+            .limit(1)
+            .first(),
       ]);
-      const last = messages.sort((a, b) => time(b.createdAt) - time(a.createdAt))[0];
+      const last = messages;
       return {
         id: c.id,
         with: other,

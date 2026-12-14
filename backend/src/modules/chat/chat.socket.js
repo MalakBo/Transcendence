@@ -11,11 +11,15 @@ export function registerChat(io) {
         socket.handshake.headers.cookie || ""
       );
       const token = cookies.jwt;
+      
 
       if (!token) {
         return next(new Error("unauthorized"));
       }
       const payload = jwt.verify(token, process.env.JWT_SECRET);
+      if (!payload.id || !Number.isFinite(payload.exp)) {
+        return next(new Error("unauthorized"));
+      }
       const user = await findUserById(payload.id);
     if (!user || !user.isActive)
       return next(new Error("unauthorized"));

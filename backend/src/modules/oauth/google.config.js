@@ -1,6 +1,5 @@
 import passport from "passport";
 import { Strategy } from "passport-google-oauth20";
-import { db } from "../../prisma/db.ts";
 import { Users, findUserByEmail } from "../auth/auth.service.js";
 import { SIGNUP_ROLES, normalizeEmail } from "../auth/auth.utils.js";
 
@@ -26,9 +25,11 @@ async function handleGoogleLogin(req, accessToken, refreshToken, profile, done)
         if (existingUser && !existingUser.isActive)
             return done(null, false);
         if (existingUser)
-            return done(null, existingUser);
-
-        const role = req.cookies.userRole;
+        {
+            const { password, ...safeUser } = existingUser;
+            return done(null, safeUser);
+        }
+        const role = req.cookies?.userRole;
         if (!SIGNUP_ROLES.includes(role))
             return done(null, false);
 

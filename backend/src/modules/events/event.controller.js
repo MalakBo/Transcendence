@@ -46,6 +46,7 @@ export const getEventById = async (req, res) => {
     }
 }
 
+
 export const updateEvent = async (req, res) => {
     try {
         const images = (req.files || []).map(
@@ -53,16 +54,13 @@ export const updateEvent = async (req, res) => {
         );
         const data = { ...req.body };
         // Convert services back to an array
-        if (data.services !== undefined) {
+        if (data.services !== undefined)
             data.services = JSON.parse(data.services);
-        }
         // Convert numeric fields
-        if (data.budget !== undefined && data.budget !== "") {
+        if (data.budget !== undefined && data.budget !== "")
             data.budget = Number(data.budget);
-        }
-        if (data.guestCount !== undefined && data.guestCount !== "") {
+        if (data.guestCount !== undefined && data.guestCount !== "")
             data.guestCount = Number(data.guestCount);
-        }
         const updatedEvent = await updatedEventService(
             req.user.id,
             req.params.id,
@@ -70,12 +68,12 @@ export const updateEvent = async (req, res) => {
         );
         return res.status(200).json(updatedEvent);
     } catch (error) {
-        console.error("Update event error:", error);
-        return res.status(404).json({
-            message: error.message
+        const status = error.status || 500;
+        return res.status(status).json({
+            message: error.status ? error.message : "Failed to update event."
         });
     }
-}
+};
 
 export const updateEventImage = async (req, res) => {
     try {

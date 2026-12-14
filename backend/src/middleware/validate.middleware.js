@@ -1,6 +1,21 @@
 function isNonemptyString(value) {
     return (typeof value === "string" && value.trim().length > 0);
 }
+const allowedServices = [
+    "Photography",
+    "Videography",
+    "Catering",
+    "Decoration",
+    "Music & DJ",
+    "Venue",
+    "Beauty & Makeup",
+    "Event planning",
+    "Transportation",
+    "Cake & Pastry",
+    "Entertainment",
+    "Other"
+];
+
 export default function checkEvent(req, res, next) {
     try
     {
@@ -17,6 +32,13 @@ export default function checkEvent(req, res, next) {
             throw new Error("the budget must be positif.");
         if (req.body.guestCount <= 0)
             throw new Error("the number of guest must be more than 0.");
+        const services = req.body.services
+            ? JSON.parse(req.body.services)
+            : [];
+        if (!Array.isArray(services) ||
+            !services.every(service => allowedServices.includes(service))) {
+            throw new Error("Invalid event services.");
+        }
         next();
     }
     catch(error)
@@ -103,6 +125,13 @@ export function checkUpdateEvent(req, res, next) {
             throw new Error("The budget must be positive.");
         if (guestCount !== undefined && (!Number.isInteger(Number(guestCount)) || Number(guestCount) <= 0))
             throw new Error("The number of guests must be more than 0.");
+        if (req.body.services !== undefined) {
+            const services = JSON.parse(req.body.services);
+        if (!Array.isArray(services) ||
+            !services.every(service => allowedServices.includes(service))) {
+            throw new Error("Invalid event services.");
+        }
+        }
         next();
     }
     catch(error) {

@@ -51,18 +51,17 @@ export function registerChat(io) {
       }
     });
 
-    socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
+        socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
       const reply = typeof ack === "function" ? ack : () => {};
 
       try {
-        if (socket.tokenExpired) {
+        if (Date.now() >= socket.tokenExp) {
           reply({ ok: false, error: "expired" });
-          socket.disconnect();
+          socket.disconnect(true);
           return;
         }
-        
+
         const conversation = await getForMember(conversationId, socket.userId);
-      
         if (!conversation) {
           reply({ ok: false, error: "forbidden" });
           return;
@@ -72,59 +71,31 @@ export function registerChat(io) {
           conversation.userLowId === socket.userId
             ? conversation.userHighId
             : conversation.userLowId;
+
         const [sender, areFriends] = await Promise.all([
           findUserById(socket.userId),
-          AreTheyFriends(socket.userId, otherId)
+          AreTheyFriends(socket.userId, otherId),
         ]);
-      
+
         if (!sender || !sender.isActive) {
           reply({ ok: false, error: "unauthorized" });
-          socket.disconnect();
+          socket.disconnect(true);
           return;
         }
-      
+
         if (!areFriends) {
           reply({ ok: false, error: "not friends" });
           return;
         }
-      
-        const message = await saveMessage({
-          conversationId,
-          senderId: socket.userId,
-          content
-    });
 
-    io.to(`conv:${conversationId}`).emit("message:new", message);
-
-      reply({ ok: true, id: message.id });
-
-    }catch (error) {
-      console.error("message:send error:", error);
-      reply({ ok: false, error: "failed" });
-    }
-});
-
-    socket.on("message:send", async ({ conversationId, content } = {}) => {
-      try {
-        const isMember = await getForMember(
-          conversationId,
-          socket.userId
-        );
-
-        if (!isMember) return;
-
-        const message = await saveMessage(
-          conversationId,
-          socket.userId,
-          content
-        );
+        const message = await saveMessage(conversationId, socket.userId, content);
 
         io.to(`conv:${conversationId}`).emit("message:new", message);
-
+        reply({ ok: true, id: message.id });
       } catch (error) {
-        console.error("Message sending error:", error.message);
+        console.error("message:send error:", error);
+        reply({ ok: false, error: "failed" });
       }
     });
-
   });
 }

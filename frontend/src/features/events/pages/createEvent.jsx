@@ -43,16 +43,14 @@ export function CreateEvent() {
         setPictures(prev => prev.filter((_, i) => i !== index));
     }
     return (
-        <div className="min-h-screen w-full bg-[#faf6f1] text-[#1f1b3a]">
+        <div className="min-h-screen w-full bg-background text-foreground">
             <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
-
                 {/* Card with the form */}
                 <form onSubmit={handleSubmet}
-                    className="grid grid-cols-1 gap-x-5 gap-y-5 rounded-2xl bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-3">
-                        {/* Page title (above the card) */}
+                    className="grid grid-cols-1 gap-x-5 gap-y-5 lg:grid-cols-3">
                         {/* Page title */}
                     <div className="lg:col-span-3 mb-2">
-                        <h1 className="border-l-4 border-[#5D1C34] pl-3 font-serif text-3xl font-semibold">
+                        <h1 className=" pl-3 font-serif text-3xl font-semibold">
                             Create Event
                         </h1>
                         <p className="mt-2 pl-4 text-sm text-muted-foreground">
@@ -110,12 +108,20 @@ export function CreateEvent() {
                                 ...eventinfo,
                                 services: [event.target.value]
                             })}
+
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]">
                             <option value="">Choose a service</option>
                             <option value="Catering">Catering</option>
                             <option value="Photography">Photography</option>
-                            <option value="Music / DJ">Music / DJ</option>
+                            <option value="Music & DJ">Music & DJ</option>
                             <option value="Decoration">Decoration</option>
+                            <option value="Videography">Videography</option>
+                            <option value="Venue">Venue</option>
+                            <option value="Beauty & Makeup">Beauty & Makeup</option>
+                            <option value="Event planning">Event planning</option>
+                            <option value="Transportation">Transportation</option>
+                            <option value="Cake & Pastry">Cake & Pastry</option>
+                            <option value="Entertainment">Entertainment</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>

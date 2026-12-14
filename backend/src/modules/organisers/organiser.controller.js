@@ -50,8 +50,8 @@ export const getOrganiserProfileByid = async (req, res) => {
             }
             const profile = {
                 name: user.name,
-                email: user.email,
-                phone: user.phone,
+                // email: user.email,
+                // phone: user.phone,
                 avatarUrl: user.avatarUrl,
                 location: user.location,
                 description: user.description,
@@ -69,8 +69,8 @@ export const getOrganiserProfile = async (req, res) => {
             return res.status(401).json({ message: "Unauthorized" });
         const profile = {
             name: req.user.name,
-            email: req.user.email,
-            phone: req.user.phone,
+            // email: req.user.email,
+            // phone: req.user.phone,
             avatarUrl: req.user.avatarUrl,
             location: req.user.location,
             description: req.user.description,
@@ -88,12 +88,11 @@ export const updateOrganiserProfile = async (req, res) => {
         const updatedProfile = await updateProfileInDB(req.user.id, req.body);
         const safeUpdatefProfile = {
             name : updatedProfile.name,
-            email : updatedProfile.email,
-            phone : updatedProfile.phone,
-            avatarUrl : updatedProfile.avatarUrl,
+            // i did delete the phone so it should deleted in database
+            // avatarUrl : updatedProfile.avatarUrl,
             location : updatedProfile.location,
-            description : updatedProfile.description,
-            coverImageUrl : updatedProfile.coverImageUrl
+            description : updatedProfile.description
+            // coverImageUrl : updatedProfile.coverImageUrl
         };
         res.status(200).json(safeUpdatefProfile);
     }

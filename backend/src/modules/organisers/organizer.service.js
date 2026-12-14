@@ -23,12 +23,10 @@ export const updateProfileInDB = async (organiserId, data) => {
     const user = db.orm.public.User;
     const allowedFeilds = [
         "name",
-        "phone",
-        "avatarUrl",
-        "email",
+        // "avatarUrl",
         "description",
-        "location",
-        "coverImageUrl"
+        "location"
+        // "coverImageUrl" cuz someone can bypass your dedicated image-upload endpoint and send an arbitrary URL directly
     ];
     for (const feild of Object.keys(data)){
         if (!allowedFeilds.includes(feild))

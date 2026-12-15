@@ -5,7 +5,7 @@ const Conversations = db.orm.public.Conversation;
 const Messages = db.orm.public.Message;
 const Users = db.orm.public.User;
 
-const time = (v) => (v instanceof Date ? v.getTime() : new Date(String(v)).getTime());
+const time = (v) => new Date(v).getTime();
 
 export async function createConversationForUsers(userAId, userBId) {
   if (userAId === userBId) throw new Error("cannot chat with yourself");
@@ -44,24 +44,15 @@ export async function listMessages(conversationId, userId, limit = 50) {
 }
 
 export async function saveMessage(conversationId, userId, content) {
-  if (!(await getForMember(conversationId, userId))) {
-    throw new Error("forbidden");
-  }
+  if (!(await getForMember(conversationId, userId))) throw new Error("forbidden");
 
-  if (typeof content !== "string" || !content.trim()) {
-    throw new Error("empty message");
-  }
+  const text = typeof content === "string" ? content.trim() : "";
+  if (!text) throw new Error("empty message");
+  if (text.length > 2000) throw new Error("message too long");
 
-  if (content.length > 2000) {
-    throw new Error("message too long");
-  }
-
-  return Messages.create({
-    conversationId,
-    senderId: userId,
-    content: content.trim(),
-  });
+  return Messages.create({ conversationId, senderId: userId, content: text });
 }
+
 
 export async function listConversations(userId) {
   const [asLow, asHigh] = await Promise.all([
@@ -73,14 +64,13 @@ export async function listConversations(userId) {
   const items = await Promise.all(
     rows.map(async (c) => {
       const otherId = c.userLowId === userId ? c.userHighId : c.userLowId;
-      const [other, messages] = await Promise.all([
+      const [other, last] = await Promise.all([
         Users.where({ id: otherId }).select("id", "name", "avatarUrl").first(),
         Messages.where({ conversationId: c.id })
-            .orderBy((m) => m.createdAt.desc())
-            .limit(1)
-            .first(),
+          .orderBy((m) => m.createdAt.desc())
+          .limit(1)
+          .first(),
       ]);
-      const last = messages;
       return {
         id: c.id,
         with: other,
@@ -97,13 +87,13 @@ export async function listConversations(userId) {
 }
 
 export async function openConversationWith(userId, otherUserId) {
+  if (typeof otherUserId !== "string" || !otherUserId.trim())
+    throw new Error("otherUserId is required");
 
-    if (typeof otherUserId !== 'string' || otherUserId.trim().length === 0)
-        throw new Error("otherUserId is required");
-    const other = await db.orm.public.User.where({ id: otherUserId }).select("id").first()
-    if (!other)
-        throw new Error("user not found")
-      if (!(await AreTheyFriends(userId, otherUserId))) 
-          throw new Error("not friends");
-    return createConversationForUsers(userId, otherUserId)
+  const other = await Users.where({ id: otherUserId }).select("id").first();
+  if (!other) throw new Error("user not found");
+
+  if (!(await AreTheyFriends(userId, otherUserId))) throw new Error("not friends");
+
+  return createConversationForUsers(userId, otherUserId);
 }

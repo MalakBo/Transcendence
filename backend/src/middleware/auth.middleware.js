@@ -1,11 +1,10 @@
 import jwt from "jsonwebtoken";
 import { findUserById } from "../modules/auth/auth.service.js";
 
-const getToken = (req) => {
-  if (req.cookies?.jwt) return req.cookies.jwt;
-  const header = req.headers.authorization;
-  return header?.startsWith("Bearer ") ? header.slice(7) : null;
-};
+function getToken(req) 
+{
+  return req.cookies?.jwt || null;
+}
 
 export const protect = async (req, res, next) => {
   try {

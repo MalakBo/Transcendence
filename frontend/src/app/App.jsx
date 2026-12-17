@@ -9,6 +9,7 @@
 
 
 // // Organizer event management
+// // import { MyEvents } from "../features/events/components/MyEvents.jsx";
 // import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 // import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
 // import { EditProfile } from "../features/events/components/editProfile.jsx";

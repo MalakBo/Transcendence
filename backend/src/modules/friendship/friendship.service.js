@@ -111,18 +111,6 @@ export async function sendRequest(senderId, receiverId)
     return request;
 }
 
-export async function listSentRequests(userId)
-{
-    const sent = await db.orm.public.Friendship
-        .where({ senderId: userId })
-        .where({ status: "PENDING" })
-        .include("sender", (sender) => sender.select("id", "name"))
-        .orderBy((friendship) => friendship.createdAt.desc())
-        .all();
-
-    return sent;
-}
-
 export async function listReceivedRequests(userId)
 {
     const requests = await db.orm.public.Friendship

@@ -19,4 +19,4 @@ export function emitNotification(notification) {
     ioInstance
         .to(`user:${notification.recipientId}`)
         .emit("notification:new", notification);
-}  
+}

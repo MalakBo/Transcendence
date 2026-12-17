@@ -4,7 +4,8 @@ import { getForMember, saveMessage } from "./chat.service.js";
 import { findUserById } from "../auth/auth.service.js";
  import { AreTheyFriends } from "../friendship/friendship.service.js";
 
-export function registerChat(io) {
+export function registerChat(io) 
+{
   io.use(async (socket, next) => {
   try {
     const cookies = cookie.parse(
@@ -12,7 +13,6 @@ export function registerChat(io) {
       );
       const token = cookies.jwt;
       
-
       if (!token) {
         return next(new Error("unauthorized"));
       }
@@ -21,11 +21,11 @@ export function registerChat(io) {
         return next(new Error("unauthorized"));
       }
       const user = await findUserById(payload.id);
-    if (!user || !user.isActive)
-      return next(new Error("unauthorized"));
-    socket.userId = payload.id;
-    socket.tokenExp = payload.exp * 1000;
-    next()
+      if (!user || !user.isActive)
+        return next(new Error("unauthorized"));
+      socket.userId = payload.id;
+      socket.tokenExp = payload.exp * 1000;
+      next()
   } catch (error) {
     next(new Error("unauthorized"));
   }
@@ -41,21 +41,16 @@ export function registerChat(io) {
 
     socket.on("conversation:join", async (conversationId) => {
       try {
-        const isMember = await getForMember(
-          conversationId,
-          socket.userId
-        );
-
-        if (!isMember) return;
-
+        const isMember = await getForMember(conversationId, socket.userId);
+        if (!isMember)
+          return;
         socket.join(`conv:${conversationId}`);
-
       } catch (error) {
         console.error("Conversation join error:", error.message);
       }
     });
 
-        socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
+      socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
       const reply = typeof ack === "function" ? ack : () => {};
 
       try {

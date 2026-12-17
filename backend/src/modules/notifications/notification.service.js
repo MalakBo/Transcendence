@@ -2,15 +2,16 @@ import { db } from "../../prisma/db.ts";
 import { getUserFriend } from "../friendship/friendship.service.js";
 import { emitNotification } from "./notification.socket.js";
 
-export async function createNotification(data) {
+export async function createNotification(data)
+{
     if (
         !data?.recipientId ||
         !data?.actorId ||
         !data?.action ||
         !data?.entityType ||
         !data?.entityId ||
-        !data?.message
-    ) {
+        !data?.message )
+    {
         throw new Error("Notification data is incomplete");
     }
 
@@ -24,7 +25,8 @@ export async function createNotification(data) {
     });
 }
 
-export async function getUserNotifications(userId, page = 1, limit = 10) {
+export async function getUserNotifications(userId, page = 1, limit = 10)
+{
     if (!userId)
         throw new Error("User ID is required");
 
@@ -46,7 +48,8 @@ export async function getUserNotifications(userId, page = 1, limit = 10) {
     return notifications;
 }
 
-export async function getUnreadNotificationsCount(userId) {
+export async function getUnreadNotificationsCount(userId)
+{
     if (!userId)
         throw new Error("User ID is required");
 
@@ -62,21 +65,24 @@ export async function getUnreadNotificationsCount(userId) {
     return result.count;
 }
 
-export async function markNotificationAsRead(notificationId, userId) {
-  const found = await db.orm.public.Notification
-    .where({ id: notificationId, recipientId: userId })
-    .first();
-  if (!found) {
-    const error = new Error("Notification not found");
-    error.statusCode = 404;
-    throw error;
-  }
-  return db.orm.public.Notification
-    .where({ id: notificationId })
-    .update({ isRead: true });
+export async function markNotificationAsRead(notificationId, userId)
+{
+    const found = await db.orm.public.Notification
+      .where({ id: notificationId, recipientId: userId })
+      .first();
+    if (!found) 
+    {
+      const error = new Error("Notification not found");
+      error.statusCode = 404;
+      throw error;
+    }
+    return db.orm.public.Notification
+      .where({ id: notificationId })
+      .update({ isRead: true });
 }
 
-export async function notifyFriends(actorId, action, entityType, entityId, message) {
+export async function notifyFriends(actorId, action, entityType, entityId, message)
+{
   try {
     const friends = await getUserFriend(actorId);
 

@@ -97,20 +97,21 @@ export async function notifyFriends(actorId, action, entityType, entityId, messa
   }
 }
 
-export async function notifyUser(actorId, userId, action, entityType, entityId, message)
+export async function notifyUser(actorId, recipientId, action, entityType, entityId, message)
 {
+    if (!recipientId || actorId === recipientId)
+      return;
     try {
-        const notification = await createNotification({
-            recipientId: userId,
-            actorId,
-            action,
-            entityType,
-            entityId,
-            message,
-          });
-          emitNotification(notification);
+      const notification = await createNotification({
+        recipientId,
+        actorId,
+        action,
+        entityType,
+        entityId,
+        message,
+      });
+      emitNotification(notification);
+    } catch (e) {
+      console.error("notifyUser failed:", e.message);
     }
-    catch (e) {
-    console.error("notifyFriends failed:", e.message);
-  }
 }

@@ -1,5 +1,6 @@
 import { db } from "../../prisma/db.ts";
 import { withBookingLock } from "./booking.lock.js";
+import { notifyUser } from "../notifications/notification.service.js";
 // async means our fct performs an asynchronous operation
 // await : wait for our database query to finish
 // .all() : retrieves the booking records
@@ -39,6 +40,14 @@ export const getAllBookings = async (userId, role) =>
                 });
             }
         }
+    await notifyUser(
+        userId,
+        role === "ORGANIZER" ? provider.userId : event.organizerId,
+        "CREATED", "BOOKING", booking.id,
+        role === "ORGANIZER"
+            ? `New booking request for your service: ${service.name}`
+            : `A provider sent a request for your event: ${event.title}`
+    );
         return bookings;
     }
     // if (role === "ORGANIZER") 
@@ -355,7 +364,18 @@ export const updateBookingStatus = async (
         error.statusCode = 409;
         throw error;
     }
-
+    let toUserId = event.organizerId;
+    if (booking.initiatedBy === "PROVIDER") {
+        const svc = await db.orm.public.ProviderService
+            .where({ id: booking.providerServiceId }).first();
+        const prof = svc && await db.orm.public.ProviderProfile
+            .where({ id: svc.providerId }).first();
+        toUserId = prof?.userId;
+    }
+    await notifyUser(
+        userId, toUserId, "UPDATED", "BOOKING", booking.id,
+        `Your booking request was ${status === "ACCEPTED" ? "accepted" : "rejected"}`
+    );
     return updatedBooking;
 });
 

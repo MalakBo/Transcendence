@@ -1,5 +1,6 @@
 import { and, or} from "@prisma/orm-postgres/orm-client";
 import { db } from "../../prisma/db.ts";
+import { notifyUser } from "../notifications/notification.service.js";
 
 export async function findUser(userId)
 {
@@ -107,7 +108,12 @@ export async function sendRequest(senderId, receiverId)
         senderId: senderId,
         receiverId: receiverId,
     });
-
+    //send request notification
+    const sender = await findUser(senderId);
+    await notifyUser(
+        senderId, receiverId, "CREATED", "FRIENDSHIP", request.id,
+        `${sender.name} sent you a friend request`
+    );
     return request;
 }
 
@@ -146,6 +152,12 @@ export async function acceptRequest(friendshipId)
         .where({ id: friendshipId })
         .update({ status: "ACCEPTED" });
 
+    //send notification
+    const accepter = await findUser(friendship.receiverId);
+    await notifyUser(
+        friendship.receiverId, friendship.senderId, "UPDATED", "FRIENDSHIP", friendship.id,
+        `${accepter.name} accepted your friend request`
+    );
     return friendship;
 }
 

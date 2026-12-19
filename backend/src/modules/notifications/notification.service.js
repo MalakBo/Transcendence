@@ -81,14 +81,13 @@ export async function markNotificationAsRead(notificationId, userId)
       .update({ isRead: true });
 }
 
-export async function notifyFriends(actorId, action, entityType, entityId, message)
+export async function notifyUser(actorId, recipientId, action, entityType, entityId, message)
 {
-  try {
-    const friends = await getUserFriend(actorId);
-
-    for (const friend of friends) {
+    if (!recipientId || actorId === recipientId)
+      return;
+    try {
       const notification = await createNotification({
-        recipientId: friend.id,
+        recipientId,
         actorId,
         action,
         entityType,
@@ -96,8 +95,16 @@ export async function notifyFriends(actorId, action, entityType, entityId, messa
         message,
       });
       emitNotification(notification);
+    } catch (e) {
+      console.error("notifyUser failed:", e.message);
     }
-  } catch (e) {
-    console.error("notifyFriends failed:", e.message);
-  }
+}
+
+export async function notifyFriends(actorId, action, entityType, entityId, message)
+{
+    const friends = await getUserFriend(actorId);
+
+    for (const friend of friends) {
+        await notifyUser(actorId, friend.id, action, entityType, entityId, message);
+    }
 }

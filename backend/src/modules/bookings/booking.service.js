@@ -1,6 +1,7 @@
 import { db } from "../../prisma/db.ts";
 import { withBookingLock } from "./booking.lock.js";
 import { notifyUser } from "../notifications/notification.service.js";
+
 // async means our fct performs an asynchronous operation
 // await : wait for our database query to finish
 // .all() : retrieves the booking records

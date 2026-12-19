@@ -1,5 +1,6 @@
 import { and, or} from "@prisma/orm-postgres/orm-client";
 import { db } from "../../prisma/db.ts";
+import { db } from "../../prisma/db.ts";
 import { notifyUser } from "../notifications/notification.service.js";
 
 export async function findUser(userId)
@@ -115,18 +116,6 @@ export async function sendRequest(senderId, receiverId)
         `${sender.name} sent you a friend request`
     );
     return request;
-}
-
-export async function listSentRequests(userId)
-{
-    const sent = await db.orm.public.Friendship
-        .where({ senderId: userId })
-        .where({ status: "PENDING" })
-        .include("sender", (sender) => sender.select("id", "name"))
-        .orderBy((friendship) => friendship.createdAt.desc())
-        .all();
-
-    return sent;
 }
 
 export async function listReceivedRequests(userId)

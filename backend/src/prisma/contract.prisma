@@ -208,6 +208,7 @@ model Event {
 
   eventDate   DateTime
   location    String
+  // i need to make the budget and huestCount optional
   guestCount  Int
   budget      Decimal
 

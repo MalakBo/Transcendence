@@ -11,8 +11,8 @@ export const createEventService = async (data, Id) => {
             description : data.description,
             eventDate: Temporal.Instant.from(`${data.eventDate}T00:00:00Z`), // cuz in prisma the eventDate in DateTime
             location : data.location,
-            guestCount : data.guestCount,
-            budget : data.budget,
+            guestCount : Number(data.guestCount),
+            budget : Number(data.budget),
             images: data.images || [],
             services: data.services || []
         }
@@ -37,36 +37,63 @@ export const getEventByIdService = async (eventId) => {
     return getedEventById;
 }
 
+
 export const updatedEventService = async (userId, eventId, data) => {
-    const forbidenfield = [
-        "organizerId",
-        "id"
+    // Only these fields can be updated by the organizer
+    const allowedFields = [
+        "title",
+        "description",
+        "eventType",
+        "location",
+        "eventDate",
+        "budget",
+        "guestCount",
+        "services",
+        "images"
     ];
-    for (const feild of forbidenfield) {
-        if (Object.hasOwn(data, feild))
-            throw Error("bad request");
+    // Reject fields that are not allowed
+    const invalidFields = Object.keys(data).filter(
+        field => !allowedFields.includes(field)
+    );
+    if (invalidFields.length > 0) {
+        const error = new Error("Invalid fields in event update.");
+        error.status = 400;
+        throw error;
     }
+    // Keep only allowed fields
+    const updateData = Object.fromEntries(
+        Object.entries(data).filter(
+            ([field]) => allowedFields.includes(field)
+        )
+    );
     const event = db.orm.public.Event;
+    // Verify event ownership
     const existingEvent = await event.where({
         id: eventId,
         organizerId: userId
     }).first();
-    
-    if (!existingEvent)
-        throw Error("Event not found");
+    if (!existingEvent) {
+        const error = new Error("Event not found.");
+        error.status = 404;
+        throw error;
+    }
     // Convert eventDate to Temporal.Instant
-    if (data.eventDate) {
-        data.eventDate = Temporal.Instant.from(
-            new Date(data.eventDate).toISOString()
-        );}
-    const newImages = data.images || [];
-    const updatedData = {
-        ...data,
-        images: newImages.length > 0
-            ? newImages
-            : (existingEvent.images || [])
-    };
-    await event.where({id: eventId, organizerId: userId}).update(updatedData);
+    if (updateData.eventDate) {
+        updateData.eventDate = Temporal.Instant.from(
+            new Date(updateData.eventDate).toISOString()
+        );
+    }
+    // Preserve existing images if no new images are uploaded
+    const newImages = updateData.images || [];
+    updateData.images = newImages.length > 0
+        ? newImages
+        : (existingEvent.images || []);
+    // Update only permitted fields
+    await event.where({
+        id: eventId,
+        organizerId: userId
+    }).update(updateData);
+    // Notify friends
     await notifyFriends(
         userId,
         "UPDATED",

@@ -1,6 +1,5 @@
 import { and, or} from "@prisma/orm-postgres/orm-client";
 import { db } from "../../prisma/db.ts";
-import { db } from "../../prisma/db.ts";
 import { notifyUser } from "../notifications/notification.service.js";
 
 export async function findUser(userId)

@@ -1,9 +1,19 @@
-import { socket } from "../../chat/services/chatSocket.js";
+let ioInstance = null;
 
-export function subscribeToNotifications(callback) {
-    socket.on("notification:new", callback);
+export function registerNotifications(io) {
+    ioInstance = io;
 
-    return () => {
-        socket.off("notification:new", callback);
-    };
+    io.on("connection", (socket) => {
+        if (!socket.userId) return;
+
+        socket.join(`user:${socket.userId}`);
+    });
+}
+
+export function emitNotification(notification) {
+    if (!ioInstance) return;
+
+    ioInstance
+        .to(`user:${notification.recipientId}`)
+        .emit("notification:new", notification);
 }

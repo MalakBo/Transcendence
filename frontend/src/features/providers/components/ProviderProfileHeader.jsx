@@ -148,13 +148,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                             <Pencil className="size-4" />
                             Edit profile
                         </Button>
-                        <Button
-                            type="button"
-                            className="provider-primary"
-                            onClick={onEditLogo}>
-                            <Camera className="size-4" />
-                            Edit logo
-                        </Button>
 
                     </div>
                 )}
@@ -181,7 +174,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                 )}
 
             </div>
-
         </section>
     );
 }

@@ -1,15 +1,13 @@
 
-import { createProviderService, getProviderServices, updateProviderService, deleteProviderService, getServiceCategories } from "./providerService.service.js";
+import { messages } from "../chat/chat.controller.js";
+import { createProviderService, getProviderServices, updateProviderService, deleteProviderService, getServiceCategories, discoverServices, } from "./providerService.service.js";
 
 // CREATE PROVIDER SERVICE
 // POST /api/providers/:providerId/services
 
 export async function createService(req, res) {
   try {
-    // 1. Get provider ID from URL
     const { providerId } = req.params;
-
-    // 2. Check authentication
     if (!req.user?.id) {
       return res.status(401).json({
         success: false,
@@ -17,7 +15,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 3. Read request body
     const {
       categoryId,
       name,
@@ -26,7 +23,6 @@ export async function createService(req, res) {
       pricingType,
     } = req.body ?? {};
 
-    // 4. Validate category ID
     if (
       typeof categoryId !== "string" ||
       !categoryId.trim()
@@ -37,7 +33,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 5. Validate service name
     if (
       typeof name !== "string" ||
       !name.trim()
@@ -47,8 +42,6 @@ export async function createService(req, res) {
         message: "name must be a non-empty string",
       });
     }
-
-    // 6. Validate description
     if (
       description != null &&
       typeof description !== "string"
@@ -59,7 +52,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 7. Validate pricing type
     const allowedPricingTypes = [
       "FIXED",
       "PER_HOUR",
@@ -74,7 +66,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 8. Validate required price
     if (
       typeof price !== "number" ||
       !Number.isFinite(price) ||
@@ -86,7 +77,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 9. Call the service layer
     const result = await createProviderService(
       providerId,
       req.user.id,
@@ -99,7 +89,6 @@ export async function createService(req, res) {
       },
     );
 
-    // 10. Provider not found
     if (result.status === "provider_not_found") {
       return res.status(404).json({
         success: false,
@@ -107,7 +96,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 11. Forbidden
     if (result.status === "forbidden") {
       return res.status(403).json({
         success: false,
@@ -115,7 +103,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 12. Invalid category ID
     if (result.status === "invalid_category") {
       return res.status(400).json({
         success: false,
@@ -123,7 +110,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 13. Category not found
     if (result.status === "category_not_found") {
       return res.status(400).json({
         success: false,
@@ -131,7 +117,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 14. Invalid service name
     if (result.status === "invalid_name") {
       return res.status(400).json({
         success: false,
@@ -139,7 +124,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 15. Invalid description
     if (result.status === "invalid_description") {
       return res.status(400).json({
         success: false,
@@ -147,7 +131,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 16. Invalid price
     if (result.status === "invalid_price") {
       return res.status(400).json({
         success: false,
@@ -155,7 +138,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 17. Invalid pricing type
     if (result.status === "invalid_pricing_type") {
       return res.status(400).json({
         success: false,
@@ -163,7 +145,6 @@ export async function createService(req, res) {
       });
     }
 
-    // 18. Unexpected result
     if (result.status !== "success") {
       console.error(
         "Unexpected createProviderService result:",
@@ -175,8 +156,6 @@ export async function createService(req, res) {
         message: "Unable to create provider service",
       });
     }
-
-    // 19. Success
     return res.status(201).json({
       success: true,
       message: "Provider service created successfully",
@@ -220,6 +199,7 @@ export async function getServices(req, res) {
     });
   }
 }
+
 // PATCH /api/providers/:providerId/services/:serviceId
 export async function updateService(req, res) {
   try {
@@ -291,6 +271,7 @@ export async function updateService(req, res) {
     });
   }
 }
+
 // DELETE /api/providers/:providerId/services/:serviceId
 export async function deleteService(req, res) {
   try {
@@ -320,6 +301,12 @@ export async function deleteService(req, res) {
         message: "You cannot delete another provider's service",
       });
     }
+    if (result.status === "service_has_bookings") {
+      return res.status(409).json({
+        success: false,
+        message: "This service cannot be deleted because it has booking history..",
+      });
+    }
     if(result.status !== "success") {
       return res.status(500).json({
         success: false,
@@ -338,6 +325,7 @@ export async function deleteService(req, res) {
     });
   }
 }
+
 export async function getCategories(req, res) {
   try {
     const categories = await getServiceCategories();
@@ -354,4 +342,120 @@ export async function getCategories(req, res) {
       message: "Internal server error",
     });
   }
+}
+
+export async function getDiscoverServices(req, res) {
+    try {
+        const allowedParams = [
+          "page",
+          "limit",
+          "search",
+          "location",
+          "category",
+          "sort",
+          "minPrice",
+          "maxPrice",
+        ];
+
+        for(const param of allowedParams) {
+          if (req.query[param] !== undefined && typeof req.query[param] !== "string")
+          {
+            return res.status(400).json({
+              success: false,
+              message: `Invalid ${param} parameter.`,
+            });
+          }
+        }
+
+        const page = Number(req.query.page ?? 1);
+        const limit = Number(req.query.limit ?? 6);
+
+        const search = req.query.search?.trim();
+        const location = req.query.location?.trim();
+        const category = req.query.category?.trim();
+
+        const sort = req.query.sort ?? "default";
+
+        const minPrice = req.query.minPrice !== undefined
+            ? Number(req.query.minPrice)
+            : undefined;
+
+        const maxPrice = req.query.maxPrice !== undefined
+            ? Number(req.query.maxPrice)
+            : undefined;
+
+        if (
+            !Number.isInteger(page) ||
+            !Number.isInteger(limit) ||
+            page < 1 ||
+            limit < 1 ||
+            limit > 100
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pagination.",
+            });
+        }
+
+        if (
+            (minPrice !== undefined &&
+                (!Number.isFinite(minPrice) || minPrice < 0)) ||
+
+            (maxPrice !== undefined &&
+                (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
+
+            (minPrice !== undefined &&
+                maxPrice !== undefined &&
+                minPrice > maxPrice)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid price range.",
+            });
+        }
+
+        const allowedSorts = [
+            "default",
+            "price-low",
+            "price-high",
+            "name",
+        ];
+
+        if (!allowedSorts.includes(sort)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid sorting option.",
+            });
+        }
+
+        const result = await discoverServices({
+            page,
+            limit,
+            search,
+            location,
+            category,
+            minPrice,
+            maxPrice,
+            sort,
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: result.services,
+
+            pagination: {
+                page,
+                limit,
+                hasMore: result.hasMore,
+            },
+        });
+
+    } catch (error) {
+        console.error("Error discovering services:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to retrieve services.",
+        });
+    }
 }

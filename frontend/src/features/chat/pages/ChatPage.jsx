@@ -3,6 +3,7 @@ import { Link, Outlet, useMatch } from "react-router-dom";
 import { getConversations } from "../services/chatApi";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import PresenceDot from "../../presence/components/PresenceDot";
+import { socket } from "../services/chatSocket";
 
 function formatTime(iso) {
   const date = new Date(iso);
@@ -46,6 +47,41 @@ export default function ChatPage() {
     loadConversations();
   }, []);
 
+  useEffect(() => {
+  const handleNewMessage = (message) => {
+    setConversations((prev) => {
+      const updated = prev.map((conversation) => {
+        if (String(conversation.id) !== String(message.conversationId)) {
+          return conversation;
+        }
+
+        return {
+          ...conversation,
+          lastMessage: message,
+        };
+      });
+
+      return updated.sort((a, b) => {
+        const timeA = new Date(
+          a.lastMessage?.createdAt ?? 0
+        ).getTime();
+
+        const timeB = new Date(
+          b.lastMessage?.createdAt ?? 0
+        ).getTime();
+
+        return timeB - timeA;
+      });
+    });
+  };
+
+  socket.on("message:new", handleNewMessage);
+
+  return () => {
+    socket.off("message:new", handleNewMessage);
+  };
+}, []);
+
   if (loading) return <p className="p-8 text-muted-foreground">Loading...</p>;
   if (error) return <p className="p-8 text-destructive">{error}</p>;
   if (conversations.length === 0) {
@@ -56,7 +92,7 @@ export default function ChatPage() {
         <p className="text-muted-foreground">
           You don't have any messages yet. Start a conversation with one of your friends!
         </p>
-        <Link to="/friends" className="text-primary underline underline-offset-4">
+        <Link to="/friends/list" className="text-primary underline underline-offset-4">
           View your friends
         </Link>
       </div>

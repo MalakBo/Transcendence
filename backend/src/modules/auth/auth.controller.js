@@ -1,66 +1,50 @@
-import { db } from "./auth.config.db.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Users, findUserByEmail, findUserById } from "./auth.service.js";
 import {
   generateToken,
-  pickOptionalFields,
-  isValidSignup,
+  normalizeEmail,
+  validateSignup,
+  isUniqueViolation,
   hashPassword,
-  findUserByEmail,
-  findUserById
+  sendAuthResponse
 } from "./auth.utils.js";
 
-const Users = db.orm.public.User;
+export async function register(req, res)
+{
+  const validationError = validateSignup(req.body);
+  if (validationError)
+    return res.status(400).json({ status: "error", message: validationError });
 
-const sendAuthResponse = (res, status, user, token) =>
-  res.status(status).json({
-    status: "success",
-    data: {
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        avatarUrl: user.avatarUrl,
-        role: user.role,
-        isActive: user.isActive,
-        createdAt: user.createdAt,
-      },
-      token,
-    },
-  });
+  const { name, password, role } = req.body;
+  const email = normalizeEmail(req.body.email);
 
-/* Sign up */
-const register = async (req, res) => {
-  if (!isValidSignup(req.body)) {
-    return res.status(401).json({
-      status: "error",
-      message: "Invalid mail or password"
+  if (await findUserByEmail(email))
+    return res.status(409).json({ status: "error", message: "User already exists with this mail" });
+
+  let user;
+  try
+  {
+    user = await Users.create({
+      name: name.trim(),
+      email,
+      password: await hashPassword(password),
+      role
     });
   }
-  const { name, email, password, role } = req.body;
-  if (await findUserByEmail(email)) {
-    return res.status(409).json({
-      status: "error",
-      message: "User already exists with this mail"
-    });
+  catch (error)
+  {
+    if (isUniqueViolation(error))
+      return res.status(409).json({ status: "error", message: "User already exists with this mail" });
+    throw error;
   }
 
-  //TO BE ADDED => checking if the fields (name, mail..) are valid
+  generateToken(user.id, res);
+  sendAuthResponse(res, 201, user);
+}
 
-  const user = await Users.create({
-    name,
-    email,
-    password: await hashPassword(password),
-    role,
-    ...pickOptionalFields(req.body),
-  });
-
-  const token = generateToken(user.id, res);
-  sendAuthResponse(res, 200, user, token);
-};
-
-const login = async (req, res) => {
+export async function login(req, res)
+{
   const { email, password } = req.body;
   const user = await findUserByEmail(email);
   const isPasswordValid = user && (await bcrypt.compare(password, user.password));
@@ -78,15 +62,15 @@ const login = async (req, res) => {
     });
   }
 
-  const token = generateToken(user.id, res);
-  sendAuthResponse(res, 200, user, token);
+  generateToken(user.id, res);
+  sendAuthResponse(res, 200, user);
 };
 
-/* Logout */
-const logout = async (req, res) => {
+export async function logout(req, res) 
+{
   res.clearCookie("jwt", { 
     httpOnly: true,
-    secure: process.env.NODE_ENV == "production",
+    secure: true,
     sameSite: "strict",
     path: "/",
   });
@@ -99,13 +83,12 @@ const logout = async (req, res) => {
       token: null,
     },
   });
-};
+}
 
-/* me */
-const me = async (req, res) => {
+export async function me(req, res)
+{
   const token = req.cookies.jwt;
 
-  // No cookie: nobody is logged in
   if (!token) {
     return res.status(200).json({
       status: "success",
@@ -124,7 +107,7 @@ const me = async (req, res) => {
       });
     }
 
-    return sendAuthResponse(res, 200, user, null);
+    return sendAuthResponse(res, 200, user);
   } catch (error) {
     return res.status(200).json({
       status: "success",
@@ -132,5 +115,3 @@ const me = async (req, res) => {
     });
   }
 };
-
-export { register, login, logout, me };

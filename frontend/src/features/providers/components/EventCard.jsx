@@ -27,7 +27,9 @@ export default function EventCard({ event }) {
 
     const EventIcon = eventIcons[eventType] || CalendarDays;
 
-    const uploadedImage = event.imageUrl || event.coverUrl;
+    const uploadedImage = event.images?.find(
+        (image) => typeof image === "string" && image.trim()
+    ) || event.imageUrl || event.coverUrl;
 
     const imageUrl = uploadedImage
         ? getImageUrl(uploadedImage)
@@ -128,7 +130,8 @@ export default function EventCard({ event }) {
                     </p>
 
                     <Link
-                        to={`/bookings/request/${event.id}`}
+                    // by basma
+                        to={`/view-event/${event.id}`}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition-colors hover:bg-[#490E20]"
                     >
                         View event

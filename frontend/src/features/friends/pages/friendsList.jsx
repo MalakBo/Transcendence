@@ -1,28 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { UserPlus } from "lucide-react";
+import { Users } from "lucide-react";
 
-import { Button } from "../../../components/ui/button";
 import { userFriends } from "../services/friendshipService";
 import { FriendsList } from "../components/FriendsList";
-import { Page } from "../components/PageLayout";
-
-function RequestsLink()
-{
-    return (
-        <Button asChild variant="outline" size="sm">
-            <Link to="/friends/requests">
-                <UserPlus />
-                Friend requests
-            </Link>
-        </Button>
-    );
-}
-
-function Message({ children, className = "text-muted-foreground" })
-{
-    return <p className={`text-center ${className}`}>{children}</p>;
-}
+import { Page, EmptyState, LoadingList, ErrorMessage } from "../components/PageLayout";
 
 export function ListFriends()
 {
@@ -41,7 +22,7 @@ export function ListFriends()
             catch (e)
             {
                 console.error("Error fetching friends:", e);
-                setError("Failed to load friends, do you have any?");
+                setError("We couldn't load your friends. Please try again.");
             }
             finally
             {
@@ -53,14 +34,25 @@ export function ListFriends()
 
     function renderContent()
     {
-        if (loading) return <Message>Loading...</Message>;
-        if (error) return <Message className="text-destructive">{error}</Message>;
-        if (friends.length === 0) return <Message>You don't have any friends yet, try making some.</Message>;
+        if (loading) return <LoadingList />;
+        if (error) return <ErrorMessage>{error}</ErrorMessage>;
+        if (friends.length === 0)
+            return (
+                <EmptyState
+                    icon={Users}
+                    title="No friends yet"
+                    text="Send a friend request from someone's profile to start chatting and working together."
+                />
+            );
         return <FriendsList friends={friends} />;
     }
 
+    const subtitle = !loading && friends.length > 0
+        ? `${friends.length} ${friends.length === 1 ? "friend" : "friends"}`
+        : "The people you work with";
+
     return (
-        <Page title="Friends" action={<RequestsLink />}>
+        <Page title="Friends" subtitle={subtitle}>
             {renderContent()}
         </Page>
     );

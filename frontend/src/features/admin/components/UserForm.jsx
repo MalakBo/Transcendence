@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import ImageUpload from "@/components/ui/ImageUpload";
+import { getImageUrl } from "@/services/api";
 
 import {
     Select,
@@ -19,7 +21,9 @@ export default function UserForm({
     loading,
     error
 }) {
+
     const isEditing = Boolean(user);
+    const [imageFile, setImageFile] = useState(null);
 
     const [form, setForm] = useState({
         name: user?.name ?? "",
@@ -55,7 +59,7 @@ export default function UserForm({
             data.password = form.password;
         }
 
-        onSubmit(data);
+        onSubmit(data, imageFile);
     }
 
     return (
@@ -63,6 +67,16 @@ export default function UserForm({
             onSubmit={handleSubmit}
             className="space-y-4"
         >
+            <div className="mx-auto w-full max-w-48">
+                <ImageUpload
+                    value={imageFile}
+                    onChange={setImageFile}
+                    currentImage={getImageUrl(user?.avatarUrl)}
+                    label="Profile picture (optional)"
+                    disabled={loading}
+                    aspectRatio="aspect-square"
+                />
+            </div>
             <div className="space-y-2">
                 <Label htmlFor="user-name">
                     Full name

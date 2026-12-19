@@ -175,7 +175,9 @@
 //         </Routes>
 //     );
 // }
-
+// Legal pages
+import PrivacyPolicyPage from "../features/legal/pages/PrivacyPolicyPage";
+import TermsOfServicePage from "../features/legal/pages/TermsOfServicePage";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -244,7 +246,7 @@ function HomePage() {
     }
 
     if (user.role === "ORGANIZER") {
-        return <Navigate to="/my-events" replace />;
+        return <Navigate to="/organizer/home" replace />;
     }
 
     return <Navigate to="/notAllowed" replace />;
@@ -266,31 +268,31 @@ export default function App() {
             <Route path="/profile/signup" element={<SignUp />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
-
+            {/* Public legal pages */}
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms-of-service" element={<TermsOfServicePage />} />
             <Route element={<GuestRoute />}>
                 <Route path="/get-started" element={<GetStarted />} />
+                <Route
+                    path="/notAllowed"
+                    element={<Placeholder title="No active account uses this Google email. Please sign up first." />}
+                />
             </Route>
 
             {/* Authenticated users */}
             <Route element={<ProtectedRoute />}>
-                <Route
-                    path="/notAllowed"
-                    element={<Placeholder title="You are not allowed" />}
-                />
-
                 <Route element={<AppLayout />}>
 
                     {/* Shared Organizer and Provider routes */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER"]} />}>
-                        <Route path="/friends" element={<ListFriends />} />
-                        <Route path="/friends/requests" element={<FriendRequests />} />
+                        <Route path="/friends" element={<FriendRequests />} />
+                        <Route path="/friends/list" element={<ListFriends />} />
                         <Route path="/bookings" element={<BookingsPage />} />
                         <Route path="/send" element={<SendRequestButton />} />
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />
-
                         <Route path="/chat" element={<ChatPage />}>
-                            <Route path=":conversationId" element={<ConversationPage />} />
-                        </Route>
+                        <Route path=":conversationId" element={<ConversationPage />} />
+                    </Route>
                     </Route>
 
                     {/* Admin routes */}
@@ -303,6 +305,7 @@ export default function App() {
                         <Route path="/provider/home" element={<ProviderHomePage />} />
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
+                        <Route path="/organizer/:id" element={<OrganizerProfile isOwner={false} />} />
 
                         <Route
                             path="/bookings/request/:eventId"
@@ -312,7 +315,7 @@ export default function App() {
 
                     {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        <Route path="/my-events" element={<MyEvents />} />
+                        {/* <Route path="/my-events" element={<MyEvents />} /> */}
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
 
@@ -324,9 +327,13 @@ export default function App() {
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/view-event/:id" element={<ViewEvent />} />
-                        <Route path="/home" element={<OrganizerHome />} />
+                        <Route path="/organizer/home" element={<OrganizerHome />} />
                     </Route>
+
+                        {/* Shared event details route */}
+                        <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "PROVIDER"]} />}>
+                            <Route path="/view-event/:id" element={<ViewEvent />} />
+                        </Route>
 
                     {/* Provider directory */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>

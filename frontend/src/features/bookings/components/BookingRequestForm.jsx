@@ -19,7 +19,8 @@ export default function BookingRequestForm({
   eventId,
   providerServiceId,
   services = [],
-  events = []
+  events = [],
+  bookings = []
 }) {
   const [selectedServiceId, setSelectedServiceId] = useState("");
   const [selectedEventId, setSelectedEventId] = useState("");
@@ -43,6 +44,18 @@ export default function BookingRequestForm({
   const finalServiceId = isProvider
     ? selectedServiceId
     : providerServiceId;
+  const existingBooking = bookings.find(
+  booking =>
+    booking.eventId === finalEventId &&
+    booking.providerServiceId === finalServiceId &&
+    (
+      booking.status === "PENDING" ||
+      booking.status === "ACCEPTED"
+    )
+);
+  const duplicateMessage = existingBooking
+  ? `An active booking already exists for this event and service (${existingBooking.status.toLowerCase()}).`
+  : "";
 
   const isSubmitDisabled =
   loading ||
@@ -50,6 +63,7 @@ export default function BookingRequestForm({
   !finalEventId ||
   !finalServiceId ||
   !message.trim() ||
+  Boolean(existingBooking) ||
   (isProvider && activeServices.length === 0) ||
   (isOrganizer && events.length === 0);
 
@@ -57,8 +71,15 @@ export default function BookingRequestForm({
   event.preventDefault();
   setError("");
 
+  if (loading) return;
+
   if (!isProvider && !isOrganizer) {
     setError("You are not authorized to create bookings.");
+    return;
+  }
+
+  if (existingBooking) {
+    setError(duplicateMessage);
     return;
   }
 
@@ -218,6 +239,15 @@ export default function BookingRequestForm({
       </div>
 
       {/* Error message */}
+
+      {existingBooking && (
+      <div
+        role="alert"
+        className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+      >
+        {duplicateMessage}
+      </div>
+      )}
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

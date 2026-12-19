@@ -212,6 +212,59 @@
                 "value": "ADMIN"
               }
             ]
+          },
+          "ServiceCategoryType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PHOTOGRAPHY",
+                "value": "Photography"
+              },
+              {
+                "name": "VIDEOGRAPHY",
+                "value": "Videography"
+              },
+              {
+                "name": "CATERING",
+                "value": "Catering"
+              },
+              {
+                "name": "DECORATION",
+                "value": "Decoration"
+              },
+              {
+                "name": "MUSIC_DJ",
+                "value": "Music & DJ"
+              },
+              {
+                "name": "VENUE",
+                "value": "Venue"
+              },
+              {
+                "name": "BEAUTY_MAKEUP",
+                "value": "Beauty & Makeup"
+              },
+              {
+                "name": "EVENT_PLANNING",
+                "value": "Event planning"
+              },
+              {
+                "name": "TRANSPORTATION",
+                "value": "Transportation"
+              },
+              {
+                "name": "CAKE_PASTRY",
+                "value": "Cake & Pastry"
+              },
+              {
+                "name": "ENTERTAINMENT",
+                "value": "Entertainment"
+              },
+              {
+                "name": "OTHER",
+                "value": "Other"
+              }
+            ]
           }
         },
         "models": {
@@ -1827,6 +1880,12 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ServiceCategoryType",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "updatedAt": {
@@ -3523,6 +3582,13 @@
               ]
             },
             "ServiceCategory": {
+              "checks": [
+                {
+                  "expression": "\"name\" IN ('Photography', 'Videography', 'Catering', 'Decoration', 'Music & DJ', 'Venue', 'Beauty & Makeup', 'Event planning', 'Transportation', 'Cake & Pastry', 'Entertainment', 'Other')",
+                  "name": "ServiceCategory_name_check_a7c52071",
+                  "prefix": "ServiceCategory_name_check"
+                }
+              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -3551,7 +3617,13 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ServiceCategoryType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -3756,6 +3828,23 @@
                 "PROVIDER",
                 "ADMIN"
               ]
+            },
+            "ServiceCategoryType": {
+              "kind": "valueSet",
+              "values": [
+                "Photography",
+                "Videography",
+                "Catering",
+                "Decoration",
+                "Music & DJ",
+                "Venue",
+                "Beauty & Makeup",
+                "Event planning",
+                "Transportation",
+                "Cake & Pastry",
+                "Entertainment",
+                "Other"
+              ]
             }
           }
         },
@@ -3763,10 +3852,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "46ffcead4e9971b7d2fc0156ade672471858a9c9846bfbd87e2310f0fae68ec0"
+    "storageHash": "33192917920e56c29774e82c78b3254dbd62cb7d0eedc05abf471daeb48a4141"
   },
   "execution": {
-    "executionHash": "2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7",
+    "executionHash": "79144561107c62429e482ffc653b6f0d9991abbec2eeb9ae05c4bf07cf83f801",
     "mutations": {
       "defaults": [
         {

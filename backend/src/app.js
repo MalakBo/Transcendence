@@ -4,12 +4,11 @@ import "temporal-polyfill/full/global";
 // by basma
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
-// Think of app as the central object that organizes your backend's HTTP behavior.
 import authRoutes from "./modules/auth/auth.routes.js";
 import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
-import organiserRoutes from "./modules/profiles/organiser.routes.js";
+import organiserRoutes from "./modules/organisers/organiser.routes.js";
 import cookieParser from "cookie-parser";
 // by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
@@ -24,11 +23,12 @@ import notificationRoutes from "./modules/notifications/notification.routes.js";
 import Presenceroutes from "./modules/presence/presence.routes.js";
 
 // photos
-import { UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
-// reviews
-import reviewRoutes from "./modules/reviews/review.routes.js";
+import { ORGANIZER_UPLOAD_DIR, EVENT_UPLOAD_DIR, PROVIDER_UPLOAD_DIR } from "./config/storage.js";
+
 // admin
 import adminRoutes from "./modules/admin/admin.routes.js";
+import notFoundMiddleware from "./middleware/notFound.middleware.js";
+import errorMiddleware from "./middleware/error.middleware.js";
 const app = express();
 
 // Middleware
@@ -36,25 +36,29 @@ app.use(cors({
   origin: "https://localhost:5173",
   credentials: true
 }));
-// thats what enables express to parse incoming JSON into req.body
+
 app.use(cookieParser());
 app.use(express.json());
 // Serve public provider photos
-app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, {
-  dotfiles: "deny",
-  index: false,
-  redirect: false,
-  maxAge: "1d",
-  setHeaders: (res) => {
-    res.setHeader("X-Content-type-Options", "nosniff");
-  },
-}));
+const imageStaticOptions = {
+    dotfiles: "deny",
+    index: false,
+    redirect: false,
+    maxAge: "1d",
+    setHeaders: (res) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    }
+};
+
+app.use("/uploads/organizers", express.static(ORGANIZER_UPLOAD_DIR, imageStaticOptions));
+app.use("/uploads/events", express.static(EVENT_UPLOAD_DIR, imageStaticOptions));
+app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, imageStaticOptions));
 // by basma
 app.use("/api/bookings", bookingRoutes);
 
 // by faty
 app.use("/api/events", eventRoutes);
-app.use("/uploads", express.static(UPLOAD_DIR)); // app cuz inside docker
 
 ///chat
 app.use("/api/chat", chatRoutes);
@@ -89,7 +93,8 @@ app.use("/api/admin", adminRoutes);
 
 //Notificatons
 app.use("/api/notifications", notificationRoutes);
-// Reviews routes
-app.use("/api/reviews", reviewRoutes);
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
 
 export default app;

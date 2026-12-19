@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { getMyEvents, getUpComingEvents, getPastEvents } from "../services/eventService";
 import { useNavigate } from "react-router-dom";
 
-export function MyEvents ({ compact = false }) {
+export function MyEvents({ compact = false, organizerId, isOwner = true }) {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
@@ -17,10 +17,9 @@ export function MyEvents ({ compact = false }) {
             const loadEvents = async () => {
                 try
                 {
-                    const allEvents = await getMyEvents();
-                    console.log("All events:", allEvents);
-                    const upCominEveents = await getUpComingEvents();
-                    const pastEvents = await getPastEvents();
+                    const allEvents = await getMyEvents(organizerId);
+                    const upCominEveents = await getUpComingEvents(organizerId);
+                    const pastEvents = await getPastEvents(organizerId);
                     setEvents(allEvents);
                     setUpcomingEvents(upCominEveents);
                     setPastEvents(pastEvents);
@@ -33,7 +32,7 @@ export function MyEvents ({ compact = false }) {
                 }
         };
         loadEvents();
-    }, [])
+    }, [organizerId])
         return (
         <>
             <Tabs defaultValue="all" className="mt-4">
@@ -67,16 +66,16 @@ export function MyEvents ({ compact = false }) {
                     {list.map((event) => (
                     <div key={event.id} className="flex overflow-hidden rounded-xl border border-[#efe6dc] bg-white shadow-sm">
                         {event.images?.length > 0 ? (
-                    <img
-                        src={`https://localhost${event.images[0]}`}
-                        alt={event.title}
-                        className="h-32 w-40 shrink-0 object-cover"
-                        />
-                    ) : (
-                        <div className="flex h-32 w-40 shrink-0 items-center justify-center bg-[#faf6f1]">
-                            <span className="text-sm text-gray-400">No image</span>
-                        </div>
-                    )}
+                            <img
+                                src={event.images[0]}
+                                alt={event.title}
+                                className="h-32 w-40 shrink-0 object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-32 w-40 shrink-0 items-center justify-center bg-[#faf6f1]">
+                                <span className="text-sm text-gray-400">No image</span>
+                            </div>
+                        )}
                         <div className="flex flex-1 flex-col justify-between p-4">
                         <div>
                             <h3 className="font-serif text-base font-semibold">{event.title}</h3>

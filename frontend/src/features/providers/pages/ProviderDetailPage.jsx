@@ -13,7 +13,6 @@ import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderPhotoDialog from "../components/ProviderPhotoDialog";
 import ProviderServices from "../components/ProviderServices";
 import ProviderPortfolio from "../components/ProviderPortfolio";
-import ProviderReviews from "../components/ProviderReviews";
 
 import "../components/provider-dialogs.css";
 
@@ -27,7 +26,7 @@ function ProviderDetail({ id }) {
     const [provider, setProvider] = useState(null);
     const [services, setServices] = useState([]);
     const [categories, setCategories] = useState([]);
-    const { user: currentUser } = useAuth();
+    const { user: currentUser, setUser } = useAuth();
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -136,6 +135,16 @@ function ProviderDetail({ id }) {
             ...previous,
             ...updatedProvider,
         }));
+
+        if(isOwner && updatedProvider.businessName) {
+            setUser((previous) => previous
+                ? {
+                    ...previous,
+                    name: updatedProvider.businessName,
+                }
+                : previous
+            );
+        }
 
         closeDialog();
     }
@@ -362,7 +371,6 @@ function ProviderDetail({ id }) {
                         </section>
 
                         <ProviderPortfolio key={provider.id} providerId={provider.id} isOwner={isOwner}/>
-                        <ProviderReviews key={`reviews-${provider.id}`} providerId={provider.id}/>
 
                         {isOwner && dialog?.type === "profile" && (
                             <Dialog open onOpenChange={handleDialogChange}>
@@ -459,6 +467,7 @@ function ProviderDetail({ id }) {
                                                 </DialogTitle>
 
                                                 <DialogDescription>
+                                                    Only services without bookings can be deleted.
                                                     This action cannot be undone.
                                                 </DialogDescription>
                                             </div>

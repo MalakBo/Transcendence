@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { protect as auth } from "../profiles/auth.middleware.js";
+import { protect as auth } from "../../middleware/auth.middleware.js";
 import * as n from "./notification.controller.js";
 
 const router = Router();

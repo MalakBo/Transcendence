@@ -58,7 +58,8 @@ function OverviewCard({ icon: Icon, title, value, to }) {
 }
 function HomeEventCard({ event }) {
     const imageUrl = getImageUrl(
-        event.images?.[0] ||
+        event.images?.find(
+            (image) => typeof image === "string" && image.trim()) || 
         event.coverUrl ||
         event.imageUrl
     );
@@ -110,7 +111,8 @@ function HomeEventCard({ event }) {
 
                 <div className="flex justify-end border-t border-[#eee5e7] pt-4">
                     <Button asChild className="provider-primary">
-                        <Link to={`/bookings/request/${event.id}`}>
+                        {/* by basma */}
+                        <Link to={`/view-event/${event.id}`}>
                             View opportunity
                             <ArrowRight className="size-4" />
                         </Link>
@@ -256,7 +258,6 @@ export default function ProviderHomePage({
     const upcomingEvents = events
         .filter((event) => {
             return (
-                event.status === "PUBLISHED" &&
                 new Date(event.eventDate).getTime() >= Date.now()
             );
         })
@@ -337,7 +338,7 @@ export default function ProviderHomePage({
                         <Link to={profilePath}>
                             {provider
                                 ? "View my profile"
-                                : "Create my profile"}
+                                : "Complete your profile"}
 
                             <ArrowUpRight className="size-4" />
                         </Link>

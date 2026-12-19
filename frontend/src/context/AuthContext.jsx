@@ -24,6 +24,15 @@ export function AuthProvider({ children }) {
     }, []);
 
     useEffect(() => {
+        function handleExpired() {
+            setUser(null);
+        }
+        window.addEventListener("session-expired", handleExpired);
+        return () => window.removeEventListener("session-expired", handleExpired);
+    }, []);
+
+    const userId = user?.id;
+    useEffect(() => {
         if (loading) return;
 
         if (user) {
@@ -35,7 +44,7 @@ export function AuthProvider({ children }) {
         return () => {
             socket.disconnect();
         };
-    }, [user, loading]);
+    }, [userId, loading]);
 
     async function login(credentials) {
         const response = await authService.login(credentials);

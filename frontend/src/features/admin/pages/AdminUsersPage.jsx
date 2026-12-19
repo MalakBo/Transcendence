@@ -45,8 +45,17 @@ import {
     getUser,
     createUser,
     updateUser,
-    deleteUser
+    deleteUser,
+    uploadUserImage
 } from "../services/adminService";
+
+import {
+    Avatar,
+    AvatarImage,
+    AvatarFallback
+} from "@/components/ui/avatar";
+
+import { getImageUrl } from "@/services/api";
 
 export default function AdminUsersPage() {
     const [users, setUsers] = useState([]);
@@ -156,10 +165,10 @@ export default function AdminUsersPage() {
     }
 
     function openDeleteDialog(user) {
-        setActionError("");
-        setSuccess("");
-        setUserToDelete(user);
-    }
+    setActionError("");
+    setSuccess("");
+    setUserToDelete(user);
+}
 
     async function handleView(user) {
         setViewUser(user);
@@ -176,70 +185,116 @@ export default function AdminUsersPage() {
         }
     }
 
-    async function handleSave(data) {
-        if (!formDialog || saving) return;
+    async function handleSave(data, imageFile) {
+    if (!formDialog || saving) return;
 
-        setSaving(true);
-        setActionError("");
+    setSaving(true);
+    setActionError("");
+    setSuccess("");
 
-        try {
-            if (formDialog.mode === "create") {
-                const response = await createUser(data);
+    const isCreating = formDialog.mode === "create";
 
-                setUsers(previous => [
-                    ...previous,
-                    response.user
-                ]);
+    try {
+        const response = isCreating
+            ? await createUser(data)
+            : await updateUser(formDialog.user.id, data);
 
-                setSuccess("User created successfully.");
-            } else {
-                const response = await updateUser(
-                    formDialog.user.id,
-                    data
+        let savedUser = response.user;
+
+        setUsers(previous =>
+            isCreating
+                ? [...previous, savedUser]
+                : previous.map(user =>
+                    user.id === savedUser.id
+                        ? savedUser
+                        : user
+                )
+        );
+
+        if (imageFile) {
+            try {
+                const imageResponse = await uploadUserImage(
+                    savedUser.id,
+                    imageFile
                 );
+
+                savedUser = imageResponse.user;
 
                 setUsers(previous =>
                     previous.map(user =>
-                        user.id === response.user.id
-                            ? response.user
+                        user.id === savedUser.id
+                            ? savedUser
                             : user
                     )
                 );
 
-                setSuccess("User updated successfully.");
+            } catch (imageError) {
+                setFormDialog({
+                    mode: "edit",
+                    user: savedUser
+                });
+
+                setActionError(
+                    "Account saved, but image upload failed: " +
+                    imageError.message +
+                    ". You can retry the image upload."
+                );
+
+                return;
             }
-
-            setFormDialog(null);
-        } catch (error) {
-            setActionError(error.message);
-        } finally {
-            setSaving(false);
         }
+
+        setSuccess(
+            isCreating
+                ? "User created successfully."
+                : "User updated successfully."
+        );
+        const refreshedUsers = await getUsers();
+        setUsers(refreshedUsers.users);
+
+        setFormDialog(null);
+
+    } catch (error) {
+        setActionError(error.message);
+    } finally {
+        setSaving(false);
+    }
+}
+
+async function handleDelete() {
+    if (!userToDelete || saving) return;
+
+    setActionError("");
+    setSuccess("");
+
+    if (userToDelete.canDelete !== true) {
+        setActionError(
+            userToDelete.deleteReason ||
+            "Deletion eligibility is unavailable. Refresh the page and try again."
+        );
+        return;
     }
 
-    async function handleDelete() {
-        if (!userToDelete || saving) return;
+    setSaving(true);
 
-        setSaving(true);
-        setActionError("");
+    try {
+        await deleteUser(userToDelete.id);
 
-        try {
-            await deleteUser(userToDelete.id);
+        setUsers(previous =>
+            previous.filter(
+                user => user.id !== userToDelete.id
+            )
+        );
 
-            setUsers(previous =>
-                previous.filter(
-                    user => user.id !== userToDelete.id
-                )
-            );
+        setSuccess("User deleted successfully.");
+        setUserToDelete(null);
 
-            setSuccess("User deleted successfully.");
-            setUserToDelete(null);
-        } catch (error) {
-            setActionError(error.message);
-        } finally {
-            setSaving(false);
-        }
+    } catch (error) {
+        setActionError(error.message);
+    } finally {
+        setSaving(false);
     }
+}
 
     return (
         <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
@@ -466,6 +521,26 @@ export default function AdminUsersPage() {
                         </p>
                     ) : viewUser && (
                         <dl className="space-y-3 text-sm">
+
+                            <div className="flex justify-center pb-4">
+                                <Avatar className="size-24 border-2 border-primary/20">
+                                    <AvatarImage
+                                        src={getImageUrl(viewUser.avatarUrl) || undefined}
+                                        alt={viewUser.name}
+                                        className="object-cover"
+                                    />
+
+                                    <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">
+                                        {viewUser.name
+                                            .split(" ")
+                                            .filter(Boolean)
+                                            .slice(0, 2)
+                                            .map(word => word[0])
+                                            .join("")
+                                            .toUpperCase()}
+                                    </AvatarFallback>
+                                </Avatar>
+                            </div>
                             <div>
                                 <dt className="text-muted-foreground">
                                     Name

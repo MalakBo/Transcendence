@@ -1,5 +1,5 @@
 import { db } from "../../prisma/db.ts";
-import { saveProviderPhoto, deleteProviderPhoto } from "./providerPhoto.service";
+import { saveProviderPhoto, deleteProviderPhoto } from "./providerPhoto.service.js";
 
 const portfolio = db.orm.public.ProviderPortfolioPhoto;
 

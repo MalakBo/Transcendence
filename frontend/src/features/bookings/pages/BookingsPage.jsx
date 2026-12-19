@@ -12,6 +12,7 @@ import {
   CalendarDays,
   ClipboardList,
   Clock,
+  Search,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,16 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
+
 
 export default function BookingsPage() {
   const { user: currentUser } = useAuth();
@@ -55,7 +66,8 @@ export default function BookingsPage() {
 
   // Booking direction filter
   const [filter, setFilter] = useState("ALL");
-
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   // Accept / Reject dialog
   const [decision, setDecision] = useState(null);
   const [message, setMessage] = useState("");
@@ -105,12 +117,23 @@ export default function BookingsPage() {
   ).length;
 
   // Filter bookings
-  const filteredBookings =
-    filter === "ALL"
-      ? bookings
-      : bookings.filter(
-          (booking) => booking.direction === filter
-        );
+  const filteredBookings = bookings.filter((booking) => {
+  const query = search.trim().toLowerCase();
+
+  const matchesSearch =
+    (booking.eventTitle || "").toLowerCase().includes(query) ||
+    (booking.serviceName || "").toLowerCase().includes(query);
+
+  const matchesDirection =
+    filter === "ALL" ||
+    booking.direction === filter;
+
+  const matchesStatus =
+    statusFilter === "ALL" ||
+    booking.status === statusFilter;
+
+  return matchesSearch && matchesDirection && matchesStatus;
+});
 
   // Open the decision dialog
   function openDecisionDialog(booking, status) {
@@ -181,7 +204,6 @@ export default function BookingsPage() {
   function getStatusVariant(status) {
     switch (status) {
       case "ACCEPTED":
-      case "COMPLETED":
         return "default";
 
       case "REJECTED":
@@ -278,6 +300,74 @@ export default function BookingsPage() {
 
       {/* Booking filters */}
       <Tabs value={filter} onValueChange={setFilter}>
+        {/* Search and status filters */}
+<Card>
+  <CardContent className="flex flex-wrap items-center gap-3">
+
+    {/* Search */}
+    <div className="relative min-w-48 flex-1">
+      <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+
+      <Input
+        aria-label="Search bookings"
+        placeholder="Search by event or service..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="pl-9"
+      />
+    </div>
+
+    {/* Status filter */}
+    <Select
+      value={statusFilter}
+      onValueChange={setStatusFilter}
+    >
+      <SelectTrigger
+        aria-label="Filter by booking status"
+        className="w-full sm:w-44"
+      >
+        <SelectValue />
+      </SelectTrigger>
+
+      <SelectContent>
+        <SelectItem value="ALL">
+          All statuses
+        </SelectItem>
+
+        <SelectItem value="PENDING">
+          Pending
+        </SelectItem>
+
+        <SelectItem value="ACCEPTED">
+          Accepted
+        </SelectItem>
+
+        <SelectItem value="REJECTED">
+          Rejected
+        </SelectItem>
+
+        <SelectItem value="CANCELLED">
+          Cancelled
+        </SelectItem>
+
+      </SelectContent>
+    </Select>
+
+    {/* Reset filters */}
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => {
+        setSearch("");
+        setStatusFilter("ALL");
+        setFilter("ALL");
+      }}
+    >
+      Reset filters
+    </Button>
+
+  </CardContent>
+</Card>
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="ALL">
             All ({bookings.length})
@@ -293,6 +383,11 @@ export default function BookingsPage() {
         </TabsList>
 
         <TabsContent value={filter} className="mt-4">
+          {!loading && !error && (
+          <p className="mb-4 text-sm text-muted-foreground">
+            Showing {filteredBookings.length} of {bookings.length} bookings
+          </p>
+        )}
 
           {/* Loading state */}
           {loading ? (
@@ -322,14 +417,15 @@ export default function BookingsPage() {
                 <h2 className="text-lg font-semibold">
                   No bookings found
                 </h2>
-
-                <p className="text-sm text-muted-foreground">
-                  {filter === "INCOMING"
-                    ? "You haven't received any booking requests yet."
-                    : filter === "OUTGOING"
-                    ? "You haven't sent any booking requests yet."
-                    : "Your booking requests will appear here."}
-                </p>
+                  <p className="text-sm text-muted-foreground">
+                    {search.trim() || statusFilter !== "ALL"
+                      ? "No bookings match your search or selected status."
+                      : filter === "INCOMING"
+                      ? "You haven't received any booking requests yet."
+                      : filter === "OUTGOING"
+                      ? "You haven't sent any booking requests yet."
+                      : "Your booking requests will appear here."}
+                  </p>
               </CardContent>
             </Card>
 

@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'46ffcead4e9971b7d2fc0156ade672471858a9c9846bfbd87e2310f0fae68ec0'>;
+  StorageHashBase<'33192917920e56c29774e82c78b3254dbd62cb7d0eedc05abf471daeb48a4141'>;
 export type ExecutionHash =
-  ExecutionHashBase<'2738d4f9ebf905e70d36001ecf2817574dd2798c169a05771e3f5018cfb51db7'>;
+  ExecutionHashBase<'79144561107c62429e482ffc653b6f0d9991abbec2eeb9ae05c4bf07cf83f801'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -377,7 +377,19 @@ export type FieldOutputTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly iconUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly name:
+        | 'Photography'
+        | 'Videography'
+        | 'Catering'
+        | 'Decoration'
+        | 'Music & DJ'
+        | 'Venue'
+        | 'Beauty & Makeup'
+        | 'Event planning'
+        | 'Transportation'
+        | 'Cake & Pastry'
+        | 'Entertainment'
+        | 'Other';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly User: {
@@ -527,7 +539,19 @@ export type FieldInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly iconUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly name:
+        | 'Photography'
+        | 'Videography'
+        | 'Catering'
+        | 'Decoration'
+        | 'Music & DJ'
+        | 'Venue'
+        | 'Beauty & Makeup'
+        | 'Event planning'
+        | 'Transportation'
+        | 'Cake & Pastry'
+        | 'Entertainment'
+        | 'Other';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly User: {
@@ -677,7 +701,19 @@ export type StorageColumnTypes = {
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly iconUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly name: CodecTypes['pg/text@1']['output'];
+      readonly name:
+        | 'Photography'
+        | 'Videography'
+        | 'Catering'
+        | 'Decoration'
+        | 'Music & DJ'
+        | 'Venue'
+        | 'Beauty & Makeup'
+        | 'Event planning'
+        | 'Transportation'
+        | 'Cake & Pastry'
+        | 'Entertainment'
+        | 'Other';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly User: {
@@ -827,7 +863,19 @@ export type StorageColumnInputTypes = {
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly iconUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly name: CodecTypes['pg/text@1']['input'];
+      readonly name:
+        | 'Photography'
+        | 'Videography'
+        | 'Catering'
+        | 'Decoration'
+        | 'Music & DJ'
+        | 'Venue'
+        | 'Beauty & Makeup'
+        | 'Event planning'
+        | 'Transportation'
+        | 'Cake & Pastry'
+        | 'Entertainment'
+        | 'Other';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly User: {
@@ -1015,7 +1063,19 @@ export namespace Models {
     description: CodecTypes['pg/text@1']['output'] | null;
     iconUrl: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
-    name: CodecTypes['pg/text@1']['output'];
+    name:
+      | 'Photography'
+      | 'Videography'
+      | 'Catering'
+      | 'Decoration'
+      | 'Music & DJ'
+      | 'Venue'
+      | 'Beauty & Makeup'
+      | 'Event planning'
+      | 'Transportation'
+      | 'Cake & Pastry'
+      | 'Entertainment'
+      | 'Other';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     providerServices: public_ProviderService[];
     readonly [RelationKeys]?: 'providerServices';
@@ -2277,6 +2337,23 @@ type ContractBase = Omit<
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ORGANIZER', 'PROVIDER', 'ADMIN'];
+            };
+            readonly ServiceCategoryType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'Photography',
+                'Videography',
+                'Catering',
+                'Decoration',
+                'Music & DJ',
+                'Venue',
+                'Beauty & Makeup',
+                'Event planning',
+                'Transportation',
+                'Cake & Pastry',
+                'Entertainment',
+                'Other',
+              ];
             };
           };
         };
@@ -3619,6 +3696,23 @@ type ContractBase = Omit<
               { readonly name: 'ORGANIZER'; readonly value: 'ORGANIZER' },
               { readonly name: 'PROVIDER'; readonly value: 'PROVIDER' },
               { readonly name: 'ADMIN'; readonly value: 'ADMIN' },
+            ];
+          };
+          readonly ServiceCategoryType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PHOTOGRAPHY'; readonly value: 'Photography' },
+              { readonly name: 'VIDEOGRAPHY'; readonly value: 'Videography' },
+              { readonly name: 'CATERING'; readonly value: 'Catering' },
+              { readonly name: 'DECORATION'; readonly value: 'Decoration' },
+              { readonly name: 'MUSIC_DJ'; readonly value: 'Music & DJ' },
+              { readonly name: 'VENUE'; readonly value: 'Venue' },
+              { readonly name: 'BEAUTY_MAKEUP'; readonly value: 'Beauty & Makeup' },
+              { readonly name: 'EVENT_PLANNING'; readonly value: 'Event planning' },
+              { readonly name: 'TRANSPORTATION'; readonly value: 'Transportation' },
+              { readonly name: 'CAKE_PASTRY'; readonly value: 'Cake & Pastry' },
+              { readonly name: 'ENTERTAINMENT'; readonly value: 'Entertainment' },
+              { readonly name: 'OTHER'; readonly value: 'Other' },
             ];
           };
         };

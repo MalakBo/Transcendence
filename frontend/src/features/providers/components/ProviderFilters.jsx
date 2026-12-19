@@ -10,22 +10,22 @@ export default function ProviderFilter({ location, category, minPrice, maxPrice,
         "mb-2 block text-sm font-medium text-[#48343D]";
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
+            <div className="flex flex-col gap-2">
                 <label htmlFor="location" className={labelClassName}>Location</label>
                 <input id="location" className={inputClassName} placeholder="e.g. Rabat" value={location}
                 onChange={(e) => onLocationChange(e.target.value) }/>
             </div>
-            <div>
+            <div className="flex flex-col gap-2">
                 <label htmlFor="category" className={labelClassName}>Category</label>
                 <input id="category" className={inputClassName} placeholder="e.g. Photography" value={category}
                 onChange={(e) => onCategoryChange(e.target.value)} />
             </div>
-            <div>
+            <div className="flex flex-col gap-2">
                 <label htmlFor="min-price" className={labelClassName}>Minimum price</label>
                 <input id="min-price" type="number" min="0" className={inputClassName} placeholder="Min MAD" value={minPrice}
                 onChange={(e) => onMinPriceChange(e.target.value)} />
             </div>
-            <div>
+            <div className="flex flex-col gap-2">
                 <label htmlFor="max-price" className={labelClassName}>Maximum price</label>
                 <input id="max-price" type="number" min="0" className={inputClassName} placeholder="Max MAD" value={maxPrice}
                 onChange={(e) => onMaxPriceChange(e.target.value)} />

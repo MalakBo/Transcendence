@@ -1,5 +1,5 @@
 import { db } from "../../prisma/db.ts";
-import { notifyUser } from "../notifications/notification.service.js";
+import { withBookingLock } from "./booking.lock.js";
 // async means our fct performs an asynchronous operation
 // await : wait for our database query to finish
 // .all() : retrieves the booking records
@@ -122,7 +122,9 @@ export const createBooking = async (
     message,
     userId,
     role
-) => {
+) => withBookingLock(
+    `create:${eventId}:${providerServiceId}`,
+    async () => {
     // 1. Check whether the Event exists
     const event = await db.orm.public.Event
         .where({ id: eventId })
@@ -214,16 +216,8 @@ export const createBooking = async (
         status: "PENDING"
     });
 
-    await notifyUser(
-        userId,
-        role === "ORGANIZER" ? provider.userId : event.organizerId,
-        "CREATED", "BOOKING", booking.id,
-        role === "ORGANIZER"
-            ? `New booking request for your service: ${service.name}`
-            : `A provider sent a request for your event: ${event.title}`
-    );
     return booking;
-};
+});
 
 export const updateBookingStatus = async (
     bookingId,
@@ -231,7 +225,9 @@ export const updateBookingStatus = async (
     message,
     userId,
     role
-) => {
+) => withBookingLock(
+    `status:${bookingId}`,
+    async () => {
 
     // Validate the user's role
     if (role !== "ORGANIZER" && role !== "PROVIDER")
@@ -360,21 +356,8 @@ export const updateBookingStatus = async (
         throw error;
     }
 
-    let toUserId = event.organizerId;
-    if (booking.initiatedBy === "PROVIDER")
-    {
-        const svc = await db.orm.public.ProviderService
-            .where({ id: booking.providerServiceId }).first();
-        const prof = svc && await db.orm.public.ProviderProfile
-            .where({ id: svc.providerId }).first();
-        toUserId = prof?.userId;
-    }
-    await notifyUser(
-        userId, toUserId, "UPDATED", "BOOKING", booking.id,
-        `Your booking request was ${status === "ACCEPTED" ? "accepted" : "rejected"}`
-    );
     return updatedBooking;
-};
+});
 
 export const getAvailableServices = async (userId) => {
     // 1. Find the authenticated provider's profile

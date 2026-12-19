@@ -55,6 +55,23 @@ enum NotificationAction {
   DELETED
 }
 
+enum ServiceCategoryType {
+  @@type("pg/text@1")
+
+  PHOTOGRAPHY    = "Photography"
+  VIDEOGRAPHY    = "Videography"
+  CATERING       = "Catering"
+  DECORATION     = "Decoration"
+  MUSIC_DJ       = "Music & DJ"
+  VENUE          = "Venue"
+  BEAUTY_MAKEUP  = "Beauty & Makeup"
+  EVENT_PLANNING = "Event planning"
+  TRANSPORTATION = "Transportation"
+  CAKE_PASTRY    = "Cake & Pastry"
+  ENTERTAINMENT  = "Entertainment"
+  OTHER          = "Other"
+}
+
 // ======================================================
 // USERS
 // ======================================================
@@ -135,7 +152,7 @@ model ProviderPortfolioPhoto {
 // ======================================================
 model ServiceCategory {
   id                    String                 @id @default(uuid())
-  name                  String                 @unique
+  name                  ServiceCategoryType                 @unique
   description           String?
   iconUrl               String?
 

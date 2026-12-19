@@ -1,5 +1,6 @@
 import { Zap } from "lucide-react";
-
+// by basma
+import { Link } from "react-router-dom";
 export default function LandingFooter() {
     return (
         <footer className="landing-footer">
@@ -28,6 +29,13 @@ export default function LandingFooter() {
                         <a href="#how-it-works">
                             How it works
                         </a>
+                        {/* by basma */}
+                        <Link to="/privacy-policy">
+                            Privacy Policy
+                        </Link>
+                        <Link to="/terms-of-service">
+                            Terms of Service
+                        </Link>
                     </nav>
 
                 </div>

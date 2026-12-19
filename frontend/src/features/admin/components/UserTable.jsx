@@ -2,6 +2,13 @@ import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+    Avatar,
+    AvatarImage,
+    AvatarFallback
+} from "@/components/ui/avatar";
+
+import { getImageUrl } from "@/services/api";
 
 export default function UserTable({
     users,
@@ -38,7 +45,15 @@ export default function UserTable({
                         >
                             <td className="p-4">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+
+                                <Avatar className="size-10 shrink-0">
+                                    <AvatarImage
+                                        src={getImageUrl(user.avatarUrl) || undefined}
+                                        alt={user.name}
+                                        className="object-cover"
+                                    />
+
+                                    <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                                         {user.name
                                             .split(" ")
                                             .filter(Boolean)
@@ -46,7 +61,8 @@ export default function UserTable({
                                             .map(word => word[0])
                                             .join("")
                                             .toUpperCase()}
-                                    </div>
+                                    </AvatarFallback>
+                                </Avatar>
 
                                     <div>
                                         <div className="font-medium">

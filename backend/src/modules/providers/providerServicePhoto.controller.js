@@ -52,6 +52,13 @@ export async function uploadServicePhoto(req, res) {
     let databaseUpdated = false;
 
     try {
+        if(!req.file?.buffer) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select an image.",
+            });
+        }
+        
         const service = req.photoService;
         const oldPhotoUrl = service.imageUrl ?? null;
 

@@ -1,60 +1,65 @@
 import { useEffect, useState } from 'react';
-import ProviderCard from '../components/ProviderCard';
+import ServiceCard from '../components/ServiceCard';
 import { apiRequest } from '../../../services/api';
 import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
 import "../components/provider-dialogs.css";
 import { SlidersHorizontal, ChevronLeft, ChevronRight, Users,} from "lucide-react";
-// import {Logout} from '../../auth/components/logout/Logout';
 
 
 export default function ProviderListPage() {
-    const [providers, setProviders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [services, setServices] = useState([]);
     const [search, setSearch] = useState("");
+    const [hasMore, setHasMore] = useState(false);
+    const [categories, setCategories] = useState([]);
+    const [sort, setSort] = useState("default");
     const [location, setLocation] = useState("");
     const [category, setCategory] = useState("");
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [page, setPage] = useState(1);
-    const [hasMore, setHasMore] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
-        async function loadProviders() {
+
+        async function loadServices() {
             try {
                 setLoading(true);
                 setError("");
+
                 const params = new URLSearchParams();
+
                 params.set("page", String(page));
                 params.set("limit", "6");
-                if(search.trim()) {
+
+                if (search.trim()) {
                     params.set("search", search.trim());
                 }
-                if(location.trim()) {
+                if (location.trim()) {
                     params.set("location", location.trim());
                 }
-                if(category.trim()) {
+                if (category.trim()) {
                     params.set("category", category.trim());
                 }
-                if(minPrice !== "") {
+                if (minPrice !== "") {
                     params.set("minPrice", minPrice);
                 }
-                if(maxPrice !== "") {
+                if (maxPrice !== "") {
                     params.set("maxPrice", maxPrice);
                 }
-                const query = params.toString();
-                const endpoint = `api/providers${query ? `?${query}` : ""}`;
-                const response = await apiRequest(endpoint);
-                if(!cancelled)
-                {
-                    setProviders(response.data);
+                if (sort !== "default") {
+                    params.set("sort", sort);
+                }
+                const response = await apiRequest(`/api/providers/services?${params.toString()}`);
+                if (!cancelled) {
+                    setServices(response.data);
                     setHasMore(response.pagination?.hasMore ?? false);
                 }
             } catch (err) {
                 if (!cancelled) {
-                    setError(err.message || "Failed to load providers.");
+                    setError(err.message || "Failed to load services.");
                 }
             } finally {
                 if (!cancelled) {
@@ -62,11 +67,31 @@ export default function ProviderListPage() {
                 }
             }
         }
-        loadProviders();
+        loadServices();
         return () => {
             cancelled = true;
         };
-    }, [search, location, category, minPrice, maxPrice, page]);
+
+    }, [search, location, category, minPrice, maxPrice, sort, page]);
+
+    useEffect(() => {
+        let cancelled = false;
+        async function loadCategories() {
+            try {
+                const response = await apiRequest("/api/providers/categories");
+
+                if (!cancelled) {
+                    setCategories(Array.isArray(response.data) ? response.data : []);
+                }
+            } catch (err) {
+                console.error("Failed to load categories:", err);
+            }
+        }
+        loadCategories();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
     function clearFilters() {
         setSearch("");
         setLocation("");
@@ -74,6 +99,7 @@ export default function ProviderListPage() {
         setMinPrice("");
         setMaxPrice("");
         setPage(1);
+        setSort("default");
     }
 
 return (
@@ -84,20 +110,20 @@ return (
             Find your perfect team
         </p>
         <h1 className="!font-serif !text-4xl !font-normal !text-[#65152D] sm:!text-5xl">
-            Discover Providers
+            Discover Services
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
             Connect with talented professionals and bring
             your next event to life.
         </p>
     </section>
-    <section className="mb-6 rounded-2xl border border-[#DED0D3] bg-white p-5 shadow-sm sm:p-6">
+    <section className="mb-6 flex flex-col gap-5 rounded-2xl border border-[#DED0D3] bg-white p-6 shadow-sm sm:p-8">
 
-        <div className="mb-5 flex items-center gap-2">
+        <div className="flex items-center gap-3">
             <SlidersHorizontal className="size-5 text-[#65152D]" />
 
             <h2 className="text-base font-semibold text-[#48343D]">
-                Find your perfect provider
+                Find your perfect service
             </h2>
         </div>
           <ProviderSearchBar
@@ -105,8 +131,7 @@ return (
             onSearchChange={(value) => {
                 setSearch(value);
                 setPage(1);
-            }}
-          />
+            }}/>
 
           <ProviderFilters
             location={location}
@@ -128,10 +153,9 @@ return (
             onMaxPriceChange={(value) => {
                 setMaxPrice(value);
                 setPage(1);
-            }}
-          />
+            }}/>
 
-          <div className="flex justify-end">
+          <div className="mt-2 flex justify-end border-t border-[#E8DEE0] pt-5">
             <button
               type="button"
               onClick={clearFilters}
@@ -153,12 +177,11 @@ return (
                 !category
                     ? "border-[#65152D] bg-[#65152D] !text-white"
                     : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-            }`}
-        >
-            All providers
+            }`}>
+            All services
         </button>
 
-        {["Photography", "Catering", "Decoration", "Music"].map(
+        {categories.map((categoryItem) => categoryItem.name).map(
             (item) => {
                 const isActive =
                     category.toLowerCase() === item.toLowerCase();
@@ -176,8 +199,7 @@ return (
                             isActive
                                 ? "border-[#65152D] bg-[#65152D] !text-white"
                                 : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-                        }`}
-                    >
+                        }`}>
                         {item}
                     </button>
                 );
@@ -186,21 +208,21 @@ return (
     </div>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9CBC8] pb-4">
         <h2 className="!font-serif !text-2xl !font-normal !text-[#34242A]">
-            Explore Professionals
+            Explore Services
         </h2>
 
         {!loading && !error && (
             <p className="text-sm text-neutral-500">
-                {providers.length}{" "}
-                {providers.length === 1
-                    ? "provider"
-                    : "providers"} on this page
+                {services.length}{" "}
+                {services.length === 1
+                    ? "service"
+                    : "services"} on this page
             </p>
         )}
     </div>
       {loading && (
         <p className="text-neutral-500">
-          Loading providers...
+          Loading services...
         </p>
       )}
 
@@ -209,13 +231,13 @@ return (
           {error}
         </p>
       )}
-    {!loading && !error && providers.length === 0 && (
+    {!loading && !error && services.length === 0 && (
         <div className="rounded-2xl border border-dashed border-[#CDB9BF] bg-white/60 px-6 py-16 text-center">
 
             <Users className="mx-auto mb-4 size-10 stroke-1 text-[#65152D]" />
 
             <h2 className="!font-serif !text-2xl !text-[#65152D]">
-                No providers found
+                No services found
             </h2>
 
             <p className="mt-2 text-sm text-neutral-500">
@@ -225,20 +247,21 @@ return (
             <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-5 rounded-lg bg-[#65152D] px-5 py-2.5 text-sm !text-white transition hover:bg-[#490E20]"
-            >
+                className="mt-5 rounded-lg bg-[#65152D] px-5 py-2.5 text-sm !text-white transition hover:bg-[#490E20]">
                 Clear filters
             </button>
 
         </div>
     )}
 
-    {!loading && !error && providers.length > 0 && (
+    {!loading && !error && services.length > 0 && (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {providers.map((provider) => (
-            <ProviderCard
-              key={provider.id}
-              provider={provider}
+          {services.map((service) => (
+            <ServiceCard
+              key={service.id}
+              service={service}
+              provider={service.provider}
+              categoryName={service.categoryName}
             />
           ))}
         </div>
@@ -250,8 +273,7 @@ return (
                 type="button"
                 disabled={page === 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="flex items-center gap-2 rounded-lg border border-[#DED0D3] bg-white px-4 py-2.5 text-sm font-medium !text-[#65152D] transition hover:bg-[#F7EFF2] disabled:cursor-not-allowed disabled:opacity-40"
-            >
+                className="flex items-center gap-2 rounded-lg border border-[#DED0D3] bg-white px-4 py-2.5 text-sm font-medium !text-[#65152D] transition hover:bg-[#F7EFF2] disabled:cursor-not-allowed disabled:opacity-40">
                 <ChevronLeft className="size-4" />
                 Previous
             </button>
@@ -264,8 +286,7 @@ return (
                 type="button"
                 disabled={!hasMore}
                 onClick={() => setPage((p) => p + 1)}
-                className="flex items-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition hover:bg-[#490E20] disabled:cursor-not-allowed disabled:opacity-40"
-            >
+                className="flex items-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition hover:bg-[#490E20] disabled:cursor-not-allowed disabled:opacity-40">
                 Next
                 <ChevronRight className="size-4" />
             </button>

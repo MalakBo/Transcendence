@@ -28,14 +28,17 @@ export function useNotifications()
         };
 
         load();
-        return subscribeToNotifications((newNotification) => {
-            setNotifications((prev) =>
-                prev.some((n) => n.id === newNotification.id)
-                    ? prev
-                    : [newNotification, ...prev]
-            );
-            setUnreadCount((c) => c + 1);
-        }, load);
+        return subscribeToNotifications({
+            onNew: (newNotification) => {
+                setNotifications((prev) =>
+                    prev.some((n) => n.id === newNotification.id)
+                        ? prev
+                        : [newNotification, ...prev]
+                );
+                setUnreadCount((c) => c + 1);
+            },
+            onReconnect: load,
+        });
     }, []);
 
     const markAsRead = useCallback(async (notificationId) => {

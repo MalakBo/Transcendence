@@ -1,14 +1,22 @@
-import { socket } from "../../chat/services/chatSocket.js";
+let ioInstance = null;
 
-export function subscribeToNotifications(onNew, onReconnect)
-{
-    socket.on("notification:new", onNew);
-    if (onReconnect)
-        socket.on("connect", onReconnect);
+export function registerNotifications(io) {
+    ioInstance = io;
 
-    return () => {
-        socket.off("notification:new", onNew);
-        if (onReconnect)
-            socket.off("connect", onReconnect);
-    };
+    io.on("connection", (socket) => {
+        if (!socket.userId) {
+            return;
+        }
+        socket.join(`user:${socket.userId}`);
+
+        console.log("Notification socket connected:", socket.userId);
+    });
 }
+
+export function emitNotification(notification) {
+    if (!ioInstance) return;
+
+    ioInstance
+        .to(`user:${notification.recipientId}`)
+        .emit("notification:new", notification);
+}  

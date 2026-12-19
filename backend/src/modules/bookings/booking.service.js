@@ -225,6 +225,18 @@ export const createBooking = async (
         providerMessage: role === "PROVIDER" ? (message ?? null) : null,
         status: "PENDING"
     });
+    
+    const recipientId = role === "ORGANIZER" ? provider.userId: event.organizerId;
+        await notifyUser(
+            userId,
+            recipientId,
+            "CREATED",
+            "BOOKING",
+            booking.id,
+            role === "ORGANIZER"
+                ? `New booking request for your service: ${service.name}`
+                : `A provider sent a request for your event: ${event.title}`
+        );
 
     return booking;
 });

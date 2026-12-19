@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { friendshipWith, acceptRequest, declineRequest } from "../services/friendshipService";
 import { SendRequestButton } from "./SendRequestButton";
 import { RemoveFriendButton } from "./RemoveFriendButton";
+import { usePresence } from "@/features/presence/context/PresenceContext";
 
 function otherUser(friendship, userId)
 {
@@ -22,7 +23,7 @@ function ReceivedRequestButtons({ friendshipId, onAccepted, onDeclined })
         try
         {
             await action(friendshipId);
-            onDone();
+            await onDone();
         }
         catch (e)
         {
@@ -60,6 +61,7 @@ export function FriendAction({ userId })
 {
     const [friendship, setFriendship] = useState(undefined);
     const [error, setError] = useState(null);
+    const { refreshPresence } = usePresence();
 
     useEffect(() => {
         async function loadFriendship()
@@ -102,7 +104,10 @@ export function FriendAction({ userId })
     return (
         <ReceivedRequestButtons
             friendshipId={friendship.id}
-            onAccepted={() => setFriendship({ ...friendship, status: "ACCEPTED" })}
+            onAccepted={async () => {
+                setFriendship({ ...friendship, status: "ACCEPTED" });
+                await refreshPresence();
+            }}
             onDeclined={() => setFriendship(null)}
         />
     );

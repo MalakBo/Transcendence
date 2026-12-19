@@ -1,54 +1,50 @@
-
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { postEvent } from "../services/createEventsStatus.js";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
-
 export function CreateEvent() {
     const navigate = useNavigate();
     const [eventinfo, setEventinfo] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [pictures, setPictures] = useState([]);
-
+    const [picture, setPicture] = useState(null);
     async function handleSubmet(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
-
         try {
             const data = new FormData();
             Object.entries(eventinfo).forEach(([key, value]) =>
                 data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
             );
-            pictures.forEach(file => data.append("images", file));
-            await postEvent(data);;
+            if (picture) {
+                data.append("images", picture);
+            }
+            await postEvent(data);
             navigate("/organizer/me");
-        }
-        catch (error) {
+        } catch (error) {
             setError(error.message);
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
     }
-    function handlePictures(e) {
-        const files = Array.from(e.target.files);
-        setPictures(prev => [...prev, ...files].slice(0, 5));
+    function handlePicture(e) {
+        const file = e.target.files[0];
+        if (file) {
+            setPicture(file);
+        }
         e.target.value = "";
     }
-
-    function removePicture(index) {
-        setPictures(prev => prev.filter((_, i) => i !== index));
+    function removePicture() {
+        setPicture(null);
     }
     return (
         <div className="min-h-screen w-full bg-background text-foreground">
             <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
-                {/* Card with the form */}
                 <form onSubmit={handleSubmet}
                     className="grid grid-cols-1 gap-x-5 gap-y-5 lg:grid-cols-3">
-                        {/* Page title */}
+                    {/*page header*/}
                     <div className="lg:col-span-3 mb-2">
                         <h1 className=" pl-3 font-serif text-3xl font-semibold">
                             Create Event
@@ -57,7 +53,7 @@ export function CreateEvent() {
                             Fill in the details to publish your event.
                         </p>
                     </div>
-                        {/* Event title */}
+                    {/*event title*/}
                     <div className="flex flex-col gap-2 lg:col-span-2">
                         <label htmlFor="eventName" className="text-sm font-medium text-[#1f1b3a]">
                             Event title
@@ -72,8 +68,7 @@ export function CreateEvent() {
                             })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-
-                    {/* Type */}
+                    {/*type of event*/}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="type" className="text-sm font-medium text-[#1f1b3a]">
                             Type
@@ -95,8 +90,7 @@ export function CreateEvent() {
                             <option value="Other">Other</option>
                         </select>
                     </div>
-
-                    {/* Services */}
+                    {/*services of event*/}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="services" className="text-sm font-medium text-[#1f1b3a]">
                             Services
@@ -108,7 +102,6 @@ export function CreateEvent() {
                                 ...eventinfo,
                                 services: [event.target.value]
                             })}
-
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]">
                             <option value="">Choose a service</option>
                             <option value="Catering">Catering</option>
@@ -125,8 +118,7 @@ export function CreateEvent() {
                             <option value="Other">Other</option>
                         </select>
                     </div>
-
-                    {/* Date */}
+                    {/*date of event*/}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="date" className="text-sm font-medium text-[#1f1b3a]">
                             Date
@@ -135,15 +127,14 @@ export function CreateEvent() {
                             id="date"
                             type="date"
                             required
+                            max="9999-12-31"
                             value={eventinfo.eventDate || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
-                                eventDate: event.target.value
-                            })}
+                                eventDate: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-
-                    {/* Guest count */}
+                    {/*guest count*/}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="guestCount" className="text-sm font-medium text-[#1f1b3a]">
                             Guest count
@@ -156,12 +147,10 @@ export function CreateEvent() {
                             value={eventinfo.guestCount || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
-                                guestCount: event.target.value
-                            })}
+                                guestCount: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-
-                    {/* Budget */}
+                    {/*budget*/}
                     <div className="flex flex-col gap-2">
                         <label htmlFor="budget" className="text-sm font-medium text-[#1f1b3a]">
                             Budget (MAD)
@@ -170,15 +159,13 @@ export function CreateEvent() {
                             id="budget"
                             type="number"
                             min="0"
-                            value={eventinfo.budget || ""}
+                            value={eventinfo.budget === undefined ? "" : eventinfo.budget}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
-                                budget: event.target.value
-                            })}
+                                budget: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-
-                    {/* Location */}
+                    {/*location*/}
                     <div className="flex flex-col gap-2 lg:col-span-2">
                         <label htmlFor="location" className="text-sm font-medium text-[#1f1b3a]">
                             Location
@@ -189,12 +176,10 @@ export function CreateEvent() {
                             value={eventinfo.location || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
-                                location: event.target.value
-                            })}
+                                location: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-
-                    {/* Description */}
+                    {/*description*/}
                     <div className="flex flex-col gap-2 lg:col-span-3">
                         <label htmlFor="description" className="text-sm font-medium text-[#1f1b3a]">
                             Description
@@ -205,43 +190,39 @@ export function CreateEvent() {
                             value={eventinfo.description || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
-                                description: event.target.value
-                            })}
+                                description: event.target.value })}
                             className="resize-y rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 py-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/* Pictures */}
+                    {/*picture*/}
                     <div className="flex flex-col gap-2 lg:col-span-3">
                         <label className="text-sm font-medium text-[#1f1b3a]">
-                            Event pictures ({pictures.length}/5)
+                            Event picture
                         </label>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                            {pictures.map((file, i) => (
-                                <div key={i} className="relative h-28 overflow-hidden rounded-xl border border-[#e8e1dc]">
-                                    <img src={URL.createObjectURL(file)} alt="" className="h-full w-full object-cover" />
+                            {picture && (
+                                <div className="relative h-28 overflow-hidden rounded-xl border border-[#e8e1dc]">
+                                    <img src={URL.createObjectURL(picture)} alt="" className="h-full w-full object-cover" />
                                     <button
                                         type="button"
                                         aria-label="Remove picture"
-                                        onClick={() => removePicture(i)}
+                                        onClick={removePicture}
                                         className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 text-[#5D1C34] shadow">
                                         <X size={14} />
                                     </button>
                                 </div>
-                            ))}
-
-                            {pictures.length < 5 && (
+                            )}
+                            {!picture && (
                                 <label className="grid h-28 cursor-pointer place-items-center rounded-xl border border-dashed border-[#d9c6b6] bg-[#fdfaf7] text-sm text-muted-foreground hover:bg-[#faf6f1]">
                                     <span className="flex flex-col items-center gap-1">
                                         <ImagePlus size={20} className="text-[#5D1C34]" /> Add
                                     </span>
-                                    <input type="file" accept="image/*" multiple hidden onChange={handlePictures} />
-                                </label>
-                            )}
+                                    <input type="file" accept="image/*" hidden onChange={handlePicture} />
+                                </label> )}
                         </div>
                     </div>
-                    {/* Error message */}
+                    {/*error message*/}
                     {error && (<p className="lg:col-span-3 text-sm text-red-600"> {error} </p>)}
-
-                    {/* Buttons */}
+                    {/*buttons*/}
                     <div className="mt-3 flex justify-end gap-3 lg:col-span-3">
                         <Button
                             type="button"

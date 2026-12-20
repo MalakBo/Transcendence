@@ -110,4 +110,3 @@ export const removeUser = async (req, res) => {
     }
 };
 
-

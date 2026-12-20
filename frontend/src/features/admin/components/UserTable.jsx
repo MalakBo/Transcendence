@@ -102,7 +102,7 @@ export default function UserTable({
                                         : "Inactive"}
                                 </Badge>
                             </td>
-                            
+
                             <td className="p-4">
                                 <div className="flex items-center gap-1">
                                     <Button

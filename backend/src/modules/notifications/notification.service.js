@@ -81,11 +81,11 @@ export async function markNotificationAsRead(notificationId, userId)
       .update({ isRead: true });
 }
 
-export async function notifyFriends(actorId, action, entityType, entityId, message) {
-  try {
-    const friends = await getUserFriends(actorId);
-
-    for (const friend of friends) {
+export async function notifyUser(actorId, recipientId, action, entityType, entityId, message)
+{
+    if (!recipientId || actorId === recipientId)
+      return;
+    try {
       const notification = await createNotification({
         recipientId,
         actorId,
@@ -102,7 +102,7 @@ export async function notifyFriends(actorId, action, entityType, entityId, messa
 
 export async function notifyFriends(actorId, action, entityType, entityId, message)
 {
-    const friends = await getUserFriend(actorId);
+    const friends = await getUserFriends(actorId);
 
     for (const friend of friends) {
         await notifyUser(actorId, friend.id, action, entityType, entityId, message);

@@ -1,5 +1,5 @@
 import { db } from "../../prisma/db.ts";
-import { getUserFriend } from "../friendship/friendship.service.js";
+import { getUserFriends } from "../friendship/friendship.service.js";
 import { emitNotification } from "./notification.socket.js";
 
 export async function createNotification(data) {
@@ -78,7 +78,7 @@ export async function markNotificationAsRead(notificationId, userId) {
 
 export async function notifyFriends(actorId, action, entityType, entityId, message) {
   try {
-    const friends = await getUserFriend(actorId);
+    const friends = await getUserFriends(actorId);
 
     for (const friend of friends) {
       const notification = await createNotification({

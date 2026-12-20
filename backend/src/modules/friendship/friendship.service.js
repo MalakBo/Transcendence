@@ -1,12 +1,12 @@
 import { and, or} from "@prisma/orm-postgres/orm-client";
 import { db } from "../../prisma/db.ts";
 
-export async function findUser(userId)
+export async function findUserById(userId)
 {
     return await db.orm.public.User.where({ id: userId }).first();
 }
 
-export async function photoOf(user)
+export async function getUserPhoto(user)
 {
     if (user.role !== "PROVIDER")
         return user.avatarUrl ?? null;
@@ -18,16 +18,16 @@ export async function photoOf(user)
     return profile?.logoUrl ?? user.avatarUrl ?? null;
 }
 
-export async function findFriendship(friendshipId)
+export async function findFriendshipById(friendshipId)
 {
-    const rows = await db.orm.public.Friendship
-        .where({ id: friendshipId })
-        .all();
+    const friendship = await db.orm.public.Friendship
+    .where({ id: friendshipId })
+    .first();
 
-    return rows[0] ?? null;
+    return friendship;
 }
 
-export function canBeFriends(sender, receiver)
+export function canUsersBeFriends(sender, receiver)
 {
     const isOrganizerProvider =
         (sender.role === 'ORGANIZER' && receiver.role === 'PROVIDER') ||
@@ -38,7 +38,7 @@ export function canBeFriends(sender, receiver)
     return true;
 }
 
-export async function findFriendshipBetween(userA, userB)
+export async function findRelationshipBetween(userA, userB)
 {
     return await db.orm.public.Friendship
         .where((friendship) => or(
@@ -54,18 +54,18 @@ export async function findFriendshipBetween(userA, userB)
         .first();
 }
 
-export async function AreTheyFriendsBefore(senderId, receiverId)
+export async function relationshipExists(senderId, receiverId)
 {
-    return (await findFriendshipBetween(senderId, receiverId)) !== null;
+    return (await findRelationshipBetween(senderId, receiverId)) != null;
 }
 
-export async function AreTheyFriends(userA, userB)
+export async function areFriends(userA, userB)
 {
-    const friendship = await findFriendshipBetween(userA, userB);
+    const friendship = await findRelationshipBetween(userA, userB);
     return friendship?.status === "ACCEPTED";
 }
 
-export async function getUserFriend(userId)
+export async function getUserFriends(userId)
 {
     const friendships = await db.orm.public.Friendship
         .where({ status: "ACCEPTED" })
@@ -94,7 +94,7 @@ export async function getUserFriend(userId)
                 id: friend.id,
                 name: friend.name,
                 email: friend.email,
-                avatarUrl: await photoOf(friend)
+                avatarUrl: await getUserPhoto(friend)
             });
         }
     }
@@ -111,6 +111,18 @@ export async function sendRequest(senderId, receiverId)
     return request;
 }
 
+export async function listSentRequests(userId)
+{
+    const sent = await db.orm.public.Friendship
+        .where({ senderId: userId })
+        .where({ status: "PENDING" })
+        .include("sender", (sender) => sender.select("id", "name"))
+        .orderBy((friendship) => friendship.createdAt.desc())
+        .all();
+
+    return sent;
+}
+
 export async function listReceivedRequests(userId)
 {
     const requests = await db.orm.public.Friendship
@@ -122,7 +134,7 @@ export async function listReceivedRequests(userId)
 
     const result = [];
     for (const request of requests) {
-        const sender = { ...request.sender, avatarUrl: await photoOf(request.sender) };
+        const sender = { ...request.sender, avatarUrl: await getUserPhoto(request.sender) };
         result.push({ ...request, sender });
     }
     return result;

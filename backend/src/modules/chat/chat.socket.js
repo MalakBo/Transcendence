@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import cookie from "cookie";
 import { getForMember, saveMessage } from "./chat.service.js";
 import { findUserById } from "../auth/auth.service.js";
- import { AreTheyFriends } from "../friendship/friendship.service.js";
+ import { areFriends } from "../friendship/friendship.service.js";
 
 export function registerChat(io) {
   io.use(async (socket, next) => {
@@ -78,7 +78,7 @@ export function registerChat(io) {
 
         const [sender, areFriends] = await Promise.all([
           findUserById(socket.userId),
-          AreTheyFriends(socket.userId, otherId),
+          areFriends(socket.userId, otherId),
         ]);
 
         if (!sender || !sender.isActive) {

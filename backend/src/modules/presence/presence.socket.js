@@ -1,11 +1,11 @@
-import { getUserFriend } from "../friendship/friendship.service.js";
+import { getUserFriends } from "../friendship/friendship.service.js";
 import { userConnected, userDisconnected } from "./presence.service.js";
 
 async function announce(io, userId, online)
 {
     console.log("presence:", userId, online);
     try {
-        const friends = await getUserFriend(userId);
+        const friends = await getUserFriends(userId);
 
         for (const friend of friends) {
             io.to(`user:${friend.id}`).emit("presence:update", { userId, online });

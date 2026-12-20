@@ -25,16 +25,16 @@ export async function sendRequest(req, res)
         if (senderId === receiverId)
             return sendError(res, 400, "You cannot be friends with yourself");
 
-        const sender = await friendshipService.findUser(senderId);
-        const receiver = await friendshipService.findUser(receiverId);
+        const sender = await friendshipService.findUserById(senderId);
+        const receiver = await friendshipService.findUserById(receiverId);
 
         if (!sender || !receiver)
             return sendError(res, 404, "User not found");
 
-        if (!friendshipService.canBeFriends(sender, receiver))
+        if (!friendshipService.canUsersBeFriends(sender, receiver))
             return sendError(res, 403, "Friendship is only allowed between an organizer and a provider");
 
-        if (await friendshipService.AreTheyFriendsBefore(senderId, receiverId))
+        if (await friendshipService.relationshipExists(senderId, receiverId))
             return sendError(res, 409, "A friendship already exists");
 
         const request = await friendshipService.sendRequest(senderId, receiverId);
@@ -78,7 +78,7 @@ export async function acceptRequest(req, res)
 {
     try
     {
-        const friendship = await friendshipService.findFriendship(req.params.id);
+        const friendship = await friendshipService.findFriendshipById(req.params.id);
 
         if (!friendship)
             return sendError(res, 404, "Friendship request not found");
@@ -104,9 +104,9 @@ export async function listFriends(req, res)
     {
         const userId = req.user.id;
 
-        const friends = await friendshipService.getUserFriend(userId);
+        const friends = await friendshipService.getUserFriends(userId);
 
-        if (!friends)
+        if (friends.length === 0)
             return sendError(res, 404, "You have no friends");
 
         return res.status(200).json({
@@ -129,7 +129,7 @@ export async function declineRequest(req, res)
 {
     try
     {
-        const friendship = await friendshipService.findFriendship(req.params.id);
+        const friendship = await friendshipService.findFriendshipById(req.params.id);
 
         if (!friendship)
             return sendError(res, 404, "Request not found");
@@ -149,7 +149,7 @@ export async function removeFriend(req, res)
 {
     try
     {
-        const friendship = await friendshipService.findFriendshipBetween(req.user.id, req.params.userId);
+        const friendship = await friendshipService.findRelationshipBetween(req.user?.id, req.params.userId);
 
         if (!friendship)
             return sendError(res, 404, "Friendship not found");
@@ -173,16 +173,16 @@ export async function getRelationship(req, res)
 {
     try
     {
-        const friendship = await friendshipService.findFriendshipBetween(req.user.id, req.params.userId);
+        if (req.params.userId === req.user.id)
+            return sendError(res, 400, "That is your own profile");
+
+        const friendship = await friendshipService.findRelationshipBetween(req.user.id, req.params.userId);
 
         if (!friendship)
             return sendSuccess(res, 200, { friendship: null });
 
-        if (req.params.userId === req.user.id)
-            return sendError(res, 400, "That is your own profile");
-
-        const sender = await friendshipService.findUser(friendship.senderId);
-        const receiver = await friendshipService.findUser(friendship.receiverId);
+        const sender = await friendshipService.findUserById(friendship.senderId);
+        const receiver = await friendshipService.findUserById(friendship.receiverId);
 
         return sendSuccess(res, 200, {
             friendship: {

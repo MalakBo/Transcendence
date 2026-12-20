@@ -1,5 +1,3 @@
-
-// The service communicates with the database, while the controller communicates with the client through HTTP responses.
 import { unlink } from "node:fs/promises";
 import {
     getAllUsers,

@@ -4,7 +4,9 @@ import {
     protect,
     authorizeRoles
 } from "../../middleware/auth.middleware.js";
+
 import uploadAvatar from "../../middleware/uploadAvatar.js";
+
 import {
     getUsers,
     getUser,

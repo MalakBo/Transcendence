@@ -1,8 +1,6 @@
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430";
-export async function apiRequest(
-  endpoint,
-  { method = "GET", body, token, ...options } = {}
-) {
+
+export async function apiRequest(endpoint, { method = "GET", body, token, ...options } = {}) {
   const headers = new Headers(options.headers);
   const isFormData = body instanceof FormData;
   if (body !== undefined && !isFormData) {

@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'33192917920e56c29774e82c78b3254dbd62cb7d0eedc05abf471daeb48a4141'>;
+  StorageHashBase<'d729690486f2dd5bf41ebbc99c18edc17d5af55bd2d9fb5b145bbcf3a262a06a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'79144561107c62429e482ffc653b6f0d9991abbec2eeb9ae05c4bf07cf83f801'>;
+  ExecutionHashBase<'88ec04383c6f82e33eb16b33fc4a0cc4d3f2f747a4856471ff79e7b76156964a'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -281,17 +281,7 @@ export type FieldOutputTypes = {
       readonly location: CodecTypes['pg/text@1']['output'];
       readonly organizerId: CodecTypes['pg/text@1']['output'];
       readonly services: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
-      readonly status: 'DRAFT' | 'PUBLISHED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
       readonly title: CodecTypes['pg/text@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
-    readonly EventRequiredService: {
-      readonly budget: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly categoryId: CodecTypes['pg/text@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly eventId: CodecTypes['pg/text@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly notes: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Friendship: {
@@ -320,15 +310,6 @@ export type FieldOutputTypes = {
       readonly isRead: CodecTypes['pg/bool@1']['output'];
       readonly message: CodecTypes['pg/text@1']['output'];
       readonly recipientId: CodecTypes['pg/text@1']['output'];
-    };
-    readonly ProviderAvailability: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly endDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly providerId: CodecTypes['pg/text@1']['output'];
-      readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly ProviderPortfolioPhoto: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -362,16 +343,6 @@ export type FieldOutputTypes = {
       readonly providerId: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
-    readonly Review: {
-      readonly bookingId: CodecTypes['pg/text@1']['output'];
-      readonly comment: CodecTypes['pg/text@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly organizerId: CodecTypes['pg/text@1']['output'];
-      readonly providerId: CodecTypes['pg/text@1']['output'];
-      readonly rating: CodecTypes['pg/int4@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
     readonly ServiceCategory: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
@@ -398,7 +369,6 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'];
-      readonly googleId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly location: CodecTypes['pg/text@1']['output'] | null;
@@ -443,17 +413,7 @@ export type FieldInputTypes = {
       readonly location: CodecTypes['pg/text@1']['input'];
       readonly organizerId: CodecTypes['pg/text@1']['input'];
       readonly services: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
-      readonly status: 'DRAFT' | 'PUBLISHED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
       readonly title: CodecTypes['pg/text@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
-    readonly EventRequiredService: {
-      readonly budget: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly categoryId: CodecTypes['pg/text@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly eventId: CodecTypes['pg/text@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly notes: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Friendship: {
@@ -482,15 +442,6 @@ export type FieldInputTypes = {
       readonly isRead: CodecTypes['pg/bool@1']['input'];
       readonly message: CodecTypes['pg/text@1']['input'];
       readonly recipientId: CodecTypes['pg/text@1']['input'];
-    };
-    readonly ProviderAvailability: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly endDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly providerId: CodecTypes['pg/text@1']['input'];
-      readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly ProviderPortfolioPhoto: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -524,16 +475,6 @@ export type FieldInputTypes = {
       readonly providerId: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
-    readonly Review: {
-      readonly bookingId: CodecTypes['pg/text@1']['input'];
-      readonly comment: CodecTypes['pg/text@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly organizerId: CodecTypes['pg/text@1']['input'];
-      readonly providerId: CodecTypes['pg/text@1']['input'];
-      readonly rating: CodecTypes['pg/int4@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
     readonly ServiceCategory: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
@@ -560,7 +501,6 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'];
-      readonly googleId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly location: CodecTypes['pg/text@1']['input'] | null;
@@ -605,17 +545,7 @@ export type StorageColumnTypes = {
       readonly location: CodecTypes['pg/text@1']['output'];
       readonly organizerId: CodecTypes['pg/text@1']['output'];
       readonly services: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
-      readonly status: 'DRAFT' | 'PUBLISHED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
       readonly title: CodecTypes['pg/text@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
-    readonly EventRequiredService: {
-      readonly budget: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly categoryId: CodecTypes['pg/text@1']['output'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly eventId: CodecTypes['pg/text@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly notes: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Friendship: {
@@ -644,15 +574,6 @@ export type StorageColumnTypes = {
       readonly isRead: CodecTypes['pg/bool@1']['output'];
       readonly message: CodecTypes['pg/text@1']['output'];
       readonly recipientId: CodecTypes['pg/text@1']['output'];
-    };
-    readonly ProviderAvailability: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly endDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly providerId: CodecTypes['pg/text@1']['output'];
-      readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly ProviderPortfolioPhoto: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -686,16 +607,6 @@ export type StorageColumnTypes = {
       readonly providerId: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
-    readonly Review: {
-      readonly bookingId: CodecTypes['pg/text@1']['output'];
-      readonly comment: CodecTypes['pg/text@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/text@1']['output'];
-      readonly organizerId: CodecTypes['pg/text@1']['output'];
-      readonly providerId: CodecTypes['pg/text@1']['output'];
-      readonly rating: CodecTypes['pg/int4@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
     readonly ServiceCategory: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
@@ -722,7 +633,6 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'];
-      readonly googleId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly location: CodecTypes['pg/text@1']['output'] | null;
@@ -767,17 +677,7 @@ export type StorageColumnInputTypes = {
       readonly location: CodecTypes['pg/text@1']['input'];
       readonly organizerId: CodecTypes['pg/text@1']['input'];
       readonly services: ReadonlyArray<CodecTypes['pg/text@1']['input']>;
-      readonly status: 'DRAFT' | 'PUBLISHED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
       readonly title: CodecTypes['pg/text@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
-    readonly EventRequiredService: {
-      readonly budget: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly categoryId: CodecTypes['pg/text@1']['input'];
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly eventId: CodecTypes['pg/text@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly notes: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Friendship: {
@@ -806,15 +706,6 @@ export type StorageColumnInputTypes = {
       readonly isRead: CodecTypes['pg/bool@1']['input'];
       readonly message: CodecTypes['pg/text@1']['input'];
       readonly recipientId: CodecTypes['pg/text@1']['input'];
-    };
-    readonly ProviderAvailability: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly endDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly providerId: CodecTypes['pg/text@1']['input'];
-      readonly startDateTime: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly ProviderPortfolioPhoto: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -848,16 +739,6 @@ export type StorageColumnInputTypes = {
       readonly providerId: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
-    readonly Review: {
-      readonly bookingId: CodecTypes['pg/text@1']['input'];
-      readonly comment: CodecTypes['pg/text@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/text@1']['input'];
-      readonly organizerId: CodecTypes['pg/text@1']['input'];
-      readonly providerId: CodecTypes['pg/text@1']['input'];
-      readonly rating: CodecTypes['pg/int4@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
     readonly ServiceCategory: {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
@@ -884,7 +765,6 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'];
-      readonly googleId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly location: CodecTypes['pg/text@1']['input'] | null;
@@ -911,8 +791,7 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     event: public_Event;
     providerService: public_ProviderService;
-    review: public_Review | null;
-    readonly [RelationKeys]?: 'event' | 'providerService' | 'review';
+    readonly [RelationKeys]?: 'event' | 'providerService';
   };
   export type public_Conversation = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -935,24 +814,11 @@ export namespace Models {
     location: CodecTypes['pg/text@1']['output'];
     organizerId: CodecTypes['pg/text@1']['output'];
     services: ReadonlyArray<CodecTypes['pg/text@1']['output']>;
-    status: 'DRAFT' | 'PUBLISHED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
     title: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     bookings: public_Booking[];
     organizer: public_User;
     readonly [RelationKeys]?: 'bookings' | 'organizer';
-  };
-  export type public_EventRequiredService = {
-    budget: CodecTypes['pg/numeric@1']['output'] | null;
-    categoryId: CodecTypes['pg/text@1']['output'];
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    eventId: CodecTypes['pg/text@1']['output'];
-    id: CodecTypes['pg/text@1']['output'];
-    notes: CodecTypes['pg/text@1']['output'] | null;
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    category: public_ServiceCategory;
-    event: public_Event;
-    readonly [RelationKeys]?: 'category' | 'event';
   };
   export type public_Friendship = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -989,17 +855,6 @@ export namespace Models {
     recipient: public_User;
     readonly [RelationKeys]?: 'recipient';
   };
-  export type public_ProviderAvailability = {
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    endDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    id: CodecTypes['pg/text@1']['output'];
-    providerId: CodecTypes['pg/text@1']['output'];
-    startDateTime: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    status: 'AVAILABLE' | 'UNAVAILABLE' | 'BOOKED';
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    provider: public_ProviderProfile;
-    readonly [RelationKeys]?: 'provider';
-  };
   export type public_ProviderPortfolioPhoto = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
@@ -1020,12 +875,10 @@ export namespace Models {
     userId: CodecTypes['pg/text@1']['output'];
     verified: CodecTypes['pg/bool@1']['output'];
     websiteUrl: CodecTypes['pg/text@1']['output'] | null;
-    availability: public_ProviderAvailability[];
     portfolioPhotos: public_ProviderPortfolioPhoto[];
-    reviews: public_Review[];
     services: public_ProviderService[];
     user: public_User;
-    readonly [RelationKeys]?: 'availability' | 'portfolioPhotos' | 'reviews' | 'services' | 'user';
+    readonly [RelationKeys]?: 'portfolioPhotos' | 'services' | 'user';
   };
   export type public_ProviderService = {
     categoryId: CodecTypes['pg/text@1']['output'];
@@ -1043,20 +896,6 @@ export namespace Models {
     category: public_ServiceCategory;
     provider: public_ProviderProfile;
     readonly [RelationKeys]?: 'bookings' | 'category' | 'provider';
-  };
-  export type public_Review = {
-    bookingId: CodecTypes['pg/text@1']['output'];
-    comment: CodecTypes['pg/text@1']['output'] | null;
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    id: CodecTypes['pg/text@1']['output'];
-    organizerId: CodecTypes['pg/text@1']['output'];
-    providerId: CodecTypes['pg/text@1']['output'];
-    rating: CodecTypes['pg/int4@1']['output'];
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    booking: public_Booking;
-    organizer: public_User;
-    provider: public_ProviderProfile;
-    readonly [RelationKeys]?: 'booking' | 'organizer' | 'provider';
   };
   export type public_ServiceCategory = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1086,7 +925,6 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     description: CodecTypes['pg/text@1']['output'] | null;
     email: CodecTypes['pg/text@1']['output'];
-    googleId: CodecTypes['pg/text@1']['output'] | null;
     id: CodecTypes['pg/text@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
     location: CodecTypes['pg/text@1']['output'] | null;
@@ -1097,7 +935,6 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     events: public_Event[];
     messages: public_Message[];
-    organizerReviews: public_Review[];
     providerProfile: public_ProviderProfile | null;
     receivedFriendRequests: public_Friendship[];
     receivedNotifications: public_Notification[];
@@ -1105,7 +942,6 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'events'
       | 'messages'
-      | 'organizerReviews'
       | 'providerProfile'
       | 'receivedFriendRequests'
       | 'receivedNotifications'
@@ -1118,15 +954,12 @@ export declare const models: {
     Booking: Models.public_Booking;
     Conversation: Models.public_Conversation;
     Event: Models.public_Event;
-    EventRequiredService: Models.public_EventRequiredService;
     Friendship: Models.public_Friendship;
     Message: Models.public_Message;
     Notification: Models.public_Notification;
-    ProviderAvailability: Models.public_ProviderAvailability;
     ProviderPortfolioPhoto: Models.public_ProviderPortfolioPhoto;
     ProviderProfile: Models.public_ProviderProfile;
     ProviderService: Models.public_ProviderService;
-    Review: Models.public_Review;
     ServiceCategory: Models.public_ServiceCategory;
     User: Models.public_User;
   };
@@ -1355,15 +1188,6 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
                   };
                 };
-                readonly status: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
-                  };
-                };
                 readonly title: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1401,88 +1225,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly EventRequiredService: {
-              columns: {
-                readonly budget: {
-                  readonly nativeType: 'numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: true;
-                };
-                readonly categoryId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly eventId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly id: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly notes: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['eventId', 'categoryId'] }];
-              indexes: readonly [
-                {
-                  readonly name: 'EventRequiredService_categoryId_idx_15c304f2';
-                  readonly prefix: 'EventRequiredService_categoryId_idx';
-                  readonly columns: readonly ['categoryId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'EventRequiredService_eventId_idx_6a266d47';
-                  readonly prefix: 'EventRequiredService_eventId_idx';
-                  readonly columns: readonly ['eventId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'EventRequiredService';
-                    readonly columns: readonly ['eventId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Event';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'EventRequiredService';
-                    readonly columns: readonly ['categoryId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ServiceCategory';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1758,80 +1500,6 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly ProviderAvailability: {
-              columns: {
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly endDateTime: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-                readonly id: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly providerId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly startDateTime: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-                readonly status: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'AVAILABLE'>;
-                  };
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'ProviderAvailability_providerId_idx_d1904c54';
-                  readonly prefix: 'ProviderAvailability_providerId_idx';
-                  readonly columns: readonly ['providerId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'ProviderAvailability_startDateTime_idx_44984406';
-                  readonly prefix: 'ProviderAvailability_startDateTime_idx';
-                  readonly columns: readonly ['startDateTime'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProviderAvailability';
-                    readonly columns: readonly ['providerId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProviderProfile';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
             readonly ProviderPortfolioPhoto: {
               columns: {
                 readonly createdAt: {
@@ -2068,105 +1736,6 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly Review: {
-              columns: {
-                readonly bookingId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly comment: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly id: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly organizerId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly providerId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly rating: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['bookingId'] }];
-              indexes: readonly [
-                {
-                  readonly name: 'Review_organizerId_idx_17a44ca9';
-                  readonly prefix: 'Review_organizerId_idx';
-                  readonly columns: readonly ['organizerId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'Review_providerId_idx_d1904c54';
-                  readonly prefix: 'Review_providerId_idx';
-                  readonly columns: readonly ['providerId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Review';
-                    readonly columns: readonly ['bookingId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Booking';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Review';
-                    readonly columns: readonly ['organizerId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Review';
-                    readonly columns: readonly ['providerId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProviderProfile';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
             readonly ServiceCategory: {
               columns: {
                 readonly createdAt: {
@@ -2234,11 +1803,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                 };
-                readonly googleId: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
                 readonly id: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -2285,10 +1849,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [
-                { readonly columns: readonly ['email'] },
-                { readonly columns: readonly ['googleId'] },
-              ];
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -2372,10 +1933,6 @@ type ContractBase = Omit<
       readonly model: 'Conversation';
     };
     readonly Event: { readonly namespace: 'public' & NamespaceId; readonly model: 'Event' };
-    readonly EventRequiredService: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'EventRequiredService';
-    };
     readonly Friendship: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Friendship';
@@ -2384,10 +1941,6 @@ type ContractBase = Omit<
     readonly Notification: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Notification';
-    };
-    readonly ProviderAvailability: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ProviderAvailability';
     };
     readonly ProviderPortfolioPhoto: {
       readonly namespace: 'public' & NamespaceId;
@@ -2401,7 +1954,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProviderService';
     };
-    readonly Review: { readonly namespace: 'public' & NamespaceId; readonly model: 'Review' };
     readonly ServiceCategory: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ServiceCategory';
@@ -2484,18 +2036,6 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['providerServiceId'];
                   readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly review: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Review';
-                };
-                readonly cardinality: '1:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['bookingId'];
                 };
               };
             };
@@ -2624,10 +2164,6 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
                 readonly many: true;
               };
-              readonly status: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly title: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2677,85 +2213,7 @@ type ContractBase = Omit<
                 readonly location: { readonly column: 'location' };
                 readonly organizerId: { readonly column: 'organizerId' };
                 readonly services: { readonly column: 'services' };
-                readonly status: { readonly column: 'status' };
                 readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly EventRequiredService: {
-            readonly fields: {
-              readonly budget: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
-              };
-              readonly categoryId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly eventId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly notes: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-            };
-            readonly relations: {
-              readonly category: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ServiceCategory';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['categoryId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly event: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Event';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['eventId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'EventRequiredService';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly budget: { readonly column: 'budget' };
-                readonly categoryId: { readonly column: 'categoryId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly eventId: { readonly column: 'eventId' };
-                readonly id: { readonly column: 'id' };
-                readonly notes: { readonly column: 'notes' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -2961,77 +2419,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly ProviderAvailability: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly endDateTime: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly providerId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly startDateTime: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly status: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-            };
-            readonly relations: {
-              readonly provider: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ProviderProfile';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['providerId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'ProviderAvailability';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly endDateTime: { readonly column: 'endDateTime' };
-                readonly id: { readonly column: 'id' };
-                readonly providerId: { readonly column: 'providerId' };
-                readonly startDateTime: { readonly column: 'startDateTime' };
-                readonly status: { readonly column: 'status' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
           readonly ProviderPortfolioPhoto: {
             readonly fields: {
               readonly createdAt: {
@@ -3133,32 +2520,10 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
-              readonly availability: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ProviderAvailability';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['providerId'];
-                };
-              };
               readonly portfolioPhotos: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'ProviderPortfolioPhoto';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['providerId'];
-                };
-              };
-              readonly reviews: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Review';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3313,97 +2678,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly Review: {
-            readonly fields: {
-              readonly bookingId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly comment: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly organizerId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly providerId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly rating: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-            };
-            readonly relations: {
-              readonly booking: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Booking';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['bookingId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly organizer: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['organizerId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly provider: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ProviderProfile';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['providerId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'Review';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly bookingId: { readonly column: 'bookingId' };
-                readonly comment: { readonly column: 'comment' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly id: { readonly column: 'id' };
-                readonly organizerId: { readonly column: 'organizerId' };
-                readonly providerId: { readonly column: 'providerId' };
-                readonly rating: { readonly column: 'rating' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
           readonly ServiceCategory: {
             readonly fields: {
               readonly createdAt: {
@@ -3488,10 +2762,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly googleId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3551,17 +2821,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['senderId'];
                 };
               };
-              readonly organizerReviews: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Review';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['organizerId'];
-                };
-              };
               readonly providerProfile: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3617,7 +2876,6 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly email: { readonly column: 'email' };
-                readonly googleId: { readonly column: 'googleId' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly location: { readonly column: 'location' };
@@ -3798,23 +3056,6 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'EventRequiredService';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'EventRequiredService';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
-          readonly ref: {
             readonly entry: 'Friendship';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -3842,23 +3083,6 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Notification';
             readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'ProviderAvailability';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'ProviderAvailability';
-            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
@@ -3900,23 +3124,6 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'ProviderService';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'Review';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'Review';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

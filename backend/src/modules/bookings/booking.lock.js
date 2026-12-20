@@ -1,6 +1,7 @@
 const locks = new Map();
 
-export async function withBookingLock(key, operation) {
+export async function withBookingLock(key, operation) 
+{
   const previous = locks.get(key) ?? Promise.resolve();
 
   let release;

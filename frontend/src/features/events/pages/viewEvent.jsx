@@ -220,7 +220,6 @@ export function ViewEvent() {
                                 Everything about this event.
                             </p>
                         </div>
-
                         <div className="flex flex-wrap gap-3">
 
                             {/* Organizer actions */}
@@ -376,7 +375,6 @@ export function ViewEvent() {
                                 </p>
                             )}
                         </div>
-
                         {/* Event information */}
                         <div className="min-w-0 self-start">
                             <span className="inline-block rounded-full bg-[#f1dfe5] px-4 py-1.5 text-sm font-semibold text-[#5D1C34]">
@@ -399,7 +397,6 @@ export function ViewEvent() {
                                                 className="text-[#5D1C34]"
                                             />
                                         </div>
-
                                         <div className="min-w-0">
                                             <p className="mb-1 text-sm text-muted-foreground">
                                                 {label}
@@ -414,7 +411,6 @@ export function ViewEvent() {
                             </div>
                         </div>
                     </div>
-
                     {/* Description */}
                     <div className="mt-8 border-t border-[#efe6dc] pt-6 sm:mt-8">
                         <h3 className="border-l-4 border-[#5D1C34] pl-4 font-serif text-2xl font-semibold">

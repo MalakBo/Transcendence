@@ -102,7 +102,7 @@ export const updatedEventService = async (userId, eventId, data) => {
         `Event updated: ${existingEvent.title}`
     );
     return "The event has been updated successfully.";
-};
+}
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;

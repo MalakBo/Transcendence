@@ -42,7 +42,8 @@ export function userDisconnected(userId, socketId, onOffline)
     offlineTimers.set(userId, timer);
 }
 
-export function isOnline(userId) {
+export function isOnline(userId)
+{
   return socketsByUser.has(userId);
 }
 

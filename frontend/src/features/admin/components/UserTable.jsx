@@ -33,7 +33,6 @@ export default function UserTable({
                         <th scope="col" className="p-4">User</th>
                         <th scope="col" className="p-4">Role</th>
                         <th scope="col" className="p-4">Status</th>
-                        <th scope="col" className="p-4">Phone</th>
                         <th scope="col" className="p-4">Actions</th>
                     </tr>
                 </thead>
@@ -103,11 +102,7 @@ export default function UserTable({
                                         : "Inactive"}
                                 </Badge>
                             </td>
-
-                            <td className="whitespace-nowrap p-4">
-                                {user.phone || "—"}
-                            </td>
-
+                            
                             <td className="p-4">
                                 <div className="flex items-center gap-1">
                                     <Button

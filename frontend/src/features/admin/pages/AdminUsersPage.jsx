@@ -12,7 +12,7 @@ import UserForm from "../components/UserForm";
 import UserTable from "../components/UserTable";
 import DeleteUserDialog from "../components/DeleteUserDialog";
 import {
-    getUsers, getUser, createUser, updateUser, deleteUser, uploadUserImage
+    getUsers, getUser, createUser, updateUser, deleteUser
 } from "../services/adminService";
 
 import {
@@ -154,7 +154,7 @@ export default function AdminUsersPage() {
             setViewLoading(false);
         }
     }
-    
+
     function storeSavedUser(savedUser, isCreating) {
         const listUser = {
             ...savedUser,
@@ -176,51 +176,35 @@ export default function AdminUsersPage() {
         }
     }
 
-    async function handleSave(data, imageFile) {
-        if (!formDialog || saving) return;
+    async function handleSave(data) {
+    if (!formDialog || saving) return;
 
-        setSaving(true);
-        clearFeedback();
+    setSaving(true);
+    clearFeedback();
 
-        const isCreating = formDialog.mode === "create";
+    const isCreating = formDialog.mode === "create";
 
-        try {
-            const response = isCreating
-                ? await createUser(data)
-                : await updateUser(formDialog.user.id, data);
+    try {
+        const response = isCreating
+            ? await createUser(data)
+            : await updateUser(formDialog.user.id, data);
 
-            let savedUser = response.user;
-            storeSavedUser(savedUser, isCreating);
+        storeSavedUser(response.user, isCreating);
 
-            if (imageFile) {
-                try {
-                    const imageResponse = await uploadUserImage(savedUser.id, imageFile);
-                    savedUser = imageResponse.user;
-                    storeSavedUser(savedUser, false);
-                } catch (imageError) {
-                    setFormDialog({ mode: "edit", user: savedUser });
-                    setActionError(
-                        "Account saved, but image upload failed: " +
-                        imageError.message +
-                        ". Select the image again if necessary and retry."
-                    );
-                    await refreshUsers();
-                    return;
-                }
-            }
+        setSuccess(isCreating
+            ? "User created successfully."
+            : "User updated successfully."
+        );
 
-            setSuccess(isCreating
-                ? "User created successfully."
-                : "User updated successfully."
-            );
-            setFormDialog(null);
-            await refreshUsers();
-        } catch (error) {
-            setActionError(error.message);
-        } finally {
-            setSaving(false);
-        }
+        setFormDialog(null);
+        await refreshUsers();
+
+    } catch (error) {
+        setActionError(error.message);
+    } finally {
+        setSaving(false);
     }
+}
 
     async function handleDelete() {
         if (!userToDelete || saving) return;
@@ -512,13 +496,6 @@ export default function AdminUsersPage() {
                                 <dd className="break-all">
                                     {viewUser.email}
                                 </dd>
-                            </div>
-
-                            <div>
-                                <dt className="text-muted-foreground">
-                                    Phone
-                                </dt>
-                                <dd>{viewUser.phone || "—"}</dd>
                             </div>
 
                             <div>

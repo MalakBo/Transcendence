@@ -21,7 +21,6 @@ export default function UserForm({
     loading,
     error
 }) {
-
     const isEditing = Boolean(user);
     const [imageFile, setImageFile] = useState(null);
 

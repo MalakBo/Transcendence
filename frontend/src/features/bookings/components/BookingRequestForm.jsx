@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createBookingRequest } from "../services/bookingServices.js";
@@ -15,201 +14,113 @@ import {
 } from "@/components/ui/select";
 
 export default function BookingRequestForm({
-  role = "PROVIDER",
+  role,
   eventId,
   providerServiceId,
   services = [],
   events = [],
   bookings = []
 }) {
-  const [selectedServiceId, setSelectedServiceId] = useState("");
-  const [selectedEventId, setSelectedEventId] = useState("");
+  const [selectedId, setSelectedId] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
-
-  // Only active services can be selected
-  const activeServices = services.filter(
-    (service) => service.isActive === true
-  );
   const isProvider = role === "PROVIDER";
   const isOrganizer = role === "ORGANIZER";
 
-  const finalEventId = isProvider
-    ? eventId
-    : selectedEventId;
+  const activeServices = services.filter(service => service.isActive === true);
+  const items = isProvider ? activeServices : events;
+  const selectionInputId = isProvider ? "providerService" : "organizerEvent";
+  const selectionLabel = isProvider ? "Select your service" : "Select your event";
 
-  const finalServiceId = isProvider
-    ? selectedServiceId
-    : providerServiceId;
-  const existingBooking = bookings.find(
-  booking =>
+  const finalEventId = isProvider ? eventId : selectedId;
+  const finalServiceId = isProvider ? selectedId : providerServiceId;
+  const trimmedMessage = message.trim();
+
+  const existingBooking = bookings.find(booking =>
     booking.eventId === finalEventId &&
     booking.providerServiceId === finalServiceId &&
-    (
-      booking.status === "PENDING" ||
-      booking.status === "ACCEPTED"
-    )
-);
-  const duplicateMessage = existingBooking
-  ? `An active booking already exists for this event and service (${existingBooking.status.toLowerCase()}).`
-  : "";
+    (booking.status === "PENDING" || booking.status === "ACCEPTED")
+  );
 
-  const isSubmitDisabled =
-  loading ||
-  (!isProvider && !isOrganizer) ||
-  !finalEventId ||
-  !finalServiceId ||
-  !message.trim() ||
-  Boolean(existingBooking) ||
-  (isProvider && activeServices.length === 0) ||
-  (isOrganizer && events.length === 0);
+  const duplicateMessage = existingBooking
+    ? `An active booking already exists for this event and service (${existingBooking.status.toLowerCase()}).`
+    : "";
+
+  function validateForm() {
+    if (!isProvider && !isOrganizer) {
+      return "You are not authorized to create bookings.";
+    }
+    if (existingBooking) return duplicateMessage;
+    if (!finalEventId) return isOrganizer ? "Please select an event." : "Event information is missing.";
+    if (!finalServiceId) return isProvider ? "Please select a service." : "Service information is missing.";
+    if (!items.some(item => item.id === selectedId)) {
+      return isProvider ? "Please select an active service." : "Please select one of your events.";
+    }
+    if (!trimmedMessage) return "Please enter a message.";
+    if (message.length > 1000) return "Message cannot exceed 1000 characters.";
+    return "";
+  }
+
+  const validationError = validateForm();
+  const isSubmitDisabled = loading || Boolean(validationError);
 
   async function handleSubmit(event) {
-  event.preventDefault();
-  setError("");
+    event.preventDefault();
+    if (loading) return;
 
-  if (loading) return;
+    setError(validationError);
+    if (validationError) return;
 
-  if (!isProvider && !isOrganizer) {
-    setError("You are not authorized to create bookings.");
-    return;
+    try {
+      setLoading(true);
+      await createBookingRequest(finalEventId, finalServiceId, trimmedMessage);
+      navigate("/bookings");
+    } catch (err) {
+      setError(err.message || "Failed to send booking request.");
+    } finally {
+      setLoading(false);
+    }
   }
-
-  if (existingBooking) {
-    setError(duplicateMessage);
-    return;
-  }
-
-  if (!finalEventId) {
-    setError(
-      isOrganizer
-        ? "Please select an event."
-        : "Event information is missing."
-    );
-    return;
-  }
-
-  if (!finalServiceId) {
-    setError(
-      isProvider
-        ? "Please select a service."
-        : "Service information is missing."
-    );
-    return;
-  }
-
-  if (!message.trim()) {
-    setError(
-      isProvider
-        ? "Please enter a message for the organizer."
-        : "Please enter a message for the provider."
-    );
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    await createBookingRequest(
-      finalEventId,
-      finalServiceId,
-      message.trim()
-    );
-
-    navigate("/bookings");
-  } catch (err) {
-    setError(err.message || "Failed to send booking request.");
-  } finally {
-    setLoading(false);
-  }
-}
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Provider: select a service */}
-      {isProvider && (
+      {(isProvider || isOrganizer) && (
         <div className="space-y-2">
-          <Label htmlFor="providerService">
-            Select your service
-          </Label>
-
+          <Label htmlFor={selectionInputId}>{selectionLabel}</Label>
           <Select
-            value={selectedServiceId}
-            onValueChange={setSelectedServiceId}
-            disabled={loading || activeServices.length === 0}
+            value={selectedId}
+            onValueChange={value => {
+              setSelectedId(value);
+              setError("");
+            }}
+            disabled={loading || items.length === 0}
             required
           >
-            <SelectTrigger
-              id="providerService"
-              className="w-full"
-            >
-              <SelectValue placeholder="Choose a service" />
+            <SelectTrigger id={selectionInputId} className="w-full">
+              <SelectValue placeholder={isProvider ? "Choose a service" : "Choose an event"} />
             </SelectTrigger>
-
             <SelectContent>
-              {activeServices.map((service) => (
-                <SelectItem
-                  key={service.id}
-                  value={service.id}
-                >
-                  {service.name}
+              {items.map(item => (
+                <SelectItem key={item.id} value={item.id}>
+                  {isProvider ? item.name : item.title}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-
-          {activeServices.length === 0 && (
+          {items.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              No active services are available.
+              {isProvider
+                ? "No active services are available."
+                : "You don't have any events available."}
             </p>
           )}
         </div>
       )}
 
-      {/* Organizer: select an event */}
-      {isOrganizer && (
-        <div className="space-y-2">
-          <Label htmlFor="organizerEvent">
-            Select your event
-          </Label>
-
-          <Select
-            value={selectedEventId}
-            onValueChange={setSelectedEventId}
-            disabled={loading || events.length === 0}
-            required
-          >
-            <SelectTrigger
-              id="organizerEvent"
-              className="w-full"
-            >
-              <SelectValue placeholder="Choose an event" />
-            </SelectTrigger>
-
-            <SelectContent>
-              {events.map((event) => (
-                <SelectItem
-                  key={event.id}
-                  value={event.id}
-                >
-                  {event.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {events.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              You don't have any events available.
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Booking request message */}
+      {/*booking request msg*/}
       <div className="space-y-2">
         <Label htmlFor="message">
           {isProvider
@@ -220,7 +131,10 @@ export default function BookingRequestForm({
         <Textarea
           id="message"
           value={message}
-          onChange={(event) => setMessage(event.target.value)}
+          onChange={event => {
+            setMessage(event.target.value);
+            setError("");
+          }}
           placeholder={
             isProvider
               ? "Explain why your service is suitable for this event..."
@@ -238,23 +152,22 @@ export default function BookingRequestForm({
         </p>
       </div>
 
-      {/* Error message */}
-
+      {/*error msg*/}
       {existingBooking && (
-      <div
-        role="alert"
-        className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
-      >
-        {duplicateMessage}
-      </div>
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+        >
+          {duplicateMessage}
+        </div>
       )}
-      {error && (
+      {error && error !== duplicateMessage && (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}
 
-      {/* Submit button */}
+      {/*submit button*/}
       <Button
         type="submit"
         disabled={isSubmitDisabled}

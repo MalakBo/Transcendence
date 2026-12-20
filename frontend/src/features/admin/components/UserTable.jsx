@@ -14,7 +14,8 @@ export default function UserTable({
     users,
     onView,
     onEdit,
-    onDelete
+    onDelete,
+    loading = false
 }) {
     if (users.length === 0) {
         return (
@@ -46,23 +47,23 @@ export default function UserTable({
                             <td className="p-4">
                                 <div className="flex items-center gap-3">
 
-                                <Avatar className="size-10 shrink-0">
-                                    <AvatarImage
-                                        src={getImageUrl(user.avatarUrl) || undefined}
-                                        alt={user.name}
-                                        className="object-cover"
-                                    />
+                                    <Avatar className="size-10 shrink-0">
+                                        <AvatarImage
+                                            src={getImageUrl(user.avatarUrl) || undefined}
+                                            alt={user.name}
+                                            className="object-cover"
+                                        />
 
-                                    <AvatarFallback className="bg-primary/10 font-semibold text-primary">
-                                        {user.name
-                                            .split(" ")
-                                            .filter(Boolean)
-                                            .slice(0, 2)
-                                            .map(word => word[0])
-                                            .join("")
-                                            .toUpperCase()}
-                                    </AvatarFallback>
-                                </Avatar>
+                                        <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                                            {user.name
+                                                .split(" ")
+                                                .filter(Boolean)
+                                                .slice(0, 2)
+                                                .map(word => word[0])
+                                                .join("")
+                                                .toUpperCase()}
+                                        </AvatarFallback>
+                                    </Avatar>
 
                                     <div>
                                         <div className="font-medium">
@@ -114,6 +115,7 @@ export default function UserTable({
                                         size="icon"
                                         title="View user"
                                         aria-label={`View ${user.name}`}
+                                        disabled={loading}
                                         onClick={() => onView(user)}
                                     >
                                         <Eye className="size-4" />
@@ -126,6 +128,7 @@ export default function UserTable({
                                                 size="icon"
                                                 title="Edit user"
                                                 aria-label={`Edit ${user.name}`}
+                                                disabled={loading}
                                                 onClick={() => onEdit(user)}
                                             >
                                                 <Pencil className="size-4" />
@@ -137,6 +140,7 @@ export default function UserTable({
                                                 title="Delete user"
                                                 aria-label={`Delete ${user.name}`}
                                                 className="text-destructive"
+                                                disabled={loading}
                                                 onClick={() => onDelete(user)}
                                             >
                                                 <Trash2 className="size-4" />

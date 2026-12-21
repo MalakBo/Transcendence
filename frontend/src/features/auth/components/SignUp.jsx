@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, User } from "lucide-react";
 import { validateForm, validationRules } from "../services/ValidateAuth.js";
-import { startGoogleAuth } from "../../../services/authService.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { AuthLayout } from "../../../components/ui/AuthLayout";
 import { Logo } from "../../../components/ui/Logo";
@@ -11,8 +10,6 @@ import { Title } from "../../../components/ui/Title";
 import { EmInput } from "../../../components/ui/EmInput";
 import { PasswordInput } from "../../../components/ui/PasswordInput";
 import { EmButton } from "../../../components/ui/EmButton";
-import { GoogleButton } from "../../../components/ui/GoogleButton";
-import { Divider } from "../../../components/ui/Divider";
 import { Alert } from "../../../components/ui/Alert";
 
 export function SignUp() {
@@ -115,8 +112,6 @@ export function SignUp() {
                 {ApiError && <Alert>{ApiError}</Alert>}
 
                 <EmButton type="submit">Sign up</EmButton>
-                <Divider text="or" />
-                <GoogleButton onClick={startGoogleAuth} />
             </form>
 
             <p style={{ textAlign: "center", color: "var(--muted-foreground)" }}>

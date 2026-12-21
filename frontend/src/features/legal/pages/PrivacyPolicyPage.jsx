@@ -75,8 +75,7 @@ const sections = [
         title: "Cookies and Authentication",
         paragraphs: [
             "EventMatch uses authentication cookies to maintain user sessions and identify authenticated requests.",
-            "Passwords for accounts using password-based authentication are stored as password hashes rather than plain-text passwords.",
-            "Users may also authenticate through Google. When Google authentication is used, the platform processes account information supplied through the authentication process. Google's handling of information is governed by its own privacy policy."
+            "Passwords for accounts using password-based authentication are stored as password hashes rather than plain-text passwords."
         ]
     },
     {

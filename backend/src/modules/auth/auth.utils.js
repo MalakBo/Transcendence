@@ -45,7 +45,7 @@ export function isUniqueViolation(error)
 
 export function generateToken(userId, res)
 {
-    const Time = Number(process.env.JWT_EXPIRES_IN) || 7;
+    const Days = 1;
     const payload = {id: userId};
     const token = jwt.sign(payload,
         process.env.JWT_SECRET, {
@@ -55,7 +55,7 @@ export function generateToken(userId, res)
         httpOnly: true,
         secure: true,
         sameSite: "lax",
-        maxAge: (1000 * 60 * 60 * 24) * Time,
+        maxAge: (1000 * 60 * 60 * 24) * Days,
     });
     return token;
 }

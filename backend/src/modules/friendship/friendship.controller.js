@@ -106,9 +106,6 @@ export async function listFriends(req, res)
 
         const friends = await friendshipService.getUserFriends(userId);
 
-        if (friends.length === 0)
-            return sendError(res, 404, "You have no friends");
-
         return res.status(200).json({
             friends: friends.map(friend => ({
                 id: friend.id,

@@ -109,7 +109,7 @@ export async function sendRequest(senderId, receiverId)
         receiverId: receiverId,
     });
     //send request notification
-    const sender = await findUser(senderId);
+    const sender = await findUserById(senderId);
     await notifyUser(
         senderId, receiverId, "CREATED", "FRIENDSHIP", request.id,
         `${sender.name} sent you a friend request`
@@ -153,7 +153,7 @@ export async function acceptRequest(friendshipId)
         .update({ status: "ACCEPTED" });
 
     //send notification
-    const accepter = await findUser(friendship.receiverId);
+    const accepter = await findUserById(friendship.receiverId);
     await notifyUser(
         friendship.receiverId, friendship.senderId, "UPDATED", "FRIENDSHIP", friendship.id,
         `${accepter.name} accepted your friend request`

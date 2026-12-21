@@ -1,9 +1,8 @@
 import { apiRequest } from "../../../services/api.js";
 
-export function getBookings(token) {
+export function getBookings() {
   return apiRequest("/api/bookings", {
-    method: "GET",
-    token
+    method: "GET"
   });
 }
 

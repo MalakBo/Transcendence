@@ -35,7 +35,6 @@ export const getEventByIdService = async (eventId) => {
     return getedEventById;
 }
 
-
 export const updatedEventService = async (userId, eventId, data) => {
     const allowedFields = [
         "title", "description", "eventType", "location",

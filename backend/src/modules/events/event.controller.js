@@ -12,7 +12,6 @@ export const createEvent = async (req, res) => {
         res.status(201).json(createdEvent);
     }
     catch (error) {
-        console.error("Create event failed:", error);
         return res.status(500).json({
             message: "Failed to create event. Please try again later."
         });
@@ -68,20 +67,15 @@ export const updateEvent = async (req, res) => {
 
 export const updateEventImage = async (req, res) => {
     try {
-        const action = req.method === "DELETE" ? "delete" : "add";
         const imageUrl = req.file ? `/uploads/events/${req.file.filename}` : null;
-        // Keep the existing service signature and use only the first position.
         const updatedEvent = await updateEventImageService(
             req.user.id,
             req.params.id,
-            0,
-            action,
             imageUrl
         );
         return res.status(200).json(updatedEvent);
     } catch (error) {
         await discardUpload(req.file);
-        console.error("Update event image error:", error);
         return res.status(
             error.message === "Event not found" ? 404 : 400
         ).json({

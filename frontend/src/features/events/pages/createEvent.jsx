@@ -9,14 +9,16 @@ export function CreateEvent() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [picture, setPicture] = useState(null);
+
     async function handleSubmet(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
         try {
             const createdEvent = await postEvent(eventinfo);
-            if (picture)
-                await uploadEventImage(createdEvent.event.id, picture);
+            if (picture) {
+                await uploadEventImage(createdEvent.id, picture);
+            }
             navigate("/organizer/me");
         } catch (error) {
             setError(error.message);
@@ -24,6 +26,7 @@ export function CreateEvent() {
             setLoading(false);
         }
     }
+    
     function handlePicture(e) {
         const file = e.target.files[0];
         if (file) {

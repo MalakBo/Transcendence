@@ -5,10 +5,8 @@ export const createEvent = async (req, res) => {
     try
     {
         const images = [];
-        const services = req.body.services
-            ? JSON.parse(req.body.services) : [];
         const createdEvent = await createEventService(
-            { ...req.body, images, services },
+            { ...req.body, images},
             req.user.id
         );
         res.status(201).json(createdEvent);
@@ -54,12 +52,10 @@ export const updateEvent = async (req, res) => {
     try {
         const data = { ...req.body };
         delete data.images;
-        const services = data.services
-            ? JSON.parse(data.services) : data.services;
         const updatedEvent = await updatedEventService(
             req.user.id,
             req.params.id,
-            { ...data, services }
+            { ...data}
         );
         return res.status(200).json(updatedEvent);
     } catch (error) {

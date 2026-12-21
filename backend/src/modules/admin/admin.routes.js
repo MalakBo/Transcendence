@@ -18,11 +18,8 @@ const router = express.Router();
 router.use(protect, authorizeRoles("ADMIN"));
 
 router.get("/users", getUsers);
-
 router.get("/users/:id", getUser);
-
 router.post("/users", addUser);
-
 router.patch("/users/:id", editUser);
 router.delete("/users/:id", removeUser);
 

@@ -19,3 +19,15 @@ export async function uploadCover(file) {
         body: file,
     });
 }
+
+export async function deleteAvatar() {
+    return apiRequest("/api/organiser/profile/avatar", {
+        method: "DELETE",
+    });
+}
+
+export async function deleteCover() {
+    return apiRequest("/api/organiser/profile/cover", {
+        method: "DELETE",
+    });
+}

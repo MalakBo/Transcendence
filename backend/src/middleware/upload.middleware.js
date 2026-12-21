@@ -10,7 +10,7 @@ const allowedTypes = {
 };
 
 const readImage = express.raw({
-    type: "image/*",
+    type: ["image/jpeg", "image/png", "image/webp"],
     limit: "5mb"
 });
 
@@ -30,6 +30,13 @@ export function uploadImage(directory) {
                         message: "Only JPEG, PNG, and WebP images are allowed."
                     });
                 }
+
+console.log("IMAGE UPLOAD DEBUG:", {
+    contentType: req.headers["content-type"],
+    contentLength: req.headers["content-length"],
+    isBuffer: Buffer.isBuffer(req.body),
+    bodyLength: req.body?.length
+});
 
                 if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
                     return res.status(400).json({

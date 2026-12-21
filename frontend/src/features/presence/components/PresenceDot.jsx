@@ -1,7 +1,7 @@
 import { usePresence } from "../context/PresenceContext";
 
 export default function PresenceDot({ userId }) {
-  const onlineIds = usePresence();
+  const { onlineIds } = usePresence();
   const online = onlineIds.has(userId);
 
   return (

@@ -1,4 +1,4 @@
-import { getUserFriend } from "../friendship/friendship.service.js";
+import { getUserFriends } from "../friendship/friendship.service.js";
 
 const socketsByUser = new Map();
 const offlineTimers = new Map();
@@ -42,13 +42,14 @@ export function userDisconnected(userId, socketId, onOffline)
     offlineTimers.set(userId, timer);
 }
 
-export function isOnline(userId) {
+export function isOnline(userId)
+{
   return socketsByUser.has(userId);
 }
 
 export async function getOnlineFriendIds(userId)
 {
-    const friends = await getUserFriend(userId);
+    const friends = await getUserFriends(userId);
 
     return friends
         .filter((friend) => isOnline(friend.id))

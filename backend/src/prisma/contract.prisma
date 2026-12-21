@@ -38,7 +38,6 @@ enum BookingStatus {
   COMPLETED
 }
 
-//by basma
 enum BookingInitiator {
   ORGANIZER
   PROVIDER
@@ -80,14 +79,13 @@ model User {
   name                   String
   email                  String               @unique
   password               String?
-  googleId               String?              @unique
   phone                  String?
   avatarUrl              String?
   role                   Role
   isActive               Boolean              @default(true)
 
 
-  coverImageUrl  String?  
+  coverImageUrl  String?
   location     String?
   description  String?
 
@@ -98,7 +96,6 @@ model User {
   providerProfile  ProviderProfile?
   events           Event[]
   messages         Message[]
-  organizerReviews Review[] @relation("OrganizerReviews")
   sentFriendRequests      Friendship[] @relation("SentFriendRequests")
   receivedFriendRequests  Friendship[] @relation("ReceivedFriendRequests")
 
@@ -128,8 +125,6 @@ model ProviderProfile {
 
   // Relations
   services     ProviderService[]
-  availability ProviderAvailability[]
-  reviews      Review[]
   portfolioPhotos ProviderPortfolioPhoto[]
 }
 // ======================================================
@@ -210,8 +205,6 @@ model Event {
   location    String
   guestCount  Int
   budget      Decimal
-
-  status   EventStatus @default(DRAFT)
   images   String[]    @default([])
   services String[]    @default([])
 
@@ -225,54 +218,10 @@ model Event {
 }
 
 // ======================================================
-// SERVICES REQUIRED BY EVENTS
-// ======================================================
-model EventRequiredService {
-  id         String               @id @default(uuid())
-
-  eventId    String
-  event      Event                @relation(fields:[eventId], references:[id], onDelete: Cascade)
-
-  categoryId String
-  category   ServiceCategory      @relation(fields:[categoryId], references:[id])
-
-  budget     Decimal?
-  notes      String?
-
-  createdAt  DateTime             @default(now())
-  updatedAt  temporal.updatedAt()
-
-  @@unique([eventId, categoryId])
-  @@index([categoryId])
-}
-
-// ======================================================
-// PROVIDER AVAILABILITY
-// ======================================================
-model ProviderAvailability {
-  id            String               @id @default(uuid())
-
-  providerId    String
-  provider      ProviderProfile      @relation(fields:[providerId], references:[id], onDelete: Cascade)
-
-  startDateTime DateTime
-  endDateTime   DateTime
-
-  status        AvailabilityStatus   @default(AVAILABLE)
-
-  createdAt     DateTime             @default(now())
-  updatedAt     temporal.updatedAt()
-
-  @@index([providerId])
-  @@index([startDateTime])
-}
-
-// ======================================================
 // BOOKINGS
 // ======================================================
 model Booking {
   id                String               @id @default(uuid())
-
   eventId           String
   event             Event                @relation(fields:[eventId], references:[id], onDelete: Cascade)
 
@@ -293,7 +242,6 @@ model Booking {
 
   // Relations
   //conversation Conversation?
-  review            Review?
 
   @@index([eventId])
   @@index([providerServiceId])
@@ -336,30 +284,6 @@ model Message {
   @@index([conversationId])
   @@index([senderId])
   @@index([createdAt])
-}
-
-// ======================================================
-// REVIEWS
-// ======================================================
-model Review {
-  id          String               @id @default(uuid())
-
-  bookingId   String               @unique
-  booking     Booking              @relation(fields:[bookingId], references:[id], onDelete: Cascade)
-
-  organizerId String
-  organizer   User                 @relation("OrganizerReviews", fields:[organizerId], references:[id])
-
-  providerId  String
-  provider    ProviderProfile      @relation(fields:[providerId], references:[id])
-
-  rating      Int
-  comment     String?
-
-  createdAt   DateTime             @default(now())
-  updatedAt   temporal.updatedAt()
-
-  @@index([providerId])
 }
 
 model Friendship {

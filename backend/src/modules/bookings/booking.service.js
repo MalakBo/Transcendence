@@ -1,5 +1,7 @@
 import { db } from "../../prisma/db.ts";
 import { withBookingLock } from "./booking.lock.js";
+import { notifyUser } from "../notifications/notification.service.js";
+
 
 
 export const getAllBookings = async (userId, role) => 
@@ -168,6 +170,18 @@ export const createBooking = async (
         providerMessage: role === "PROVIDER" ? (message ?? null) : null,
         status: "PENDING"
     });
+    
+    const recipientId = role === "ORGANIZER" ? provider.userId: event.organizerId;
+        await notifyUser(
+            userId,
+            recipientId,
+            "CREATED",
+            "BOOKING",
+            booking.id,
+            role === "ORGANIZER"
+                ? `New booking request for your service: ${service.name}`
+                : `A provider sent a request for your event: ${event.title}`
+        );
 
     return booking;
 });
@@ -297,7 +311,18 @@ export const updateBookingStatus = async (
         error.statusCode = 409;
         throw error;
     }
-
+    let toUserId = event.organizerId;
+    if (booking.initiatedBy === "PROVIDER") {
+        const svc = await db.orm.public.ProviderService
+            .where({ id: booking.providerServiceId }).first();
+        const prof = svc && await db.orm.public.ProviderProfile
+            .where({ id: svc.providerId }).first();
+        toUserId = prof?.userId;
+    }
+    await notifyUser(
+        userId, toUserId, "UPDATED", "BOOKING", booking.id,
+        `Your booking request was ${status === "ACCEPTED" ? "accepted" : "rejected"}`
+    );
     return updatedBooking;
 });
 

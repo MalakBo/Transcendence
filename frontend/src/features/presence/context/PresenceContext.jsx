@@ -1,22 +1,24 @@
-import { createContext, useContext, useEffect, useState } from "react";
+
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { apiRequest } from "../../../services/api.js";
 import { socket } from "../../chat/services/chatSocket.js";
 
-const PresenceContext = createContext(new Set());
+const PresenceContext = createContext(null);
 
 export function PresenceProvider({ children }) {
   const [onlineIds, setOnlineIds] = useState(new Set());
 
+  const refreshPresence = useCallback(async () => {
+    try {
+      const data = await apiRequest("/api/presence/online");
+      setOnlineIds(new Set(data.ids));
+    } catch (e) {
+      console.error("presence load failed:", e.message);
+    }
+  }, []);
+
   useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await apiRequest("/api/presence/online");
-        setOnlineIds(new Set(data.ids));
-      } catch (e) {
-        console.error("presence load failed:", e.message);
-      }
-    };
-    load();
+    refreshPresence();
 
     const onUpdate = ({ userId, online }) => {
       setOnlineIds((prev) => {
@@ -28,20 +30,21 @@ export function PresenceProvider({ children }) {
     };
 
     socket.on("presence:update", onUpdate);
-    socket.on("connect", load);
+    socket.on("connect", refreshPresence);
 
     return () => {
       socket.off("presence:update", onUpdate);
-      socket.off("connect", load);
+      socket.off("connect", refreshPresence);
     };
-  }, []);
+  }, [refreshPresence]);
 
   return (
-    <PresenceContext.Provider value={onlineIds}>
+    <PresenceContext.Provider value={{ onlineIds, refreshPresence }}>
       {children}
     </PresenceContext.Provider>
   );
 }
+
 export function usePresence() {
   return useContext(PresenceContext);
 }

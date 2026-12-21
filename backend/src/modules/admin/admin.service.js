@@ -297,4 +297,3 @@ export const deleteUser = async (id, adminId) => {
 
     return { id };
 };
-

@@ -58,7 +58,7 @@ export function generateToken(userId, res)
         maxAge: (1000 * 60 * 60 * 24) * Time,
     });
     return token;
-};
+}
 
 export function sendAuthResponse(res, status, user)
 {

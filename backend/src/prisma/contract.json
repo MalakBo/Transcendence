@@ -16,10 +16,6 @@
       "model": "Event",
       "namespace": "public"
     },
-    "EventRequiredService": {
-      "model": "EventRequiredService",
-      "namespace": "public"
-    },
     "Friendship": {
       "model": "Friendship",
       "namespace": "public"
@@ -32,10 +28,6 @@
       "model": "Notification",
       "namespace": "public"
     },
-    "ProviderAvailability": {
-      "model": "ProviderAvailability",
-      "namespace": "public"
-    },
     "ProviderPortfolioPhoto": {
       "model": "ProviderPortfolioPhoto",
       "namespace": "public"
@@ -46,10 +38,6 @@
     },
     "ProviderService": {
       "model": "ProviderService",
-      "namespace": "public"
-    },
-    "Review": {
-      "model": "Review",
       "namespace": "public"
     },
     "ServiceCategory": {
@@ -385,22 +373,6 @@
                   "model": "ProviderService",
                   "namespace": "public"
                 }
-              },
-              "review": {
-                "cardinality": "1:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "bookingId"
-                  ]
-                },
-                "to": {
-                  "model": "Review",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -598,19 +570,6 @@
                   "kind": "scalar"
                 }
               },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "EventStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -694,9 +653,6 @@
                 "services": {
                   "column": "services"
                 },
-                "status": {
-                  "column": "status"
-                },
                 "title": {
                   "column": "title"
                 },
@@ -706,120 +662,6 @@
               },
               "namespaceId": "public",
               "table": "Event"
-            }
-          },
-          "EventRequiredService": {
-            "fields": {
-              "budget": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar"
-                }
-              },
-              "categoryId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "eventId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "notes": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "category": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "categoryId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "ServiceCategory",
-                  "namespace": "public"
-                }
-              },
-              "event": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "eventId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Event",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "budget": {
-                  "column": "budget"
-                },
-                "categoryId": {
-                  "column": "categoryId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "eventId": {
-                  "column": "eventId"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "notes": {
-                  "column": "notes"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "EventRequiredService"
             }
           },
           "Friendship": {
@@ -1160,110 +1002,6 @@
               "table": "Notification"
             }
           },
-          "ProviderAvailability": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "endDateTime": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "providerId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "startDateTime": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "AvailabilityStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "provider": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "providerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "ProviderProfile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "endDateTime": {
-                  "column": "endDateTime"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "providerId": {
-                  "column": "providerId"
-                },
-                "startDateTime": {
-                  "column": "startDateTime"
-                },
-                "status": {
-                  "column": "status"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "ProviderAvailability"
-            }
-          },
           "ProviderPortfolioPhoto": {
             "fields": {
               "createdAt": {
@@ -1413,21 +1151,6 @@
               }
             },
             "relations": {
-              "availability": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "providerId"
-                  ]
-                },
-                "to": {
-                  "model": "ProviderAvailability",
-                  "namespace": "public"
-                }
-              },
               "portfolioPhotos": {
                 "cardinality": "1:N",
                 "on": {
@@ -1440,21 +1163,6 @@
                 },
                 "to": {
                   "model": "ProviderPortfolioPhoto",
-                  "namespace": "public"
-                }
-              },
-              "reviews": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "providerId"
-                  ]
-                },
-                "to": {
-                  "model": "Review",
                   "namespace": "public"
                 }
               },
@@ -1705,146 +1413,6 @@
               "table": "ProviderService"
             }
           },
-          "Review": {
-            "fields": {
-              "bookingId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "comment": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "organizerId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "providerId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "rating": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "booking": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "bookingId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Booking",
-                  "namespace": "public"
-                }
-              },
-              "organizer": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "organizerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              },
-              "provider": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "providerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "ProviderProfile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "bookingId": {
-                  "column": "bookingId"
-                },
-                "comment": {
-                  "column": "comment"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "organizerId": {
-                  "column": "organizerId"
-                },
-                "providerId": {
-                  "column": "providerId"
-                },
-                "rating": {
-                  "column": "rating"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                }
-              },
-              "namespaceId": "public",
-              "table": "Review"
-            }
-          },
           "ServiceCategory": {
             "fields": {
               "createdAt": {
@@ -1975,13 +1543,6 @@
                   "kind": "scalar"
                 }
               },
-              "googleId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -2076,21 +1637,6 @@
                   "namespace": "public"
                 }
               },
-              "organizerReviews": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "organizerId"
-                  ]
-                },
-                "to": {
-                  "model": "Review",
-                  "namespace": "public"
-                }
-              },
               "providerProfile": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -2169,9 +1715,6 @@
                 },
                 "email": {
                   "column": "email"
-                },
-                "googleId": {
-                  "column": "googleId"
                 },
                 "id": {
                   "column": "id"
@@ -2419,11 +1962,6 @@
                   "expression": "array_position(\"services\", NULL) IS NULL",
                   "name": "Event_services_elem_not_null_4d2c6c0f",
                   "prefix": "Event_services_elem_not_null"
-                },
-                {
-                  "expression": "\"status\" IN ('DRAFT', 'PUBLISHED', 'CONFIRMED', 'COMPLETED', 'CANCELLED')",
-                  "name": "Event_status_check_072898d6",
-                  "prefix": "Event_status_check"
                 }
               ],
               "columns": {
@@ -2496,21 +2034,6 @@
                   "nativeType": "text",
                   "nullable": false
                 },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "DRAFT"
-                  },
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "EventStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
                 "title": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2565,115 +2088,6 @@
                 ]
               },
               "uniques": []
-            },
-            "EventRequiredService": {
-              "columns": {
-                "budget": {
-                  "codecId": "pg/numeric@1",
-                  "nativeType": "numeric",
-                  "nullable": true
-                },
-                "categoryId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "eventId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "notes": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "eventId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EventRequiredService"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Event"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "categoryId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "EventRequiredService"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ServiceCategory"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "categoryId"
-                  ],
-                  "name": "EventRequiredService_categoryId_idx_15c304f2",
-                  "prefix": "EventRequiredService_categoryId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "eventId"
-                  ],
-                  "name": "EventRequiredService_eventId_idx_6a266d47",
-                  "prefix": "EventRequiredService_eventId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "eventId",
-                    "categoryId"
-                  ]
-                }
-              ]
             },
             "Friendship": {
               "checks": [
@@ -3048,109 +2462,6 @@
               },
               "uniques": []
             },
-            "ProviderAvailability": {
-              "checks": [
-                {
-                  "expression": "\"status\" IN ('AVAILABLE', 'UNAVAILABLE', 'BOOKED')",
-                  "name": "ProviderAvailability_status_check_6b414904",
-                  "prefix": "ProviderAvailability_status_check"
-                }
-              ],
-              "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "endDateTime": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "providerId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "startDateTime": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": "AVAILABLE"
-                  },
-                  "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "AvailabilityStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "providerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProviderAvailability"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProviderProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "providerId"
-                  ],
-                  "name": "ProviderAvailability_providerId_idx_d1904c54",
-                  "prefix": "ProviderAvailability_providerId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "startDateTime"
-                  ],
-                  "name": "ProviderAvailability_startDateTime_idx_44984406",
-                  "prefix": "ProviderAvailability_startDateTime_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "ProviderPortfolioPhoto": {
               "columns": {
                 "createdAt": {
@@ -3452,135 +2763,6 @@
               },
               "uniques": []
             },
-            "Review": {
-              "columns": {
-                "bookingId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "comment": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "organizerId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "providerId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "rating": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "bookingId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Review"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Booking"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "organizerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Review"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "source": {
-                    "columns": [
-                      "providerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Review"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProviderProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "organizerId"
-                  ],
-                  "name": "Review_organizerId_idx_17a44ca9",
-                  "prefix": "Review_organizerId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "providerId"
-                  ],
-                  "name": "Review_providerId_idx_d1904c54",
-                  "prefix": "Review_providerId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "bookingId"
-                  ]
-                }
-              ]
-            },
             "ServiceCategory": {
               "checks": [
                 {
@@ -3684,11 +2866,6 @@
                   "nativeType": "text",
                   "nullable": false
                 },
-                "googleId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3751,11 +2928,6 @@
                 {
                   "columns": [
                     "email"
-                  ]
-                },
-                {
-                  "columns": [
-                    "googleId"
                   ]
                 }
               ]
@@ -3852,10 +3024,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "33192917920e56c29774e82c78b3254dbd62cb7d0eedc05abf471daeb48a4141"
+    "storageHash": "d729690486f2dd5bf41ebbc99c18edc17d5af55bd2d9fb5b145bbcf3a262a06a"
   },
   "execution": {
-    "executionHash": "79144561107c62429e482ffc653b6f0d9991abbec2eeb9ae05c4bf07cf83f801",
+    "executionHash": "88ec04383c6f82e33eb16b33fc4a0cc4d3f2f747a4856471ff79e7b76156964a",
     "mutations": {
       "defaults": [
         {
@@ -3942,32 +3114,6 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "EventRequiredService",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "EventRequiredService",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
             "entry": "Friendship",
             "field": "id",
             "namespace": "public"
@@ -4007,32 +3153,6 @@
           "ref": {
             "entry": "Notification",
             "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ProviderAvailability",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ProviderAvailability",
-            "field": "updatedAt",
             "namespace": "public"
           }
         },
@@ -4095,32 +3215,6 @@
           },
           "ref": {
             "entry": "ProviderService",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Review",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "instantNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Review",
             "field": "updatedAt",
             "namespace": "public"
           }

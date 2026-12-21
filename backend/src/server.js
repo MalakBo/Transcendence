@@ -15,6 +15,7 @@ const PORT = process.env.PORT || 3000;
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
+  maxHttpBufferSize: 64 * 1024,
   cors: {
     origin: "https://localhost:4430",
     credentials: true,

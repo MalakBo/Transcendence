@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { postEvent } from "../services/createEventsStatus.js";
+import { postEvent, uploadEventImage } from "../services/createEventsStatus.js";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 export function CreateEvent() {
@@ -14,14 +14,9 @@ export function CreateEvent() {
         setLoading(true);
         setError(null);
         try {
-            const data = new FormData();
-            Object.entries(eventinfo).forEach(([key, value]) =>
-                data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
-            );
-            if (picture) {
-                data.append("images", picture);
-            }
-            await postEvent(data);
+            const createdEvent = await postEvent(eventinfo);
+            if (picture)
+                await uploadEventImage(createdEvent.event.id, picture);
             navigate("/organizer/me");
         } catch (error) {
             setError(error.message);

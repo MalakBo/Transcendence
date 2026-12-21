@@ -1,13 +1,16 @@
 import { createEventService, getEventService, getEventByIdService, updatedEventService, deletedEeventSErvice, updateEventImageService } from "./event.service.js"
+import { discardUpload } from "../../middleware/upload.middleware.js";
 
 export const createEvent = async (req, res) => {
     try
     {
-        const images = (req.files || []).map(
-            file => `/uploads/events/${file.filename}`);
+        const images = [];
         const services = req.body.services
-        ? JSON.parse(req.body.services) : [];
-        const createdEvent = await createEventService({ ...req.body, images, services}, req.user.id);
+            ? JSON.parse(req.body.services) : [];
+        const createdEvent = await createEventService(
+            { ...req.body, images, services },
+            req.user.id
+        );
         res.status(201).json(createdEvent);
     }
     catch (error) {
@@ -49,22 +52,14 @@ export const getEventById = async (req, res) => {
 
 export const updateEvent = async (req, res) => {
     try {
-        const images = (req.files || []).map(
-            file => `/uploads/events/${file.filename}`
-        );
         const data = { ...req.body };
-        // Convert services back to an array
-        if (data.services !== undefined)
-            data.services = JSON.parse(data.services);
-        // Convert numeric fields
-        if (data.budget !== undefined && data.budget !== "")
-            data.budget = Number(data.budget);
-        if (data.guestCount !== undefined && data.guestCount !== "")
-            data.guestCount = Number(data.guestCount);
+        delete data.images;
+        const services = data.services
+            ? JSON.parse(data.services) : data.services;
         const updatedEvent = await updatedEventService(
             req.user.id,
             req.params.id,
-            { ...data, images }
+            { ...data, services }
         );
         return res.status(200).json(updatedEvent);
     } catch (error) {
@@ -77,40 +72,19 @@ export const updateEvent = async (req, res) => {
 
 export const updateEventImage = async (req, res) => {
     try {
-        const index = Number(req.body.index);
-        const { action } = req.body;
-        if (!Number.isInteger(index) || index < 0 || index >= 5) {
-            return res.status(400).json({
-                message: "Invalid photo position"
-            });
-        }
-        if (!["add", "delete"].includes(action)) {
-            return res.status(400).json({
-                message: "Invalid image action"
-            });
-        }
-        if (action === "add" && !req.file) {
-            return res.status(400).json({
-                message: "Please select an image"
-            });
-        }
-        if (action === "delete" && req.file) {
-            return res.status(400).json({
-                message: "Unexpected image upload"
-            });
-        }
-        const imageUrl = action === "add"
-            ? `/uploads/events/${req.file.filename}`
-            : null;
+        const action = req.method === "DELETE" ? "delete" : "add";
+        const imageUrl = req.file ? `/uploads/events/${req.file.filename}` : null;
+        // Keep the existing service signature and use only the first position.
         const updatedEvent = await updateEventImageService(
             req.user.id,
             req.params.id,
-            index,
+            0,
             action,
             imageUrl
         );
         return res.status(200).json(updatedEvent);
     } catch (error) {
+        await discardUpload(req.file);
         console.error("Update event image error:", error);
         return res.status(
             error.message === "Event not found" ? 404 : 400
@@ -133,3 +107,5 @@ export const deleteEvent = async (req, res) => {
         });
     }
 }
+
+

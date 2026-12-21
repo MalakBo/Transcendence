@@ -1,4 +1,5 @@
 import { getOrganizerByIdService, updateProfileInDB, getMyEventsInDB, getUpcomingEventsInDB, getPastEventsInDB, updateAvatarInDB, updateCoverInDB } from "./organizer.service.js"
+import { discardUpload } from "../../middleware/upload.middleware.js";
 
 export const uploadOrganiserAvatar = async (req, res) => {
     try {

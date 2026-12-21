@@ -18,9 +18,11 @@ export function ViewEvent() {
             try {
                 const event = await getEventById(id);
                 setEventDetail(event);
-            } catch (error) {
+            }
+            catch (error) {
                 setError(error.message);
-            } finally {
+            }
+            finally {
                 setLoading(false);
             }
         }
@@ -35,10 +37,20 @@ export function ViewEvent() {
         try {
             await deleteEvent(id);
             navigate("/organizer/me");
-        } catch (error) {
+        }
+        catch (error) {
             setError(error.message);
         }
     }
+<<<<<<< Updated upstream
+=======
+    function handleUpdated(updatedEvent) {
+        if (updatedEvent) {
+            setEventDetail(updatedEvent);
+        }
+        setEditOpen(false);
+    }
+>>>>>>> Stashed changes
     if (loading) {
         return <p>Loading event...</p>;
     }
@@ -52,7 +64,11 @@ export function ViewEvent() {
     return (
         <div className="min-h-screen bg-[#F2E9E5] px-4 py-12">
             <div className="mx-auto max-w-4xl rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+<<<<<<< Updated upstream
                 {/*the header*/}
+=======
+                {/* Header */}
+>>>>>>> Stashed changes
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                     <div className="border-l-[3px] border-[#65152D] pl-3">
                         <h1 className="font-serif text-2xl font-bold text-[#242124]">
@@ -67,15 +83,29 @@ export function ViewEvent() {
                             <Button
                                 variant="outline"
                                 className="border-[#E5DDD5] text-[#65152D] hover:bg-[#F7F4F0]"
+<<<<<<< Updated upstream
                                 onClick={handleDelete} >
+=======
+                                onClick={handleDelete}
+                            >
+>>>>>>> Stashed changes
                                 Delete Event
                             </Button>
                             <Button
                                 className="bg-[#65152D] text-white hover:bg-[#490E20]"
+<<<<<<< Updated upstream
                                 onClick={() => setEditOpen(true)} >
                                 Update Event
                             </Button>
                         </div> )}
+=======
+                                onClick={() => setEditOpen(true)}
+                            >
+                                Update Event
+                            </Button>
+                        </div>
+                    )}
+>>>>>>> Stashed changes
                     {!isOwner && user?.role === "PROVIDER" && (
                         <div className="flex gap-2">
                             <Button
@@ -91,7 +121,11 @@ export function ViewEvent() {
                         </div>
                     )}
                 </div>
+<<<<<<< Updated upstream
                 {/*the event content*/}
+=======
+                {/* Main event content */}
+>>>>>>> Stashed changes
                 <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
                     <div>
                         {eventImage ? (
@@ -144,7 +178,11 @@ export function ViewEvent() {
                         </div>
                     </div>
                 </div>
+<<<<<<< Updated upstream
                 {/*description*/}
+=======
+                {/* Description */}
+>>>>>>> Stashed changes
                 <div className="mt-7 border-t border-[#E5DDD5] pt-5">
                     <h3 className="border-l-[3px] border-[#65152D] pl-3 font-serif font-bold text-[#242124]">
                         Description
@@ -154,7 +192,11 @@ export function ViewEvent() {
                     </p>
                 </div>
             </div>
+<<<<<<< Updated upstream
             {/*edit event popup*/}
+=======
+            {/* Edit Event popup */}
+>>>>>>> Stashed changes
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
                 <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
@@ -163,6 +205,10 @@ export function ViewEvent() {
                     <EditEvent
                         eventDetail={eventDetail}
                         onClose={() => setEditOpen(false)}
+<<<<<<< Updated upstream
+=======
+                        onUpdated={handleUpdated}
+>>>>>>> Stashed changes
                     />
                 </DialogContent>
             </Dialog>

@@ -27,7 +27,7 @@ export async function seedAdmin()
   }
     const admin = await Users.create({
     name: config.name,
-    email: config.email,
+    email,
     password: await hashPassword(config.password),
     role: "ADMIN",
     isActive: true,

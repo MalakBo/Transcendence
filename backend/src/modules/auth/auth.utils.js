@@ -49,7 +49,7 @@ export function generateToken(userId, res)
     const payload = {id: userId};
     const token = jwt.sign(payload,
         process.env.JWT_SECRET, {
-        expiresIn:  `${Time}d`,
+        expiresIn:  `${Days}d`,
     });
     res.cookie("jwt", token, {
         httpOnly: true,

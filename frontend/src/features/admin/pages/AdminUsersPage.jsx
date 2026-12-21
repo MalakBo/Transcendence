@@ -526,7 +526,6 @@ export default function AdminUsersPage() {
                     )}
                 </DialogContent>
             </Dialog>
-
             {/*delete dialog*/}
             <DeleteUserDialog
                 user={userToDelete}

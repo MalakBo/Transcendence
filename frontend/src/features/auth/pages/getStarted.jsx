@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Logo } from "../../../components/ui/Logo";
 import { Title } from "../../../components/ui/Title";
 import { RoleCard } from "../../../components/ui/RoleCard";
+import { Footer } from "../../../components/layout/Footer";
 
 export default function GetStarted() {
     const navigate = useNavigate();
@@ -18,7 +19,8 @@ export default function GetStarted() {
     }
 
     return (
-        <div style={{ minHeight: "100vh", background: "var(--background)", padding: "32px 24px" }}>
+        <div className="em-auth-page" style={{ background: "var(--background)" }}>
+            <div style={{ flex: 1, padding: "32px 24px" }}>
             <Logo />
 
             <div style={{ maxWidth: 820, margin: "40px auto 0", display: "flex", flexDirection: "column", gap: 32, textAlign: "center" }}>
@@ -37,13 +39,15 @@ export default function GetStarted() {
                         description="I offer services like photography, catering or music."
                         onClick={() => chooseRole("PROVIDER")}
                     />
-                </div>
+                 </div>
 
                 <p style={{ color: "var(--muted-foreground)" }}>
                     Already have an account?{" "}
                     <Link to="/profile/login" style={{ color: "var(--primary)", fontWeight: 600 }}>Log in</Link>
                 </p>
             </div>
+            </div>
+            <Footer />
         </div>
     );
 }

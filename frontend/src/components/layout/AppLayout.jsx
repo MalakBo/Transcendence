@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { Navbar } from "./navbar";
 import { PresenceProvider } from "../../features/presence/context/PresenceContext";
-import LegalLinks from "../../features/legal/components/LegalLinks";
+import { Footer } from "../layout/Footer";
 
 export function AppLayout() {
     return (
@@ -16,18 +16,7 @@ export function AppLayout() {
                     <Outlet />
                 </div>
 
-                <footer className="border-t border-[#e5ddd5] bg-[#F2E9E6] px-4 py-5">
-                    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-
-                        <p className="text-sm text-muted-foreground">
-                            © {new Date().getFullYear()} EventMatch.
-                            All rights reserved.
-                        </p>
-
-                        <LegalLinks className="text-[#65152D]" />
-
-                    </div>
-                </footer>
+                <Footer />
 
             </div>
         </PresenceProvider>

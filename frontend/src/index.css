@@ -810,10 +810,15 @@ hr,
 }
 .em-role-card-text p { font-size: 14px; color: var(--muted-foreground); }
 
+.em-auth-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
 .em-auth {
     display: grid;
+    flex: 1;
     grid-template-columns: 1fr 1fr;
-    min-height: 100vh;
     background: var(--surface);
 }
 .em-auth-picture {

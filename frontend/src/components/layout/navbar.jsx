@@ -25,7 +25,7 @@ const roleLinks = {
     profile: "/providers/me",
   },
   ORGANIZER: {
-    home: "/organizer/home",
+    home: "/services",
     main: { label: "Providers", href: "/services", icon: Store },
     profile: "/organizer/me",
   },

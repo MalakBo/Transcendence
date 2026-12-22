@@ -1,10 +1,14 @@
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430";
 
+<<<<<<< ours
 export async function apiRequest(
   endpoint,
   { method = "GET", body, token, ...options } = {}
 ) {
+=======
+export async function apiRequest(endpoint, { method = "GET", body, ...options } = {}) {
+>>>>>>> theirs
   const headers = new Headers(options.headers);
 
   const isFormData = body instanceof FormData;
@@ -17,10 +21,13 @@ export async function apiRequest(
   if (isFormData) {
     headers.delete("Content-Type");
   }
+<<<<<<< ours
 
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
+=======
+>>>>>>> theirs
 
   const url = `${API_BASE_URL.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
 
@@ -30,6 +37,7 @@ export async function apiRequest(
       ? body
       : JSON.stringify(body);
 
+<<<<<<< ours
   const response = await fetch(url, {
     ...options,
     method,
@@ -41,6 +49,27 @@ export async function apiRequest(
   const data = await response.json().catch(() => null);
 
   // Token expired or missing: tell the app the session ended.
+=======
+const requestOptions = {
+  ...options,
+  method,
+  headers,
+  credentials: "include"
+};
+
+if (body !== undefined) {
+  if (isFormData) {
+    requestOptions.body = body;
+  } else {
+    requestOptions.body = JSON.stringify(body);
+  }
+}
+
+const response = await fetch(url, requestOptions);
+
+  const data = await response.json().catch(() => null);
+
+>>>>>>> theirs
   if (response.status === 401) {
     window.dispatchEvent(new Event("session-expired"));
   }

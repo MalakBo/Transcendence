@@ -31,7 +31,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: "https://localhost:5173",
+  origin: process.env.FRONTEND_URL,
   credentials: true
 }));
 // this middleware parses cookies sent by the browser and makes them accessible through : req.cookies

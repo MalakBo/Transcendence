@@ -80,7 +80,4 @@ export async function seedCategories() {
             }
         }
     }
-    console.log(
-        `Service categories initialized: ${created} new categories`
-    );
 }

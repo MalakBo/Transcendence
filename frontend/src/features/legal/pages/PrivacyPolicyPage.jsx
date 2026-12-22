@@ -14,16 +14,18 @@ const sections = [
         id: "account-information",
         title: "Account and Personal Information",
         paragraphs: [
-            "When you register or update your account, the platform processes information such as your name, email address, password, phone number and profile information, depending on the information you provide.",
-            "Your account role determines the features and actions available to you. Account information is used for authentication, identification and account management."
+            "When you register or update your account, EventMatch processes information such as your name, email address, password, account role and account status.",
+            "Depending on the information you provide, the platform may also process your profile picture, cover image, location and description.",
+            "Account information is used for authentication, identification, access control and account management."
         ]
     },
     {
         id: "profiles",
         title: "Organizer and Provider Profiles",
         paragraphs: [
-            "Organizers may provide profile information, descriptions and images. Service providers may provide business information, service descriptions, prices, portfolio images and other professional details.",
-            "Profile and service information may be displayed to other authorized users to help them discover and evaluate potential collaborators."
+            "Organizers may provide profile descriptions, locations, profile pictures and cover images.",
+            "Service providers may provide business names, descriptions, locations, website addresses, logos, cover images, service categories, service descriptions, prices and service images.",
+            "Profile and service information may be displayed to other users according to the platform's access rules. Uploaded images may also be accessible through their image URLs."
         ]
     },
     {
@@ -44,6 +46,16 @@ const sections = [
             "Booking information is available to the relevant participants and is processed to maintain the booking history and support platform operations."
         ]
     },
+
+    {
+    id: "analytics",
+    title: "Activity and Insights",
+    paragraphs: [
+        "EventMatch uses existing booking information to generate activity statistics for organizers and service providers.",
+        "These statistics may include total requests, accepted and pending bookings, acceptance rates, recent incoming requests and monthly booking activity.",
+        "The insights feature helps users monitor their own activity and is based on booking records available to their accounts."
+    ]
+    },
     {
         id: "friendships",
         title: "Friendships and Social Connections",
@@ -56,7 +68,7 @@ const sections = [
         id: "chat",
         title: "Chat and Communication",
         paragraphs: [
-            "The messaging system processes conversation identifiers, participant information, message content and associated timestamps.",
+            "The messaging system processes conversation identifiers, participant information, message content, read status and associated timestamps.",
             "Messages are stored to support conversations and message history. Communication data is intended for the relevant conversation participants, subject to authorized technical access needed to operate the platform.",
             "Users should not share passwords, financial information or other sensitive personal information through chat."
         ]
@@ -65,9 +77,9 @@ const sections = [
         id: "notifications",
         title: "Notifications and Online Presence",
         paragraphs: [
-            "The platform processes information about supported user activities to provide notifications and updates related to platform interactions.",
-            "Notifications help users stay informed about relevant activity involving their accounts and interactions with other users.",
-            "Online presence information may be processed and displayed to support real-time communication and indicate user availability."
+            "EventMatch processes notification information related to supported activities, including booking requests, booking decisions, event changes and social interactions.",
+            "Notification records may include sender and recipient identifiers, messages, related records, timestamps and read status.",
+            "Online presence information is processed to support real-time communication and indicate user availability."
         ]
     },
     {
@@ -100,8 +112,10 @@ const sections = [
         title: "Data Retention and Account Management",
         paragraphs: [
             "Information may remain stored while an account exists or while it is needed to maintain associated application records.",
-            "Users can manage supported profile information through their account. Administrators may deactivate accounts or delete eligible accounts using the available administrative functionality.",
-            "Account deactivation does not automatically erase associated information. Deletion may be restricted when an account has related events, bookings, messages or other application records."
+            "Users can manage supported profile information through their accounts. Authorized administrators may deactivate, reactivate or delete eligible accounts.",
+            "Account deactivation restricts access to the platform and disconnects active real-time connections, but does not automatically erase associated information.",
+            "Account, event and service deletion may be restricted when associated records or booking history exist.",
+            "When supported images are replaced or removed, the application attempts to remove the corresponding old uploaded files."
         ]
     },
     {

@@ -9,7 +9,6 @@ function getStatusVariant(status) {
       return "default";
 
     case "REJECTED":
-    case "CANCELLED":
       return "destructive";
 
     case "PENDING":

@@ -3,7 +3,7 @@ import { getProviderById, createProvider, updateProvider, getMyProvider, initial
 import { createService, getServices, updateService, deleteService, getCategories, getDiscoverServices } from "./providerService.controller.js";
 import { protect, authorizeRoles } from "../../middleware/auth.middleware.js";
 import { checkPhotoOwnership, uploadProviderPhoto, removeProviderPhoto } from "./providerPhoto.controller.js";
-import { uploadImage } from "../../middleware/upload.middleware.js";
+import { uploadImage } from "../../middleware/providerUpload.middleware.js";
 import { checkServicePhotoOwnership, uploadServicePhoto, removeServicePhoto } from "./providerServicePhoto.controller.js";
 import { checkPortfolioOwnership, getPortfolio, uploadPortfolioPhoto, removePortfolioPhoto, } from "./providerPortfolio.controller.js";
 

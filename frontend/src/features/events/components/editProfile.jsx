@@ -65,7 +65,7 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
     return (
         <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
             <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
-                {/*the header*/}
+
                 <DialogHeader>
                     <div className="flex items-center gap-3 pr-6">
                         <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -82,7 +82,7 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
                     </div>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-                    {/* Form fields */}
+
                     <div className="space-y-5">
                         <div className="space-y-2">
                             <Label htmlFor="name">Full Name</Label>
@@ -119,7 +119,7 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
                             </p>
                         )}
                     </div>
-                    {/*buttons*/}
+
                     <DialogFooter>
                         <Button
                             type="button"

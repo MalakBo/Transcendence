@@ -16,8 +16,6 @@ import LandingPage from "../features/landing/pages/LandingPage";
 import { MyEvents } from "../features/events/components/MyEvents.jsx";
 import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
-import { EditProfile } from "../features/events/components/editProfile.jsx";
-import { EditEvent } from "../features/events/components/editEvent.jsx";
 import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
 
 // Bookings
@@ -133,29 +131,24 @@ export default function App() {
                         />
                     </Route>
 
-                    {/* Organizer routes */}
+                    {/*organizer routes*/}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
-                        {/* <Route path="/my-events" element={<MyEvents />} /> */}
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
-
                         <Route
                             path="/bookings/request/service/:providerServiceId"
                             element={<BookingRequestPage />}
                         />
-
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
-                        <Route path="/organizer/edit-profile" element={<EditProfile />} />
-                        <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
                     </Route>
 
-                        {/* Shared event details route */}
+                        {/*shared event details route*/}
                         <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "PROVIDER"]} />}>
                             <Route path="/view-event/:id" element={<ViewEvent />} />
                         </Route>
                 </Route>
 
-                {/* Page not found */}
+                {/*page not found*/}
                 <Route path="*" element={<Placeholder title="Page not found" />} />
             </Route>
         </Routes>

@@ -120,7 +120,7 @@ export const createBooking = async (
 
     if (!provider)
     {
-        const error = new Error("Provider profile not found");
+        const error = new Error("You have no service, create one before sending a request");
         error.statusCode = 404;
         throw error;
     }
@@ -328,7 +328,7 @@ export const getAvailableServices = async (userId) => {
 
     if (!provider) 
     {
-        const error = new Error("Provider profile not found");
+        const error = new Error("You have no service, create one before sending a request");
         error.statusCode = 404;
         throw error;
     }
@@ -337,7 +337,7 @@ export const getAvailableServices = async (userId) => {
         .where({
             providerId: provider.id,
         })
-        .select("id", "name", "description", "price")
+        .select("id", "name", "description", "price", "isActive")
         .all();
     return services;
 };

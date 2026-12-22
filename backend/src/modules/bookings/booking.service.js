@@ -114,7 +114,6 @@ export const createBooking = async (
         error.statusCode = 404;
         throw error;
     }
-    // 4. Find the Provider Profile that owns the service
     const provider = await db.orm.public.ProviderProfile
         .where({ id: service.providerId })
         .first();

@@ -1,47 +1,40 @@
-import multer from "multer";
+import express from "express";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { writeFile, unlink } from "node:fs/promises";
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const readImage = express.raw({ type: "image/*", limit: "5mb" });
 
-const allowedImageTypes = [ "image/jpeg", "image/png", "image/webp",];
+export function uploadImage(directory) {
+    return [readImage, async (req, res, next) => {
+        const type = req.headers["content-type"];
+        let extension;
 
-const upload = multer ({
-    storage: multer.memoryStorage(),
-    limits: {
-        fileSize: MAX_IMAGE_SIZE,
-        files: 1,
-        fields: 0,
-        parts: 2,
-    },
-    fileFilter: (req, file, callback) => {
-        if(!allowedImageTypes.includes(file.mimetype)) {
-            const error = new Error("Unsupported image type.");
-            error.code = "UNSUPPORTED_IMAGE_TYPE";
-            return callback(error);
+        if (type === "image/jpeg")
+            extension = "jpg";
+        else if (type === "image/png")
+            extension = "png";
+        else if (type === "image/webp")
+            extension = "webp";
+        else
+            return res.status(415).json({ message: "Use JPEG, PNG or WebP." });
+
+        if (!Buffer.isBuffer(req.body) || !req.body.length)
+            return res.status(400).json({ message: "Select an image." });
+
+        const filename = randomUUID() + "." + extension;
+        const path = join(directory, filename);
+        try {
+            await writeFile(path, req.body, { flag: "wx" });
+            req.file = { filename, path };
+            next();
+        } catch (error) {
+            next(error);
         }
-        callback(null, true);
-    },
-});
-
-export function uploadImage(req, res, next) {
-    upload.single("file")(req, res, (error) => {
-        if(error) {
-            if(error.code === "LIMIT_FILE_SIZE") {
-                return res.status(413).json({
-                    success: false,
-                    message: "Image must not exceed 5 MB.",
-                });
-            }
-            if (error.code === "UNSUPPORTED_IMAGE_TYPE") {
-                return res.status(415).json({
-                    success: false,
-                    message: "Only JPEG, PNG and WebP images are allowed.",
-                });
-            }
-            return res.status(400).json({
-                success: false,
-                message: "Invalid image upload.",
-            });
-        }
-        next();
-    });
+    }];
+}
+//fatima no remove
+export async function discardUpload(file) {
+    if (file)
+        await unlink(file.path).catch(error => console.error("Cleanup failed", error));
 }

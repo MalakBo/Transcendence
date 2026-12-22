@@ -67,7 +67,7 @@ export async function seedCategories() {
             });
             created++;
         } catch (error) {
-            if(error.sqltate !== "23505") {
+            if(error.sqlstate !== "23505") {
                 throw error;
             }
             const existing = await db.orm.public.ServiceCategory

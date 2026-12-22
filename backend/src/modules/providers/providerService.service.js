@@ -148,7 +148,7 @@ export async function getProviderServices(providerId) {
   };
 }
 
-export async function updateProviderService( providerId, serviceId, userId, updates,) {
+export async function  updateProviderService( providerId, serviceId, userId, updates) {
   const provider = await findProvider(providerId);
 
   if (!provider) {
@@ -161,14 +161,7 @@ export async function updateProviderService( providerId, serviceId, userId, upda
 
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
-    .select(
-      "id",
-      "categoryId",
-      "name",
-      "description",
-      "price",
-      "pricingType",
-    )
+    .select("id")
     .first();
 
   if (!service) {
@@ -177,8 +170,10 @@ export async function updateProviderService( providerId, serviceId, userId, upda
 
   const safeUpdates = {};
 
-  for (const field of editableFields) {
-    if (Object.prototype.hasOwnProperty.call(updates, field)) {
+  for (let i = 0; i < editableFields.length; i++) {
+    const field = editableFields[i];
+
+    if (Object.hasOwn(updates, field)) {
       safeUpdates[field] = updates[field];
     }
   }
@@ -208,15 +203,6 @@ export async function updateProviderService( providerId, serviceId, userId, upda
     if (!category) {
       return { status: "category_not_found" };
     }
-  }
-
-  const finalPrice =
-    safeUpdates.price !== undefined
-      ? safeUpdates.price
-      : service.price;
-
-  if (finalPrice == null) {
-    return { status: "invalid_price" };
   }
 
   if (safeUpdates.name !== undefined) {
@@ -255,7 +241,7 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
 
   const service = await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
-    .select("id", "name", "imageUrl")
+    .select("name", "imageUrl")
     .first();
 
   if (!service) {
@@ -273,13 +259,9 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
           status: "service_has_bookings",
       };
   }
-  // After the delete the title is gone So i had to save it
-  // const existing = await Services.where({providerId: userId, id: serviceId}).first();
   await db.orm.public.ProviderService
     .where({ id: serviceId, providerId })
     .delete();
-    // tell friends about deleted service
-  // Tell friends about the deleted service
   try {
       await notifyFriends(
           userId,
@@ -300,13 +282,10 @@ export async function deleteProviderService( providerId, serviceId, userId, ) {
 }
 export async function getServiceCategories() {
   const categories = await db.orm.public.ServiceCategory
-    .select("id", "name", "description", "iconUrl")
+    .select("id", "name", "description")
     .all();
 
   return categories;
-}
-function escapeLikePattern(value) {
-  return value.replace(/[\\%_]/g, "\\$&");
 }
 export async function discoverServices({
     page = 1,
@@ -320,11 +299,10 @@ export async function discoverServices({
 }) {
     const offset = (page - 1) * limit;
 
-    let query = db.orm.public.ProviderService
-        .where({ isActive: true });
+    let query = db.orm.public.ProviderService;
 
     if (search) {
-        const searchPattern = `%${escapeLikePattern(search)}%`;
+        const searchPattern = `%${search}%`;
         const matchingProviders = await db.orm.public.ProviderProfile
             .where((p) => p.businessName.ilike(searchPattern))
             .select("id")
@@ -347,7 +325,7 @@ export async function discoverServices({
     }
 
     if (location) {
-        const locationPattern = `%${escapeLikePattern(location)}%`;
+        const locationPattern = `%${location}%`;
         const matchingProviders = await db.orm.public.ProviderProfile
             .where((p) => p.location.ilike(locationPattern))
             .select("id")
@@ -398,13 +376,10 @@ export async function discoverServices({
             (s) => s.price.lte(maxPrice)
         );
     }
-
     if (sort === "price-low") {
-        query = query.orderBy((s) => s.price.asc());
+      query = query.orderBy((s) => s.price.asc());
     } else if (sort === "price-high") {
         query = query.orderBy((s) => s.price.desc());
-    } else if (sort === "name") {
-        query = query.orderBy((s) => s.name.asc());
     }
 
     query = query.orderBy((s) => s.id.asc());
@@ -419,7 +394,6 @@ export async function discoverServices({
             "price",
             "pricingType",
             "imageUrl",
-            "isActive"
         )
         .offset(offset)
         .limit(limit + 1)
@@ -442,21 +416,16 @@ export async function discoverServices({
       ...new Set(visibleServices.map((service) => service.categoryId)),
     ];
 
-    const [providers, categories] = await Promise.all([
-        db.orm.public.ProviderProfile
-            .where((p) => p.id.in(providerIds))
-            .select(
-                "id",
-                "businessName",
-                "location",
-                "logoUrl"
-            )
-            .all(),
-        db.orm.public.ServiceCategory
-            .where((c) => c.id.in(categoryIds))
-            .select("id", "name")
-            .all(),
-    ]);
+    const providers = await db.orm.public.ProviderProfile
+      .where((p) => p.id.in(providerIds))
+      .select("id", "businessName", "location", "logoUrl")
+      .all();
+    
+    const categories = await db.orm.public.ServiceCategory
+      .where((c) => c.id.in(categoryIds))
+      .select("id", "name")
+      .all();
+    
     const providerMap = new Map(
         providers.map((provider) => [
             provider.id,

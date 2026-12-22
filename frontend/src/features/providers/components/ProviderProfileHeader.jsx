@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Camera, ImagePlus, MapPin, Globe, BadgeCheck, Pencil, ArrowUpRight } from "lucide-react";
+import { Camera, ImagePlus, MapPin, Globe, Pencil, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getImageUrl } from "@/services/api";
-import { FriendAction } from "../../friends/components/FriendAction";
 import { SendRequestButton } from "../../friends/components/SendRequestButton";
 import { RemoveFriendButton } from "../../friends/components/RemoveFriendButton";
 import { friendshipWith } from "../../friends/services/friendshipService";
@@ -19,13 +18,7 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
     if (!provider) {
         return null;
     }
-    const initials = provider.businessName
-        ?.trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((word) => word[0]?.toUpperCase())
-        .join("") || "P";
-
+    
     const canAddFriend = Boolean(
         currentUser?.id &&
         provider.userId &&
@@ -35,6 +28,7 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
             currentUser.role === "PROVIDER"
         )
     );
+    const initials = provider.businessName?.trim().charAt(0).toUpperCase() || "P";
 
     return (
         <section>
@@ -42,7 +36,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                 {provider.coverUrl ? (
                     <img
                         src={getImageUrl(provider.coverUrl)}
-                        alt={`${provider.businessName} cover`}
                         className="h-full w-full object-cover"/>
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-3 text-[#82777b]">
@@ -73,7 +66,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                         {provider.logoUrl ? (
                             <img
                                 src={getImageUrl(provider.logoUrl)}
-                                alt={`${provider.businessName} logo`}
                                 className="h-full w-full object-cover"/>
                         ) : (
                             <span className="font-serif text-3xl text-white sm:text-4xl">
@@ -96,19 +88,9 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                 </div>
                 <div className="min-w-0 flex-1 pt-3">
 
-                    <div className="flex flex-wrap items-center gap-2">
-
                         <h1 className="provider-display break-words !text-3xl sm:!text-4xl">
                             {provider.businessName}
                         </h1>
-
-                        {provider.verified && (
-                            <BadgeCheck
-                                className="size-5 shrink-0 text-[#65152d]"
-                                aria-label="Verified provider"/>
-                        )}
-
-                    </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#6d6366]">
 
@@ -151,15 +133,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
 
                     </div>
                 )}
-                {/* {canAddFriend && (
-                    <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:pb-1">
-
-                        <FriendAction
-                            key={provider.userId}
-                            userId={provider.userId}/>
-
-                    </div>
-                )} */}
                 {canAddFriend && friendship !== undefined && (
                     <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:pb-1">
                         {friendship?.status === "ACCEPTED" ? (

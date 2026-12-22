@@ -25,7 +25,6 @@
 // import EventListPage from "../features/providers/pages/EventListPage";
 // import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 // import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
-// import ProviderHomePage from "../features/providers/pages/ProviderHomePage";
 
 // // Friends
 // import { ListFriends } from "../features/friends/pages/friendsList";
@@ -56,7 +55,7 @@
 //     }
 
 //     if (user.role === "PROVIDER") {
-//         return <Navigate to="/provider/home" replace />;
+//         return <Navigate to="/events" replace />;
 //     }
 //     //fatima
 //     if (user.role === "ORGANIZER") {
@@ -137,7 +136,6 @@
 
 //                     {/* Provider routes */}
 //                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-//                         <Route path="/provider/home" element={<ProviderHomePage />} />
 //                         <Route path="/events" element={<EventListPage />}/>
 //                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
 //                         <Route path="/bookings/request/:eventId" element={<BookingRequestPage />} />
@@ -209,7 +207,6 @@ import ProviderListPage from "../features/providers/pages/ProviderListPage";
 import EventListPage from "../features/providers/pages/EventListPage";
 import ProviderDetailPage from "../features/providers/pages/ProviderDetailPage";
 import MyProviderProfilePage from "../features/providers/pages/MyProviderProfilePage";
-import ProviderHomePage from "../features/providers/pages/ProviderHomePage";
 
 // Friends
 import { ListFriends } from "../features/friends/pages/friendsList";
@@ -241,7 +238,7 @@ function HomePage() {
     }
 
     if (user.role === "PROVIDER") {
-        return <Navigate to="/provider/home" replace />;
+        return <Navigate to="/events" replace />;
     }
 
     if (user.role === "ORGANIZER") {
@@ -301,7 +298,6 @@ export default function App() {
 
                     {/* Provider routes */}
                     <Route element={<ProtectedRoute allowedRoles={["PROVIDER"]} />}>
-                        <Route path="/provider/home" element={<ProviderHomePage />} />
                         <Route path="/events" element={<EventListPage />} />
                         <Route path="/providers/me" element={<MyProviderProfilePage />} />
                         <Route path="/organizer/:id" element={<OrganizerProfile isOwner={false} />} />

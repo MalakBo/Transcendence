@@ -22,7 +22,7 @@ export function LoginForm() {
 
     function redirectByRole(role) {
         if (role === "PROVIDER") {
-            navigate("/provider/home");
+            navigate("/events");
         } else {
             navigate("/organizer/home");
         }

@@ -34,7 +34,7 @@ export function SignUp() {
 
     function redirectByRole(userRole) {
         if (userRole === "PROVIDER") {
-            navigate("/provider/home", { replace: true });
+            navigate("/events", { replace: true });
         } else if (userRole === "ORGANIZER") {
             navigate("/organizer/home", { replace: true });
         }

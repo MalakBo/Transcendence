@@ -154,12 +154,6 @@ export const createBooking = async (
         error.statusCode = 404;
         throw error;
     }
-    if (!service.isActive) 
-    {
-        const error = new Error("Provider service is not active");
-        error.statusCode = 400;
-        throw error;
-    }
     // 4. Find the Provider Profile that owns the service
     const provider = await db.orm.public.ProviderProfile
         .where({ id: service.providerId })
@@ -376,9 +370,8 @@ export const getAvailableServices = async (userId) => {
     const services = await db.orm.public.ProviderService
         .where({
             providerId: provider.id,
-            isActive: true
         })
-        .select("id", "name", "description", "price", "isActive")
+        .select("id", "name", "description", "price")
         .all();
 
     // 4. Return available services

@@ -1,23 +1,40 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { postEvent, uploadEventImage } from "../services/createEventsStatus.js";
+import { PatchEvent } from "../services/updateEvent.js";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 export function CreateEvent() {
     const navigate = useNavigate();
     const [eventinfo, setEventinfo] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [picture, setPicture] = useState(null);
+    const [createdEventId, setCreatedEventId] = useState(null);
 
     async function handleSubmet(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
         try {
-            const createdEvent = await postEvent(eventinfo);
+            let eventId = createdEventId;
+            if (eventId) {
+                await PatchEvent(eventinfo, eventId);
+            } else {
+                const createdEvent = await postEvent(eventinfo);
+                eventId = createdEvent.id;
+                setCreatedEventId(eventId);
+            }
             if (picture) {
-                await uploadEventImage(createdEvent.id, picture);
+                try {
+                    await uploadEventImage(eventId, picture);
+                } catch (error) {
+                    throw new Error(`Your event was saved, but the picture was not uploaded: ${error.message} Try again, or remove the picture.`);
+                }
             }
             navigate("/organizer/me");
         } catch (error) {
@@ -26,13 +43,22 @@ export function CreateEvent() {
             setLoading(false);
         }
     }
-    
+
     function handlePicture(e) {
-        const file = e.target.files[0];
-        if (file) {
-            setPicture(file);
-        }
+        const file = e.target.files?.[0];
         e.target.value = "";
+        if (!file)
+            return;
+        if (!ALLOWED_TYPES.includes(file.type)) {
+            setError("Only JPEG, PNG and WebP images are allowed.");
+            return;
+        }
+        if (file.size > MAX_IMAGE_SIZE) {
+            setError("Image must not exceed 5 MB.");
+            return;
+        }
+        setError(null);
+        setPicture(file);
     }
     function removePicture() {
         setPicture(null);

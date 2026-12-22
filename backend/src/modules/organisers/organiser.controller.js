@@ -21,12 +21,13 @@ export const uploadOrganiserAvatar = async (req, res) => {
         }
         const avatarUrl = `/uploads/organizers/${req.file.filename}`;
         const updatedUser = await updateAvatarInDB(req.user.id, avatarUrl);
-
+        await deleteOrganizerImageFile(req.user.avatarUrl);
         res.status(200).json({
             message: "Avatar updated successfully.",
             avatarUrl: updatedUser.avatarUrl
         });
     } catch (error) {
+        await discardUpload(req.file);
         res.status(500).json({ message: "Failed to upload avatar." });
     }
 };
@@ -43,11 +44,13 @@ export const uploadOrganiserCover = async (req, res) => {
             req.user.id,
             coverImageUrl
         );
+        await deleteOrganizerImageFile(req.user.coverImageUrl);
         return res.status(200).json({
             message: "Cover image updated successfully.",
             coverImageUrl: updatedUser.coverImageUrl
         });
     } catch (error) {
+        await discardUpload(req.file);
         return res.status(500).json({
             message: "Failed to upload cover image."
         });

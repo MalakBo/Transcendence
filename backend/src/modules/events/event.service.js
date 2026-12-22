@@ -1,5 +1,15 @@
 import { notifyFriends } from "../notifications/notification.service.js";
 import { db } from "../../prisma/db.ts";
+import path from "node:path";
+import { discardUpload } from "../../middleware/upload.middleware.js";
+import { EVENT_UPLOAD_DIR } from "../../config/storage.js";
+
+const deleteEventImageFiles = async (images) => {
+    for (const imageUrl of images || []) {
+        if (imageUrl?.startsWith("/uploads/events/"))
+            await discardUpload({ path: path.join(EVENT_UPLOAD_DIR, path.basename(imageUrl)) });
+    }
+};
 
 export const createEventService = async (data, Id) => {
     const event = db.orm.public.Event;
@@ -95,6 +105,7 @@ export const deletedEeventSErvice = async (userId, eventId) => {
         throw error;
     }
     const deletedEvent = await event.where({ organizerId: userId, id: eventId }).delete();
+    await deleteEventImageFiles(existing.images);
     await notifyFriends(userId, "DELETED", "EVENT", eventId, `Event deleted: ${existing.title}`);
     return deletedEvent;
 }
@@ -115,4 +126,5 @@ export const updateEventImageService = async (userId, eventId, imageUrl) => {
     }).update({
         images: [imageUrl]
     });
+    await deleteEventImageFiles(existingEvent.images);
 }

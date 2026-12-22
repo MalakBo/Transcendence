@@ -7,10 +7,14 @@ import { ImagePlus, X } from "lucide-react";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
+const SERVICES = [
+    "Catering", "Photography", "Music & DJ", "Decoration", "Videography", "Venue",
+    "Beauty & Makeup", "Event planning", "Transportation", "Cake & Pastry",
+    "Entertainment", "Other"
+];
 export function CreateEvent() {
     const navigate = useNavigate();
-    const [eventinfo, setEventinfo] = useState({});
+    const [eventinfo, setEventinfo] = useState({ services: [] });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [picture, setPicture] = useState(null);
@@ -63,6 +67,12 @@ export function CreateEvent() {
     function removePicture() {
         setPicture(null);
     }
+    function toggleService(service) {
+        const services = eventinfo.services.includes(service)
+            ? eventinfo.services.filter((item) => item !== service)
+            : [...eventinfo.services, service];
+        setEventinfo({ ...eventinfo, services });
+    }
     return (
         <div className="min-h-screen w-full bg-background text-foreground">
             <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
@@ -85,6 +95,7 @@ export function CreateEvent() {
                         <input
                             id="eventName"
                             required
+                            maxLength={100}
                             value={eventinfo.title || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
@@ -115,33 +126,23 @@ export function CreateEvent() {
                         </select>
                     </div>
 
-                    <div className="flex flex-col gap-2">
-                        <label htmlFor="services" className="text-sm font-medium text-[#1f1b3a]">
-                            Services
-                        </label>
-                        <select
-                            id="services"
-                            value={eventinfo.services?.[0] || ""}
-                            onChange={(event) => setEventinfo({
-                                ...eventinfo,
-                                services: [event.target.value]
-                            })}
-                            className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]">
-                            <option value="">Choose a service</option>
-                            <option value="Catering">Catering</option>
-                            <option value="Photography">Photography</option>
-                            <option value="Music & DJ">Music & DJ</option>
-                            <option value="Decoration">Decoration</option>
-                            <option value="Videography">Videography</option>
-                            <option value="Venue">Venue</option>
-                            <option value="Beauty & Makeup">Beauty & Makeup</option>
-                            <option value="Event planning">Event planning</option>
-                            <option value="Transportation">Transportation</option>
-                            <option value="Cake & Pastry">Cake & Pastry</option>
-                            <option value="Entertainment">Entertainment</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
+                    <fieldset className="lg:col-span-3">
+                        <legend className="mb-2 text-sm font-medium text-[#1f1b3a]">
+                            Services needed (optional)
+                        </legend>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                            {SERVICES.map((service) => (
+                                <label key={service} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] p-3 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        checked={eventinfo.services.includes(service)}
+                                        onChange={() => toggleService(service)}
+                                        className="shrink-0 accent-[#5D1C34]" />
+                                    {service}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
 
                     <div className="flex flex-col gap-2">
                         <label htmlFor="date" className="text-sm font-medium text-[#1f1b3a]">
@@ -151,6 +152,7 @@ export function CreateEvent() {
                             id="date"
                             type="date"
                             required
+                            min={new Date().toISOString().slice(0, 10)}
                             max="9999-12-31"
                             value={eventinfo.eventDate || ""}
                             onChange={(event) => setEventinfo({
@@ -167,6 +169,7 @@ export function CreateEvent() {
                             id="guestCount"
                             type="number"
                             min="1"
+                            max="100000"
                             required
                             value={eventinfo.guestCount || ""}
                             onChange={(event) => setEventinfo({
@@ -183,6 +186,9 @@ export function CreateEvent() {
                             id="budget"
                             type="number"
                             min="0"
+                            max="1000000000"
+                            step="0.01"
+                            required
                             value={eventinfo.budget === undefined ? "" : eventinfo.budget}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
@@ -197,6 +203,7 @@ export function CreateEvent() {
                         <input
                             id="location"
                             required
+                            maxLength={150}
                             value={eventinfo.location || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
@@ -211,6 +218,7 @@ export function CreateEvent() {
                         <textarea
                             id="description"
                             rows="5"
+                            maxLength={2000}
                             value={eventinfo.description || ""}
                             onChange={(event) => setEventinfo({
                                 ...eventinfo,
@@ -240,7 +248,7 @@ export function CreateEvent() {
                                     <span className="flex flex-col items-center gap-1">
                                         <ImagePlus size={20} className="text-[#5D1C34]" /> Add
                                     </span>
-                                    <input type="file" accept="image/*" hidden onChange={handlePicture} />
+                                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={handlePicture} />
                                 </label> )}
                         </div>
                     </div>

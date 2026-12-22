@@ -17,8 +17,7 @@ export async function findProviderByUserId(userId) {
     "location",
     "websiteUrl",
     "logoUrl",
-    "coverUrl",
-    "verified"
+    "coverUrl"
   )
   .first();
   return provider;
@@ -122,7 +121,7 @@ export async function updateProviderProfile(providerId, userId, data) {
       return { status: "invalid_input" };
     }
     const updatedProvider = await db.orm.public.ProviderProfile.where({ id: providerId, userId: userId })
-      .select("id", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl", "verified")
+      .select("id", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl")
       .update(updateData);
     if(!updatedProvider) {
       return { status: "not_found" };

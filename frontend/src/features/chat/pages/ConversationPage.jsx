@@ -27,17 +27,14 @@ export default function ConversationPage() {
       try {
         const data = await getMessages(conversationId);
 
-        if (!cancelled) {
+        if (!cancelled)
           setMessages(data);
-        }
       } catch (err) {
-        if (!cancelled) {
+        if (!cancelled) 
           setError(err.message);
-        }
       } finally {
-        if (!cancelled) {
+        if (!cancelled) 
           setLoading(false);
-        }
       }
     };
 

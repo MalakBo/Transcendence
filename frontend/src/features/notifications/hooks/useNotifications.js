@@ -9,10 +9,12 @@ export function useNotifications()
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const processingIds = useRef(new Set());
+    const receivedIds = useRef(new Set());
     useEffect(() =>{
         const fetchNotifications = async() => {
             try {
                 const data = await apiRequest('/api/notifications');
+                data.forEach((n) => receivedIds.current.add(n.id));
                 setNotifications(data);
             } catch(err){
                 setError(err.message);
@@ -37,37 +39,51 @@ export function useNotifications()
 
     useEffect(() => {
         const unsubscribe = subscribeToNotifications((newNotification) => {
-          setNotifications((prev) =>
-            prev.some((n) => n.id === newNotification.id)
-              ? prev
-              : [newNotification, ...prev]
-          );
-          setUnreadCount((c) => c + 1);
-        });
-        return unsubscribe;
+            if (receivedIds.current.has(newNotification.id))
+                return;
+
+            receivedIds.current.add(newNotification.id);
+
+            setNotifications((prev) => [newNotification, ...prev]);
+
+            if (!newNotification.isRead) {
+                setUnreadCount((c) => c + 1);
+            }
+    });
+
+    return unsubscribe;
     }, []);
 
     const markAsRead = useCallback(async (notificationId) => {
-        if (processingIds.current.has(notificationId)) return;
+        if (processingIds.current.has(notificationId))
+            return;
+        const notification = notifications.find((n) => n.id === notificationId);
+        if (!notification || notification.isRead)
+            return;
         processingIds.current.add(notificationId);
         try {
-          await apiRequest(`/api/notifications/${notificationId}/read`, { method: "PATCH" });
-          setNotifications((prev) =>
-            prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n))
-          );
-          setUnreadCount((c) => Math.max(0, c - 1));
+            await apiRequest(`/api/notifications/${notificationId}/read`, {
+                method: "PATCH"
+            });
+        
+            setNotifications((prev) =>
+                prev.map((n) =>
+                    n.id === notificationId ? { ...n, isRead: true } : n
+                )
+            );
+        
+            setUnreadCount((c) => Math.max(0, c - 1));
         } catch (err) {
-          setError(err.message);
+            setError(err.message);
         } finally {
-          processingIds.current.delete(notificationId);
+            processingIds.current.delete(notificationId);
         }
-}, []);
-
+    }, [notifications]);
     return {
         notifications,
         unreadCount,
         loading,
         error,
         markAsRead
-};
+    };
 }

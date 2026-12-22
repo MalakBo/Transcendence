@@ -102,9 +102,12 @@ export async function notifyUser(actorId, recipientId, action, entityType, entit
 
 export async function notifyFriends(actorId, action, entityType, entityId, message)
 {
-    const friends = await getUserFriends(actorId);
-
-    for (const friend of friends) {
-        await notifyUser(actorId, friend.id, action, entityType, entityId, message);
+    try
+    {
+        const friends = await getUserFriends(actorId);
+        for (const friend of friends)
+            await notifyUser(actorId, friend.id, action, entityType, entityId, message);
+    } catch (e) {
+        console.error("notifyFriends failed:", e.message);
     }
 }

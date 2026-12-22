@@ -28,11 +28,7 @@ export const list = async (req, res) => {
 
 export const messages = async (req, res) => {
   try {
-    const limit = Number(req.query.limit) || 50;
-
-    res.json(
-      await service.listMessages(req.params.id, req.user.id, limit)
-    );
+    res.json(await service.listMessages(req.params.id, req.user.id));
   } catch (e) {
     fail(res, e);
   }

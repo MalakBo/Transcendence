@@ -5,45 +5,49 @@ const Conversations = db.orm.public.Conversation;
 const Messages = db.orm.public.Message;
 const Users = db.orm.public.User;
 
-const time = (v) => (v instanceof Date ? v.getTime() : new Date(String(v)).getTime());
+function time(value)
+{
+    return new Date(value).getTime();
+}
 
-export async function createConversationForUsers(userAId, userBId) {
-  if (userAId === userBId) throw new Error("cannot chat with yourself");
+export async function createConversationForUsers(userAId, userBId)
+{
+  if (userAId === userBId)
+    throw new Error("cannot chat with yourself");
   const [userLowId, userHighId] =
     userAId < userBId ? [userAId, userBId] : [userBId, userAId];
 
   const existing = await Conversations.where({ userLowId, userHighId }).first();
-  if (existing) return existing;
+  if (existing)
+    return existing;
   return Conversations.create({ userLowId, userHighId });
 }
 
-export async function getForMember(conversationId, userId) {
+export async function getForMember(conversationId, userId)
+{
   const conversation = await Conversations.where({ id: conversationId }).first();
-  if (!conversation) return null;
+  if (!conversation)
+    return null;
   if (userId !== conversation.userHighId && userId !== conversation.userLowId)
     return null;
   return conversation;
 }
 
-export async function listMessages(conversationId, userId, limit = 50) {
+export async function listMessages(conversationId, userId, limit = 50)
+{
   if (!(await getForMember(conversationId, userId))) {
     throw new Error("forbidden");
   }
 
-  const safeLimit =
-    Number.isInteger(limit) && limit > 0
-      ? Math.min(limit, 100)
-      : 50;
-
   const rows = await Messages.where({ conversationId })
     .orderBy((m) => m.createdAt.desc())
-    .limit(safeLimit)
     .all();
 
   return rows.reverse();
 }
 
-export async function saveMessage(conversationId, userId, content) {
+export async function saveMessage(conversationId, userId, content)
+{
   if (!(await getForMember(conversationId, userId))) {
     throw new Error("forbidden");
   }
@@ -51,11 +55,6 @@ export async function saveMessage(conversationId, userId, content) {
   if (typeof content !== "string" || !content.trim()) {
     throw new Error("empty message");
   }
-
-  if (content.length > 2000) {
-    throw new Error("message too long");
-  }
-
   return Messages.create({
     conversationId,
     senderId: userId,
@@ -63,7 +62,8 @@ export async function saveMessage(conversationId, userId, content) {
   });
 }
 
-export async function listConversations(userId) {
+export async function listConversations(userId)
+{
   const [asLow, asHigh] = await Promise.all([
     Conversations.where({ userLowId: userId }).all(),
     Conversations.where({ userHighId: userId }).all(),
@@ -90,13 +90,13 @@ export async function listConversations(userId) {
     })
   );
 
-
   return items
     .sort((a, b) => b.sortTime - a.sortTime)
     .map(({ sortTime, ...item }) => item);
 }
 
-export async function openConversationWith(userId, otherUserId) {
+export async function openConversationWith(userId, otherUserId)
+{
 
     if (typeof otherUserId !== 'string' || otherUserId.trim().length === 0)
         throw new Error("otherUserId is required");

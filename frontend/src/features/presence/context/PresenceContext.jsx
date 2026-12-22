@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { apiRequest } from "../../../services/api.js";
 import { socket } from "../../chat/services/chatSocket.js";
@@ -23,8 +22,10 @@ export function PresenceProvider({ children }) {
     const onUpdate = ({ userId, online }) => {
       setOnlineIds((prev) => {
         const next = new Set(prev);
-        if (online) next.add(userId);
-        else next.delete(userId);
+        if (online)
+          next.add(userId);
+        else
+          next.delete(userId);
         return next;
       });
     };

@@ -1,6 +1,7 @@
 let ioInstance = null;
 
-export function registerNotifications(io) {
+export function registerNotifications(io)
+{
     ioInstance = io;
 
     io.on("connection", (socket) => {
@@ -10,7 +11,8 @@ export function registerNotifications(io) {
     });
 }
 
-export function emitNotification(notification) {
+export function emitNotification(notification)
+{
     if (!ioInstance) return;
 
     ioInstance

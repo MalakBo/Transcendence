@@ -5,6 +5,7 @@ import {
   generateToken,
   normalizeEmail,
   validateSignup,
+  validateLogin,
   isUniqueViolation,
   hashPassword,
   sendAuthResponse
@@ -45,6 +46,9 @@ export async function register(req, res)
 
 export async function login(req, res)
 {
+  const validationError = validateLogin(req.body);
+  if (validationError)
+    return res.status(400).json({ status: "error", message: validationError });
   const { email, password } = req.body;
   const user = await findUserByEmail(email);
   const isPasswordValid = user && (await bcrypt.compare(password, user.password));

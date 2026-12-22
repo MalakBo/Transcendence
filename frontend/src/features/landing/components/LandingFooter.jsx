@@ -20,7 +20,6 @@ export default function LandingFooter() {
 
                     <nav
                         className="landing-footer-links"
-                        aria-label="Footer navigation"
                     >
                         <a href="#home">Home</a>
 

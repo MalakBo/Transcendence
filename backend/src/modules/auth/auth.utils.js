@@ -38,6 +38,23 @@ export function validateSignup(body = {})
   return null;
 }
 
+export function validateLogin(body = {})
+{
+  const { email, password } = body;
+
+  if (typeof email !== "string" || typeof password !== "string")
+    return "email and password are required";
+
+  const cleanEmail = email.trim();
+  if (cleanEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))
+    return "invalid email";
+
+  if (password.length < 8)
+    return "password must be at least 8 characters";
+
+  return null;
+}
+
 export function isUniqueViolation(error)
 {
   return ["23505", "P2002"].includes(error?.code);

@@ -47,7 +47,6 @@ export function RemoveFriendButton({ userId, name, onRemoved })
         <>
             <button
                 className="em-icon-button"
-                aria-label="Remove friend"
                 title="Remove friend"
                 onClick={openDialog}
             >

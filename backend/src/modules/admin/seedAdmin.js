@@ -1,34 +1,32 @@
 import { db } from "../../prisma/db.ts";
-import { hashPassword } from "../auth/auth.utils.js";
+import { hashPassword, normalizeEmail } from "../auth/auth.utils.js";
+import { validateAdmin } from "./seedAdmin.utils.js";
 import { findUserByEmail} from "../auth/auth.service.js";
 
 const Users = db.orm.public.User;
 
-const readAdminConfig = () => ({
-  name: (process.env.ADMIN_NAME ?? "").trim(),
-  email: (process.env.ADMIN_EMAIL ?? "").trim(),
-  password: process.env.ADMIN_PASSWORD ?? "",
-});
-
 export async function seedAdmin()
 {
-  const config = readAdminConfig();
+  const name = (process.env.ADMIN_NAME ?? "").trim();
+  const email = normalizeEmail(process.env.ADMIN_EMAIL);
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  
+  const error = validateAdmin({ name, email, password});
+  if (error) {
+    console.error(`[seed] Admin not created: ${error}. Fix ADMIN_* in .env`);
+    return null;
+  }
 
-  const email = config.email;
   const existing = await findUserByEmail(email);
-
   if (existing) {
-    if (existing.role === "ADMIN") {
+    if (existing.role === "ADMIN")
       return existing;
-    }
-    throw new Error(
-      `[seed] ${email} is already used by a non-admin account (${existing.role})`
-    );
+    throw new Error(`[seed] ${email} is already used by a non-admin account`);
   }
     const admin = await Users.create({
-    name: config.name,
+    name,
     email,
-    password: await hashPassword(config.password),
+    password: await hashPassword(password),
     role: "ADMIN",
     isActive: true,
   });

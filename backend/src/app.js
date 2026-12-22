@@ -9,7 +9,6 @@ import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/organisers/organiser.routes.js";
 import cookieParser from "cookie-parser";
-// by fatyy
 import eventRoutes from "./modules/events/event.routes.js";
 
 // chat
@@ -54,9 +53,7 @@ const imageStaticOptions = {
 app.use("/uploads/organizers", express.static(ORGANIZER_UPLOAD_DIR, imageStaticOptions));
 app.use("/uploads/events", express.static(EVENT_UPLOAD_DIR, imageStaticOptions));
 app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, imageStaticOptions));
-// by basma
 app.use("/api/bookings", bookingRoutes);
-// by faty
 app.use("/api/events", eventRoutes);
 ///chat
 app.use("/api/chat", chatRoutes);
@@ -81,7 +78,6 @@ app.use("/api/friends", friendshipRoutes);
 
 //Profiles routes
 app.use("/api/providers", providerRoutes);
-// app.use("/api/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/api/admin", adminRoutes);
 

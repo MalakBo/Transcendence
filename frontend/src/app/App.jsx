@@ -13,9 +13,10 @@ import GetStarted from "../features/auth/pages/getStarted";
 import LandingPage from "../features/landing/pages/LandingPage";
 
 // Organizer event management
-import { MyEvents } from "../features/events/components/MyEvents.jsx";
 import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
+import { EditProfile } from "../features/events/components/editProfile.jsx";
+import { EditEvent } from "../features/events/components/editEvent.jsx";
 import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
 
 // Bookings
@@ -34,7 +35,6 @@ import MyProviderProfilePage from "../features/providers/pages/MyProviderProfile
 // Friends
 import { ListFriends } from "../features/friends/pages/friendsList";
 import { FriendRequests } from "../features/friends/pages/friendsRequest";
-import { SendRequestButton } from "../features/friends/components/SendRequestButton";
 
 // Chat
 import ChatPage from "../features/chat/pages/ChatPage";
@@ -107,7 +107,6 @@ export default function App() {
                         <Route path="/friends" element={<FriendRequests />} />
                         <Route path="/friends/list" element={<ListFriends />} />
                         <Route path="/bookings" element={<BookingsPage />} />
-                        <Route path="/send" element={<SendRequestButton />} />
                         <Route path="/providers/:id" element={<ProviderDetailPage />} />
                         <Route path="/chat" element={<ChatPage />}>
                         <Route path=":conversationId" element={<ConversationPage />} />
@@ -131,24 +130,28 @@ export default function App() {
                         />
                     </Route>
 
-                    {/*organizer routes*/}
+                    {/* Organizer routes */}
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
+
                         <Route
                             path="/bookings/request/service/:providerServiceId"
                             element={<BookingRequestPage />}
                         />
+
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
+                        <Route path="/organizer/edit-profile" element={<EditProfile />} />
+                        <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
                     </Route>
 
-                        {/*shared event details route*/}
+                        {/* Shared event details route */}
                         <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "PROVIDER"]} />}>
                             <Route path="/view-event/:id" element={<ViewEvent />} />
                         </Route>
                 </Route>
 
-                {/*page not found*/}
+                {/* Page not found */}
                 <Route path="*" element={<Placeholder title="Page not found" />} />
             </Route>
         </Routes>

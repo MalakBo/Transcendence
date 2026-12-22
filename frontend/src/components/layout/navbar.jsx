@@ -16,8 +16,6 @@ import {
 import { Logout } from "../../features/auth/components/Logout";
 import NotificationBell from "../../features/notifications/components/NotificationBell";
 
-
-// Pages that change depending on the user's role
 const roleLinks = {
   PROVIDER: {
     home: "/events",
@@ -31,7 +29,6 @@ const roleLinks = {
   },
 };
 
-// Returns the navbar links for the logged-in user
 function useNavLinks() {
   const { user } = useAuth();
   const role = roleLinks[user?.role];
@@ -85,7 +82,6 @@ function NavItem({ href, label, icon: Icon, iconOnly = false, onClick, className
       to={href}
       end={href === "/"}
       onClick={onClick}
-      aria-label={label}
       title={iconOnly ? label : undefined}
       className={({ isActive }) =>
         `${buttonVariants({
@@ -116,7 +112,7 @@ function ProfileMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Profile menu" title="Profile">
+        <Button variant="ghost" size="icon"  title="Profile">
           <User className="size-5" />
         </Button>
       </DropdownMenuTrigger>
@@ -149,7 +145,7 @@ function MobileMenu() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="md:hidden">
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
@@ -166,7 +162,7 @@ function MobileMenu() {
     </Sheet>
   );
 }
-// by basma
+
 function AdminNavbar() {
     return (
         <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur">
@@ -193,7 +189,6 @@ function AdminNavbar() {
 }
 
 export function Navbar() {
-//  by basma
   const { user } = useAuth();
   if(user?.role == "ADMIN")
       return <AdminNavbar />;

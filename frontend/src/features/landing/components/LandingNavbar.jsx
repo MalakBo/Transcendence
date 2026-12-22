@@ -23,7 +23,7 @@ export default function LandingNavbar() {
                     <Zap className="size-8 stroke-[1.6] text-[#65152D]" />
                     <span className="landing-brand"> Event Meet </span>
                 </a>
-                <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex">
+                <nav className="hidden items-center gap-8 lg:flex">
                     {navigation.map((item) => (
                         <a key={item.label} href={item.href} className="landing-nav-link">
                             {item.label}
@@ -35,7 +35,7 @@ export default function LandingNavbar() {
                     <Link to="/get-started" className="landing-btn-primary"> Get Started </Link>
                 </div>
                 <button type="button" className="landing-menu-button lg:hidden" 
-                aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}
+                aria-expanded={menuOpen}
                 aria-controls="landing-mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>
                     {menuOpen ? (
                         <X className="size-6" />

@@ -61,7 +61,6 @@ function FriendCard({ friend })
             <div className="em-friend-actions">
                 <button
                     className="em-icon-button"
-                    aria-label={`Message ${friend.name}`}
                     title="Send a message"
                     onClick={openChat}
                 >

@@ -5,7 +5,6 @@ export async function apiRequest(endpoint, { method = "GET", body, ...options } 
   if (body !== undefined) {
     headers.set("Content-Type", "application/json");
   }
-
 const url = `${API_BASE_URL.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
 
 const requestOptions = {

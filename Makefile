@@ -1,5 +1,6 @@
-.PHONY: all build up down restart ps logs install dev backend frontend \
-        db-emit db-status db-shell db-migrate db-init wait-db
+.PHONY: all build up dev wait-db down restart ps install backend frontend logs \
+	db-emit db-status db-migrate db-reset db-init db-shell \
+	start stop clean fclean re
 
 all: dev
 
@@ -12,9 +13,9 @@ build:
 		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 	docker compose build
 
-up: build
-
-	docker compose up -d --build
+up: build db-migrate
+	docker compose up -d -V
+	docker compose restart nginx
 
 dev: build
 	docker compose up -d database
@@ -69,4 +70,18 @@ db-reset:
 db-init: db-emit db-migrate
 
 db-shell:
-	docker compose exec database sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_NAME"'
+	docker compose exec database sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+start:
+	docker compose start
+
+stop:
+	docker compose stop
+
+clean: down
+
+fclean: down
+	docker compose down --rmi local --remove-orphans
+
+re: fclean
+	$(MAKE) all

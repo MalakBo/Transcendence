@@ -1,0 +1,297 @@
+[
+  {
+    "id": "dropTable.ProviderPortfolioPhoto",
+    "label": "Drop table \"ProviderPortfolioPhoto\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProviderPortfolioPhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProviderPortfolioPhoto\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProviderPortfolioPhoto\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"ProviderPortfolioPhoto\"",
+        "sql": "DROP TABLE \"public\".\"ProviderPortfolioPhoto\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProviderPortfolioPhoto\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProviderPortfolioPhoto\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.ProviderProfile.verified",
+    "label": "Drop column \"verified\" from \"ProviderProfile\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "verified",
+        "table": "ProviderProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"verified\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderProfile",
+          "verified"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"verified\"",
+        "sql": "ALTER TABLE \"public\".\"ProviderProfile\" DROP COLUMN \"verified\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"verified\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderProfile",
+          "verified"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.ProviderService.isActive",
+    "label": "Drop column \"isActive\" from \"ProviderService\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isActive",
+        "table": "ProviderService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isActive\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderService",
+          "isActive"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"isActive\"",
+        "sql": "ALTER TABLE \"public\".\"ProviderService\" DROP COLUMN \"isActive\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isActive\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderService",
+          "isActive"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ServiceCategory.ServiceCategory_name_check_a7c52071",
+    "label": "Drop check constraint \"ServiceCategory_name_check_a7c52071\" on \"ServiceCategory\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ServiceCategory_name_check_a7c52071",
+        "table": "ServiceCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ServiceCategory_name_check_a7c52071\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ServiceCategory_name_check_a7c52071",
+          "public",
+          "\"public\".\"ServiceCategory\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ServiceCategory_name_check_a7c52071\"",
+        "sql": "ALTER TABLE \"public\".\"ServiceCategory\" DROP CONSTRAINT \"ServiceCategory_name_check_a7c52071\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ServiceCategory_name_check_a7c52071\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ServiceCategory_name_check_a7c52071",
+          "public",
+          "\"public\".\"ServiceCategory\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.ServiceCategory.iconUrl",
+    "label": "Drop column \"iconUrl\" from \"ServiceCategory\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "iconUrl",
+        "table": "ServiceCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"iconUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ServiceCategory",
+          "iconUrl"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"iconUrl\"",
+        "sql": "ALTER TABLE \"public\".\"ServiceCategory\" DROP COLUMN \"iconUrl\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"iconUrl\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ServiceCategory",
+          "iconUrl"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.User.phone",
+    "label": "Drop column \"phone\" from \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "phone",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"phone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "phone"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"phone\"",
+        "sql": "ALTER TABLE \"public\".\"User\" DROP COLUMN \"phone\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"phone\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "phone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.User.password",
+    "label": "Set NOT NULL on \"User\".\"password\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "password",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"password\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "password"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"password\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"User\" WHERE \"password\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"password\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"password\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"password\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "password",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

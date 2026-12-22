@@ -137,8 +137,7 @@ export async function getProviderServices(providerId) {
       "description",
       "imageUrl",
       "price",
-      "pricingType",
-      "isActive",
+      "pricingType"
     )
     .all();
 

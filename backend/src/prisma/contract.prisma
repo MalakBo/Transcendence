@@ -54,23 +54,6 @@ enum NotificationAction {
   DELETED
 }
 
-enum ServiceCategoryType {
-  @@type("pg/text@1")
-
-  PHOTOGRAPHY    = "Photography"
-  VIDEOGRAPHY    = "Videography"
-  CATERING       = "Catering"
-  DECORATION     = "Decoration"
-  MUSIC_DJ       = "Music & DJ"
-  VENUE          = "Venue"
-  BEAUTY_MAKEUP  = "Beauty & Makeup"
-  EVENT_PLANNING = "Event planning"
-  TRANSPORTATION = "Transportation"
-  CAKE_PASTRY    = "Cake & Pastry"
-  ENTERTAINMENT  = "Entertainment"
-  OTHER          = "Other"
-}
-
 // ======================================================
 // USERS
 // ======================================================
@@ -78,8 +61,7 @@ model User {
   id                     String               @id @default(uuid())
   name                   String
   email                  String               @unique
-  password               String?
-  phone                  String?
+  password               String
   avatarUrl              String?
   role                   Role
   isActive               Boolean              @default(true)
@@ -118,38 +100,21 @@ model ProviderProfile {
   websiteUrl   String?
   logoUrl      String?
   coverUrl     String?
-  verified     Boolean                @default(false)
 
   createdAt    DateTime               @default(now())
   updatedAt    temporal.updatedAt()
 
   // Relations
   services     ProviderService[]
-  portfolioPhotos ProviderPortfolioPhoto[]
 }
-// ======================================================
-// Provider portfolio
-// ======================================================
 
-model ProviderPortfolioPhoto {
-  id         String          @id @default(uuid())
-
-  providerId String
-  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
-
-  imageUrl   String
-  createdAt  DateTime        @default(now())
-
-  @@index([providerId])
-}
 // ======================================================
 // SERVICE CATEGORIES
 // ======================================================
 model ServiceCategory {
   id                    String                 @id @default(uuid())
-  name                  ServiceCategoryType                 @unique
+  name                  String                 @unique
   description           String?
-  iconUrl               String?
 
   createdAt             DateTime               @default(now())
   updatedAt             temporal.updatedAt()
@@ -176,8 +141,6 @@ model ProviderService {
 
   price       Decimal
   pricingType PricingType
-
-  isActive    Boolean              @default(true)
 
   createdAt   DateTime             @default(now())
   updatedAt   temporal.updatedAt()
@@ -286,6 +249,10 @@ model Message {
   @@index([createdAt])
 }
 
+// ======================================================
+// FRIENDSHIP
+// ======================================================
+
 model Friendship {
   id         String               @id @default(uuid())
 
@@ -305,6 +272,9 @@ model Friendship {
   @@index([senderId, status])
 }
 
+// ======================================================
+// NOTIFICATIONS
+// ======================================================
 
 model Notification {
   id String @id @default(uuid())

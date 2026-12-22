@@ -62,7 +62,7 @@ export function EditEvent({ eventDetail, onClose }) {
                     <option value="Wedding">Wedding</option>
                     <option value="Birthday">Birthday</option>
                     <option value="Conference">Conference</option>
-                    <option value="Conference">Party</option>
+                    <option value="Party">Party</option>
                     <option value="Other">Other</option>
                 </select>
             </div>

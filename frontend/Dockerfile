@@ -9,6 +9,6 @@ RUN npm ci
 
 COPY . .
 
-EXPOSE 5173
+EXPOSE 4430
 
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

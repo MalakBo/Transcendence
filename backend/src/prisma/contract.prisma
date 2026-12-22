@@ -136,6 +136,7 @@ model ProviderService {
   category    ServiceCategory      @relation(fields:[categoryId], references:[id])
 
   name        String
+  isActive    Boolean              @default(true)
   description String?
   imageUrl    String?
 

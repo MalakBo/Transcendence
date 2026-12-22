@@ -37,7 +37,7 @@ export function EditEvent({ eventDetail, onClose }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
-            {/*event title*/}
+
             <div className="space-y-2">
                 <Label>Event Title</Label>
                 <Input
@@ -49,7 +49,7 @@ export function EditEvent({ eventDetail, onClose }) {
                         setEventInfo({ ...eventInfo, title: event.target.value })
                     } />
             </div>
-            {/*event type*/}
+
             <div className="space-y-2">
                 <Label>Event Type</Label>
                 <select
@@ -66,7 +66,7 @@ export function EditEvent({ eventDetail, onClose }) {
                     <option value="Other">Other</option>
                 </select>
             </div>
-            {/*event date*/}
+
             <div className="space-y-2">
                 <Label>Event Date</Label>
                 <Input
@@ -76,7 +76,7 @@ export function EditEvent({ eventDetail, onClose }) {
                         setEventInfo({ ...eventInfo, eventDate: event.target.value })
                     } />
             </div>
-            {/*location*/}
+
             <div className="space-y-2">
                 <Label>Location</Label>
                 <Input
@@ -87,7 +87,7 @@ export function EditEvent({ eventDetail, onClose }) {
                         setEventInfo({ ...eventInfo, location: event.target.value })
                     } />
             </div>
-            {/*services*/}
+
             <div className="min-w-0 space-y-2">
                 <Label>Services</Label>
                 <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
@@ -126,7 +126,7 @@ export function EditEvent({ eventDetail, onClose }) {
                     ))}
                 </div>
             </div>
-            {/*guest count and budget*/}
+
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                     <Label>Guest Count</Label>
@@ -147,7 +147,7 @@ export function EditEvent({ eventDetail, onClose }) {
                         } />
                 </div>
             </div>
-            {/*description*/}
+
             <div className="space-y-2">
                 <Label>Description</Label>
                 <textarea
@@ -162,7 +162,7 @@ export function EditEvent({ eventDetail, onClose }) {
             {error && (
                 <p className="text-sm text-danger">{error}</p>
             )}
-            {/*actions*/}
+
             <div className="flex justify-end gap-3 border-t border-border pt-5">
                 <Button type="button" variant="outline" onClick={onClose}>
                     Cancel

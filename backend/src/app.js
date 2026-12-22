@@ -5,7 +5,6 @@ import "temporal-polyfill/full/global";
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
-import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/organisers/organiser.routes.js";
@@ -36,8 +35,9 @@ app.use(cors({
   origin: "https://localhost:5173",
   credentials: true
 }));
-
+// this middleware parses cookies sent by the browser and makes them accessible through : req.cookies
 app.use(cookieParser());
+// json parser, this middleware parses incoming JSON request bodies
 app.use(express.json());
 // Serve public provider photos
 const imageStaticOptions = {
@@ -56,16 +56,12 @@ app.use("/uploads/events", express.static(EVENT_UPLOAD_DIR, imageStaticOptions))
 app.use("/uploads/providers", express.static(PROVIDER_UPLOAD_DIR, imageStaticOptions));
 // by basma
 app.use("/api/bookings", bookingRoutes);
-
 // by faty
 app.use("/api/events", eventRoutes);
-
 ///chat
 app.use("/api/chat", chatRoutes);
-
 //presence
 app.use("/api/presence", Presenceroutes);
-
 
 // Test route
 app.get("/api/health", (req, res) => {
@@ -78,7 +74,6 @@ app.get("/api/health", (req, res) => {
 
 //Auth routes
 app.use("/auth", authRoutes);
-app.use("/oauth", oauthRoutes);
 
 //friendship routes
 app.use("/api/friends", friendshipRoutes);
@@ -89,7 +84,6 @@ app.use("/api/providers", providerRoutes);
 // app.use("/api/provider-area", providerAreaRoutes);
 app.use("/api/organiser", organiserRoutes);
 app.use("/api/admin", adminRoutes);
-
 
 //Notificatons
 app.use("/api/notifications", notificationRoutes);

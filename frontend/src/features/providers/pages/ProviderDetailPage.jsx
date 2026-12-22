@@ -1,18 +1,14 @@
-
-import { useEffect, useState } from "react";
+import { useProviderDetail } from "../services/ProviderDetail";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Layers, Pencil, Plus, Trash2 } from "lucide-react";
-import { apiRequest } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, } from "@/components/ui/dialog";
-import { useAuth } from "../../../context/AuthContext";
-
 import ProviderProfileHeader from "../components/ProviderProfileHeader";
 import ProviderProfileForm from "../components/ProviderProfileForm";
 import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderPhotoDialog from "../components/ProviderPhotoDialog";
 import ProviderServices from "../components/ProviderServices";
-import ProviderPortfolio from "../components/ProviderPortfolio";
+import ProviderInsights from "../../analytics/components/ProviderInsights";
 
 import "../components/provider-dialogs.css";
 
@@ -23,258 +19,47 @@ export default function ProviderDetailPage() {
 }
 
 function ProviderDetail({ id }) {
-    const [provider, setProvider] = useState(null);
-    const [services, setServices] = useState([]);
-    const [categories, setCategories] = useState([]);
-    const { user: currentUser, setUser } = useAuth();
-
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-
-    const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
-    const [deleteError, setDeleteError] = useState("");
-
-    const [dialog, setDialog] = useState(null);
-
-    const isOwner = Boolean(
-        currentUser?.id &&
-        currentUser.role === "PROVIDER" &&
-        currentUser.id === provider?.userId
-    );
-
-    const isOrganizer = currentUser?.role === "ORGANIZER";
-    const isEditingService = Boolean(dialog?.service);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        async function loadProvider() {
-            try {
-                const [profileResponse, serviceResponse] =
-                    await Promise.all([
-                        apiRequest(`/api/providers/${id}`),
-                        apiRequest(`/api/providers/${id}/services`),
-                    ]);
-
-                if (cancelled) {
-                    return;
-                }
-
-                setProvider(profileResponse.data);
-
-                if (Array.isArray(serviceResponse.data)) {
-                    setServices(serviceResponse.data);
-                } else {
-                    setServices([]);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setError(
-                        err.message || "Failed to load provider."
-                    );
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
-            }
-        }
-
-        async function loadCategories() {
-            try {
-                const response = await apiRequest(
-                    "/api/providers/categories"
-                );
-
-                if (!cancelled) {
-                    if (Array.isArray(response.data)) {
-                        setCategories(response.data);
-                    } else {
-                        setCategories([]);
-                    }
-                }
-            } catch {
-                console.error("Failed to load service categories:", err);
-            }
-        }
-        loadProvider();
-        loadCategories();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [id]);
-
-    function openDialog(nextDialog) {
-        if (!isOwner) {
-            return;
-        }
-
-        setDeleteError("");
-        setDialog(nextDialog);
-    }
-    function closeDialog() {
-        setDialog(null);
-    }
-
-    function handleDialogChange(open) {
-        if (!open && !saving) {
-            closeDialog();
-        }
-    }
-
-    function handleEditProfile() {
-        openDialog({
-            type: "profile",
-        });
-    }
-
-    function handleProfileUpdated(updatedProvider) {
-        setProvider((previous) => ({
-            ...previous,
-            ...updatedProvider,
-        }));
-
-        if(isOwner && updatedProvider.businessName) {
-            setUser((previous) => previous
-                ? {
-                    ...previous,
-                    name: updatedProvider.businessName,
-                }
-                : previous
-            );
-        }
-
-        closeDialog();
-    }
-
-    function handleEditLogo() {
-        openDialog({
-            type: "photo",
-            kind: "logo",
-        });
-    }
-
-    function handleEditCover() {
-        openDialog({
-            type: "photo",
-            kind: "cover",
-        });
-    }
-
-    function handleEditServicePhoto(service) {
-        openDialog({
-            type: "photo",
-            kind: "service",
-            service,
-        });
-    }
-
-    function handlePhotoUpdated(updated) {
-        if (dialog.kind === "service") {
-            handleServiceUpdated(updated);
-        } else {
-            setProvider((previous) => ({
-                ...previous,
-                ...updated,
-            }));
-        }
-    }
-
-    function handleAddService() {
-        openDialog({
-            type: "service",
-        });
-    }
-
-    function handleEditService(service) {
-        openDialog({
-            type: "service",
-            service,
-        });
-    }
-
-    function handleConfirmDelete(service) {
-        openDialog({
-            type: "delete",
-            service,
-        });
-    }
-
-    function handleServiceCreated(createdService, warning = "") {
-        setServices((previous) => [
-            ...previous,
-            createdService,
-        ]);
-
-        setNotice(warning || "");
-        closeDialog();
-    }
-
-    function handleServiceUpdated(updatedService, warning = "") {
-        setServices((previous) =>
-            previous.map((service) => {
-                if (service.id === updatedService.id) {
-                    return {
-                        ...service,
-                        ...updatedService,
-                    };
-                }
-
-                return service;
-            })
-        );
-
-        setNotice(warning);
-        closeDialog();
-    }
-
-    async function deleteService() {
-        if (!isOwner || saving || dialog?.type !== "delete") {
-            return;
-        }
-
-        const serviceId = dialog.service.id;
-
-        setSaving(true);
-        setDeleteError("");
-
-        try {
-            await apiRequest(
-                `/api/providers/${id}/services/${serviceId}`,
-                {
-                    method: "DELETE",
-                }
-            );
-
-            setServices((previous) =>
-                previous.filter(
-                    (service) => service.id !== serviceId
-                )
-            );
-
-            setNotice("");
-            closeDialog();
-        } catch (err) {
-            setDeleteError(
-                err.message || "Failed to delete service."
-            );
-        } finally {
-            setSaving(false);
-        }
-    }
-
+    const {
+        provider,
+        services,
+        categories,
+        currentUser,
+        loading,
+        saving,
+        error,
+        notice,
+        deleteError,
+        dialog,
+        isOwner,
+        isOrganizer,
+        bookings,
+        insightsLoading,
+        insightsError,
+        setSaving,
+        closeDialog,
+        handleDialogChange,
+        handleEditProfile,
+        handleProfileUpdated,
+        handleEditLogo,
+        handleEditCover,
+        handlePhotoUpdated,
+        handleAddService,
+        handleEditService,
+        handleConfirmDelete,
+        handleServiceCreated,
+        handleServiceUpdated,
+        deleteService,
+    } = useProviderDetail(id);
+    
     return (
         <main className="provider-page !block min-h-screen bg-background w-full px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-6xl">
 
                 <Link
-                    to="/providers"
-                    className="mb-6 inline-flex items-center gap-2 text-sm !text-neutral-600 hover:!text-[#65152d]"
-                >
+                    to={isOrganizer ? "/services" : "/events"}
+                    className="mb-6 inline-flex items-center gap-2 text-sm !text-neutral-600 hover:!text-[#65152d]">
                     <ArrowLeft className="size-4" />
-                    Back to providers
+                    {isOrganizer ? "Back to services" : "Back to events"}
                 </Link>
 
                 {loading && (
@@ -329,21 +114,13 @@ function ProviderDetail({ id }) {
                                     <h2 className="provider-display !text-2xl sm:!text-3xl">
                                         Our services
                                     </h2>
-
-                                    <p className="mt-1 text-sm text-neutral-600">
-                                        {services.length}{" "}
-                                        {services.length === 1
-                                            ? "service"
-                                            : "services"}{" "}
-                                        available
-                                    </p>
                                 </div>
 
                                 {isOwner && (
                                     <Button
-                                        type="button"
-                                        className="provider-primary"
-                                        onClick={handleAddService}>
+                                    type="button"
+                                    className="provider-primary"
+                                    onClick={handleAddService}>
                                         <Plus className="size-4" />
                                         Add service
                                     </Button>
@@ -364,13 +141,11 @@ function ProviderDetail({ id }) {
                                     isOrganizer={isOrganizer}
                                     onAdd={handleAddService}
                                     onEdit={handleEditService}
-                                    onPhoto={handleEditServicePhoto}
                                     onDelete={handleConfirmDelete}
-                                />
+                                    />
                             </div>
                         </section>
 
-                        <ProviderPortfolio key={provider.id} providerId={provider.id} isOwner={isOwner}/>
 
                         {isOwner && dialog?.type === "profile" && (
                             <Dialog open onOpenChange={handleDialogChange}>
@@ -395,12 +170,31 @@ function ProviderDetail({ id }) {
 
                                     <ProviderProfileForm
                                         profileToEdit={provider}
-                                        showHeading={false}
                                         onSavingChange={setSaving}
                                         onProfileUpdated={handleProfileUpdated}
                                         onCancel={closeDialog}/>
                                 </DialogContent>
                             </Dialog>
+                        )}
+                        {isOwner && (
+                            <section className="border-t border-[#e6e0e2] pt-6">
+
+                                {insightsLoading && (
+                                    <p className="mt-4 text-sm text-neutral-500">
+                                        Loading insights...
+                                    </p>
+                                )}
+
+                                {insightsError && (
+                                    <p className="mt-4 text-sm text-red-700">
+                                        {insightsError}
+                                    </p>
+                                )}
+
+                                {!insightsLoading && !insightsError && (
+                                    <ProviderInsights bookings={bookings} />
+                                )}
+                            </section>
                         )}
 
                         {isOwner && dialog?.type === "service" && (
@@ -414,13 +208,11 @@ function ProviderDetail({ id }) {
 
                                             <div>
                                                 <DialogTitle className="provider-dialog-title">
-                                                    {isEditingService
-                                                        ? "Edit service"
-                                                        : "Add service"}
+                                                    {dialog.service ? "Edit service" : "Add service"}
                                                 </DialogTitle>
 
                                                 <DialogDescription>
-                                                    {isEditingService
+                                                    {dialog.service
                                                         ? "Update your business offering."
                                                         : "Add a new service to your business offerings."}
                                                 </DialogDescription>
@@ -431,8 +223,8 @@ function ProviderDetail({ id }) {
                                     <ProviderServiceForm
                                         key={dialog.service?.id || "new"}
                                         providerId={id}
+                                        categories={categories}
                                         serviceToEdit={dialog.service}
-                                        showHeading={false}
                                         onSavingChange={setSaving}
                                         onServiceCreated={handleServiceCreated}
                                         onServiceUpdated={handleServiceUpdated}
@@ -443,9 +235,8 @@ function ProviderDetail({ id }) {
 
                         {isOwner && dialog?.type === "photo" && (
                             <ProviderPhotoDialog
-                                key={`${dialog.kind}-${dialog.service?.id || id}`}
+                                key={dialog.service?.id || dialog.kind}
                                 provider={provider}
-                                service={dialog.service}
                                 kind={dialog.kind}
                                 open
                                 onClose={closeDialog}

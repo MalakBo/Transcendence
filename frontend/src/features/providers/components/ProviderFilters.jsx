@@ -1,4 +1,4 @@
-export default function ProviderFilter({ location, category, minPrice, maxPrice, onLocationChange, onCategoryChange, onMinPriceChange, onMaxPriceChange })
+export default function ProviderFilter({ categories,location, category, minPrice, maxPrice, onLocationChange, onCategoryChange, onMinPriceChange, onMaxPriceChange })
 {
     const inputClassName =
         "block w-full rounded-lg border border-[#E0D4D8] " +
@@ -17,8 +17,19 @@ export default function ProviderFilter({ location, category, minPrice, maxPrice,
             </div>
             <div className="flex flex-col gap-2">
                 <label htmlFor="category" className={labelClassName}>Category</label>
-                <input id="category" className={inputClassName} placeholder="e.g. Photography" value={category}
-                onChange={(e) => onCategoryChange(e.target.value)} />
+                <select
+                    id="category"
+                    className={inputClassName}
+                    value={category}
+                    onChange={(e) => onCategoryChange(e.target.value)}>
+                    <option value="">All categories</option>
+
+                    {categories.map((item) => (
+                        <option key={item.id} value={item.name}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
             </div>
             <div className="flex flex-col gap-2">
                 <label htmlFor="min-price" className={labelClassName}>Minimum price</label>

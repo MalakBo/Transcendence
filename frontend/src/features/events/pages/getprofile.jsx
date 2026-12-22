@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { uploadAvatar, uploadCover } from "../services/avatarService.js";
+import { uploadAvatar, uploadCover, deleteAvatar, deleteCover } from "../services/avatarService.js";
 import { getProfile } from "../services/eventService.js";
 import { MyEvents } from "../components/MyEvents";
 import { EditProfile } from "../components/editProfile.jsx";
 import { Button } from "@/components/ui/button";
-import { Pencil, Plus, Camera, ImagePlus } from "lucide-react";
+import { Pencil, Plus, Camera, ImagePlus, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { SendRequestButton } from "../../friends/components/SendRequestButton";
 import { RemoveFriendButton } from "../../friends/components/RemoveFriendButton";
@@ -97,7 +97,6 @@ export function OrganizerProfile({ isOwner = true }) {
         setImageLoading(true);
         try {
             const result = await uploadCover(file);
-
             setProfile(previous => ({
                 ...previous,
                 coverImageUrl: result.coverImageUrl
@@ -109,26 +108,69 @@ export function OrganizerProfile({ isOwner = true }) {
             event.target.value = "";
         }
     }
-    return (
+
+    async function handleAvatarDelete() {
+        setImageLoading(true);
+        try {
+            await deleteAvatar();
+            setProfile(previous => ({
+                ...previous,
+                avatarUrl: null
+            }));
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            setImageLoading(false);
+        }
+    }
+
+    async function handleCoverDelete() {
+        setImageLoading(true);
+        try {
+            await deleteCover();
+            setProfile(previous => ({
+                ...previous,
+                coverImageUrl: null
+            }));
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            setImageLoading(false);
+        }
+    }
+
+   return (
         <div className="min-h-screen w-full bg-background text-foreground">
             <main className="provider-page !block min-h-screen bg-background w-full px-4 py-6 sm:px-8 sm:py-8">
                 <div className="mx-auto max-w-6xl">
-                    {/*this is tte header profile */}
                     <section>
                         <div className="relative h-48 overflow-hidden rounded-2xl border border-border bg-surface sm:h-64 lg:h-72">
                             {profileInfo.coverImageUrl ? (
                                 <img
                                     src={profileInfo.coverImageUrl}
                                     alt="Organizer cover"
-                                    className="h-full w-full object-cover"/> )
+                                    className="h-full w-full object-cover" /> )
                                     : ( <div className="flex h-full flex-col items-center justify-center gap-3 text-[#82777b]">
                                     <ImagePlus className="size-9 stroke-[1.25]" />
                                     <span className="text-sm">
                                         No cover photo
                                     </span>
                                 </div> )}
-                            {isOwner && (
-                                <>
+
+                            {isOwner && profileInfo.coverImageUrl && (
+                                <Button
+                                    type="button"
+                                    size="icon"
+                                    variant="destructive"
+                                    aria-label="Delete cover image"
+                                    onClick={handleCoverDelete}
+                                    disabled={imageLoading}
+                                    className="absolute right-4 top-4 rounded-full shadow-sm" >
+                                    <X className="size-4" />
+                                </Button>
+                            )}
+
+                            {isOwner && ( <>
                                     <input
                                         ref={coverInputRef}
                                         type="file"
@@ -140,25 +182,41 @@ export function OrganizerProfile({ isOwner = true }) {
                                         variant="outline"
                                         onClick={() => coverInputRef.current?.click()}
                                         disabled={imageLoading}
-                                        className="absolute bottom-4 right-4 border-white/70 bg-white/95 text-primary shadow-sm hover:bg-white">
+                                        className="absolute bottom-4 right-4 border-white/70 bg-white/95 text-primary shadow-sm hover:bg-white" >
                                         <Camera className="size-4" />
                                         Edit cover
                                     </Button>
-                                </> )}
+                                </>
+                            )}
                         </div>
+
                         <div className="flex flex-wrap items-end gap-x-5 gap-y-4 border-b border-border px-3 pb-6 sm:px-5">
-                            {/*for avatar */}
                             <div className="relative -mt-10 shrink-0 sm:-mt-12">
                                 <div className="flex size-24 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-primary shadow-sm sm:size-32">
                                     {profileInfo.avatarUrl ? (
                                         <img
                                             src={profileInfo.avatarUrl}
                                             alt={profileInfo.name || "Organizer"}
-                                            className="h-full w-full object-cover"/> )
+                                            className="h-full w-full object-cover" /> )
                                             : ( <span className="text-3xl font-semibold text-primary-foreground sm:text-4xl">
                                             {profileInfo.name?.slice(0, 2).toUpperCase() || "OR"}
-                                        </span> )}
+                                        </span>
+                                    )}
                                 </div>
+
+                                {isOwner && profileInfo.avatarUrl && (
+                                    <Button
+                                        type="button"
+                                        size="icon"
+                                        variant="destructive"
+                                        aria-label="Delete profile picture"
+                                        onClick={handleAvatarDelete}
+                                        disabled={imageLoading}
+                                        className="absolute -right-2 -top-2 z-10 rounded-full shadow-sm" >
+                                        <X className="size-4" />
+                                    </Button>
+                                )}
+
                                 {isOwner && ( <>
                                         <input
                                             ref={avatarInputRef}
@@ -173,42 +231,45 @@ export function OrganizerProfile({ isOwner = true }) {
                                             aria-label="Edit profile picture"
                                             onClick={() => avatarInputRef.current?.click()}
                                             disabled={imageLoading}
-                                            className="absolute -bottom-1 -right-1 rounded-full border-border bg-white text-primary shadow-sm hover:bg-surface-hover">
+                                            className="absolute -bottom-1 -right-1 rounded-full border-border bg-white text-primary shadow-sm hover:bg-surface-hover" >
                                             <Camera className="size-4" />
                                         </Button>
                                     </>
                                 )}
                             </div>
-                            {/*the name of organizer*/}
+
                             <div className="min-w-0 flex-1 pb-1 pt-3">
                                 <h1 className="provider-display break-words">
                                     {profileInfo.name || "Organizer"}
                                 </h1>
                             </div>
-                            {/*the button actions*/}
+
                             <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:pb-1">
                                 {isOwner && (
                                     <Button
                                         type="button"
                                         variant="outline"
                                         onClick={() => setEditOpen(true)}
-                                        className="border-border bg-surface text-foreground hover:bg-surface-hover">
+                                        className="border-border bg-surface text-foreground hover:bg-surface-hover" >
                                         <Pencil className="size-4" />
                                         Edit profile
-                                    </Button> )}
+                                    </Button>
+                                )}
+
                                 {canAddFriend && friendship !== undefined && (
                                     <div className="flex flex-wrap gap-2">
                                         {friendship?.status === "ACCEPTED" ? (
                                             <RemoveFriendButton
                                                 userId={id}
                                                 name={profileInfo.name || "this organizer"}
-                                                onRemoved={() => setFriendship(null)}/> )
-                                                : ( <SendRequestButton receiverId={id} /> )}
+                                                onRemoved={() => setFriendship(null)} /> )
+                                                : ( <SendRequestButton receiverId={id} />
+                                        )}
                                     </div> )}
                             </div>
                         </div>
                     </section>
-                    {/*about section*/}
+
                     <section className="border-t border-[#e6e0e2] pt-6">
                         <h2 className="provider-display !text-2xl sm:!text-3xl">
                             About me
@@ -218,7 +279,7 @@ export function OrganizerProfile({ isOwner = true }) {
                                 "Tell others a little about yourself and the events you organize."}
                         </p>
                     </section>
-                    {/*list my event*/}
+
                     <section className="border-b border-border px-3 py-8 sm:px-5">
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div>
@@ -229,23 +290,25 @@ export function OrganizerProfile({ isOwner = true }) {
                                     Manage your events and track their progress.
                                 </p>
                             </div>
+
                             {isOwner && (
                                 <Button
                                     type="button"
                                     onClick={() => navigate("/create-event")}
-                                    className="bg-primary text-primary-foreground hover:bg-primary-hover">
+                                    className="bg-primary text-primary-foreground hover:bg-primary-hover" >
                                     <Plus className="size-4" />
                                     Create Event
                                 </Button> )}
                         </div>
+
                         <div className="mt-6">
                             <MyEvents
                                 compact={true}
                                 organizerId={isOwner ? undefined : id}
-                                isOwner={isOwner}/>
+                                isOwner={isOwner} />
                         </div>
                     </section>
-                    {/*edit profile popup*/}
+
                     {isOwner && (
                         <EditProfile
                             open={editOpen}

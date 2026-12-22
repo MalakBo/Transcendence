@@ -68,8 +68,5 @@ db-reset:
 
 db-init: db-emit db-migrate
 
-test:
-	./backend/tests/test-friendship.sh
-
 db-shell:
 	docker compose exec database sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_NAME"'

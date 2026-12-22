@@ -20,7 +20,7 @@ import NotificationBell from "../../features/notifications/components/Notificati
 // Pages that change depending on the user's role
 const roleLinks = {
   PROVIDER: {
-    home: "/provider/home",
+    home: "/events",
     main: { label: "Events", href: "/events", icon: CalendarDays },
     profile: "/providers/me",
   },
@@ -40,15 +40,22 @@ function useNavLinks() {
     return { home: "/", links: [], profileLink: null };
   }
 
+  const links = [];
+
+  if (role.home !== role.main.href) {
+    links.push({ label: "Home", href: role.home, icon: Home });
+  }
+
+  links.push(
+    role.main,
+    { label: "Friends", href: "/friends", icon: Users },
+    { label: "Requests", href: "/bookings", icon: Inbox },
+    { label: "Chat", href: "/chat", icon: MessageSquare }
+  );
+
   return {
     home: role.home,
-    links: [
-      { label: "Home", href: role.home, icon: Home },
-      role.main,
-      { label: "Friends", href: "/friends", icon: Users },
-      { label: "Requests", href: "/bookings", icon: Inbox },
-      { label: "Chat", href: "/chat", icon: MessageSquare },
-    ],
+    links,
     profileLink: { label: "Profile", href: role.profile, icon: User },
   };
 }

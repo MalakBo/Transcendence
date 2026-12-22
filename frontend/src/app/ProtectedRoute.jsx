@@ -6,7 +6,7 @@ function navigateByRole(role) {
         return "/admin/users";
 
     if (role === "PROVIDER")
-        return "/provider/home";
+        return "/events";
 
     if (role === "ORGANIZER")
         return "/organizer/home";

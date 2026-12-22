@@ -10,7 +10,6 @@ export default function PresenceDot({ userId }) {
         online ? "bg-green-500" : "bg-gray-400"
       }`}
       title={online ? "Online" : "Offline"}
-      aria-label={online ? "Online" : "Offline"}
     />
   );
 }

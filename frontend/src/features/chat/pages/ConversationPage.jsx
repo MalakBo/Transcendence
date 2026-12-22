@@ -28,7 +28,6 @@ export default function ConversationPage() {
       const data = await getMessages(conversationId);
       if (cancelled) return;
 
-      // keep live messages that arrived while the request was running
       setMessages((prev) => {
         const ids = new Set(data.map((m) => m.id));
         return [...data, ...prev.filter((m) => !ids.has(m.id))];

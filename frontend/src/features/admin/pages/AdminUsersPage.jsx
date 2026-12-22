@@ -17,7 +17,6 @@ import {
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-
 export default function AdminUsersPage() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);

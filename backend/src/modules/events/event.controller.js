@@ -90,10 +90,10 @@ export const deleteEvent = async (req, res) => {
         const deletedEvent = await deletedEeventSErvice(req.user.id, req.params.id);
         res.status(204).json(deletedEvent);
     }
-    catch(error)
-    {
-        res.status(404).json({
-            message : error.message
+    catch(error) {
+        const status = error.status || 500;
+        return res.status(status).json({
+            message: error.status ? error.message : "Failed to delete event."
         });
     }
 }

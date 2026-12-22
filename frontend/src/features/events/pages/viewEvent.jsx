@@ -13,6 +13,7 @@ export function ViewEvent() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [editOpen, setEditOpen] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
     useEffect(() => {
         async function loadEvent() {
             try {
@@ -34,12 +35,13 @@ export function ViewEvent() {
     async function handleDelete() {
         if (!isOwner)
             return;
+        setDeleteError("");
         try {
             await deleteEvent(id);
             navigate("/organizer/me");
         }
         catch (error) {
-            setError(error.message);
+            setDeleteError(error.message);
         }
     }
     function handleUpdated(updatedEvent) {
@@ -101,7 +103,11 @@ export function ViewEvent() {
                         </div>
                     )}
                 </div>
-
+                {deleteError && (
+                    <p role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {deleteError}
+                    </p>
+                )}
                 <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
                     <div>
                         {eventImage ? (

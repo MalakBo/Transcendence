@@ -81,12 +81,22 @@ export const updatedEventService = async (userId, eventId, data) => {
 
 export const deletedEeventSErvice = async (userId, eventId) => {
     const event = db.orm.public.Event;
-    const existing = await event.where({organizerId: userId, id: eventId}).first();
-    const deletedEvent = await event.where({organizerId: userId, id : eventId}).delete();
-    if (existing) {
-        await notifyFriends(userId, "DELETED", "EVENT", eventId, `Event deleted: ${existing.title}`);
+    const existing = await event.where({ organizerId: userId, id: eventId }).first();
+    if (!existing) {
+        const error = new Error("Event not found.");
+        error.status = 404;
+        throw error;
     }
-    return (deletedEvent);
+    const existingBooking = await db.orm.public.Booking
+        .where({ eventId }) .select("id") .first();
+    if (existingBooking) {
+        const error = new Error("This event cannot be deleted because it has booking history.");
+        error.status = 409;
+        throw error;
+    }
+    const deletedEvent = await event.where({ organizerId: userId, id: eventId }).delete();
+    await notifyFriends(userId, "DELETED", "EVENT", eventId, `Event deleted: ${existing.title}`);
+    return deletedEvent;
 }
 
 export const updateEventImageService = async (userId, eventId, imageUrl) => {

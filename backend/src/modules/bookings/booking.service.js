@@ -337,7 +337,7 @@ export const getAvailableServices = async (userId) => {
         .where({
             providerId: provider.id,
         })
-        .select("id", "name", "description", "price")
+        .select("id", "name", "description", "price", "isActive")
         .all();
     return services;
 };

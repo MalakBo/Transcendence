@@ -1,6 +1,3 @@
-function isNonemptyString(value) {
-    return (typeof value === "string" && value.trim().length > 0);
-}
 const allowedServices = [
     "Photography",
     "Videography",
@@ -15,104 +12,126 @@ const allowedServices = [
     "Entertainment",
     "Other"
 ];
+const allowedEventTypes = ["Wedding", "Birthday", "Conference", "Party", "Other"];
+
+const MAX_NAME = 100;
+const MAX_LOCATION = 150;
+const MAX_DESCRIPTION = 2000;
+const MAX_BUDGET = 1000000000;
+const MAX_GUESTS = 100000;
+
+function checkText(value, label, max) {
+    if (typeof value !== "string" || !value.trim())
+        throw new Error(`${label} is required.`);
+    if (value.length > max)
+        throw new Error(`${label} must be at most ${max} characters.`);
+    if (value.includes("\0"))
+        throw new Error(`${label} contains invalid characters.`);
+}
+
+function checkOptionalText(value, label, max) {
+    if (value === undefined || value === null || value === "")
+        return;
+    if (typeof value !== "string")
+        throw new Error(`${label} must be text.`);
+    checkText(value, label, max);
+}
+
+function toNumber(value) {
+    if (typeof value === "number")
+        return value;
+    if (typeof value === "string" && value.trim())
+        return Number(value);
+    return NaN;
+}
+
+function parseBudget(value) {
+    const budget = toNumber(value);
+    if (!Number.isFinite(budget) || budget < 0 || budget > MAX_BUDGET)
+        throw new Error(`Budget must be a number between 0 and ${MAX_BUDGET}.`);
+    return budget;
+}
+
+function parseGuestCount(value) {
+    const guestCount = toNumber(value);
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > MAX_GUESTS)
+        throw new Error(`Guest count must be a whole number between 1 and ${MAX_GUESTS}.`);
+    return guestCount;
+}
+
+function checkEventDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+        throw new Error("Event date must use the format YYYY-MM-DD.");
+    const date = new Date(`${value}T00:00:00Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value)
+        throw new Error("Event date is not a valid date.");
+    if (value < new Date().toISOString().slice(0, 10))
+        throw new Error("Event date cannot be in the past.");
+}
+
+function checkEventType(value) {
+    if (!allowedEventTypes.includes(value))
+        throw new Error("Invalid event type.");
+}
+
+function checkServices(value) {
+    if (!Array.isArray(value) || value.length > allowedServices.length ||
+        !value.every(service => allowedServices.includes(service)))
+        throw new Error("Invalid event services.");
+}
 
 export default function checkEvent(req, res, next) {
-    try
-    {
-        const { eventDate } = req.body;
-        const date = new Date(eventDate).getTime();
-        if (typeof eventDate !== "string" || !eventDate.trim() ||
-            Number.isNaN(date) || date < Date.now())
-            throw new Error("Event date must be in the future.");
-        if (!isNonemptyString(req.body.title) || !isNonemptyString(req.body.eventType) || !isNonemptyString(req.body.location))
-            throw new Error("invalide title.");
-        if (req.body.budget === undefined || req.body.budget === null || req.body.budget === "")
-            throw new Error("Budget is required.");
-        if (req.body.budget < 0)
-            throw new Error("the budget must be positif.");
-        if (req.body.guestCount <= 0)
-            throw new Error("the number of guest must be more than 0.");
-        if (!Array.isArray(req.body.services) ||
-            !req.body.services.every(service => allowedServices.includes(service))) {
-            throw new Error("Invalid event services.");
-        }
-        next();
-    } catch(error)
-    {
-        return res.status(400).json({
-            message : error.message
-        });
-    }
-}
-
-function isValidAvatarUrl(value) {
-    if (!isNonemptyString(value)) return false;
     try {
-        const url = new URL(value);
-        return url.protocol === "https:";
-    } catch {
-        return false;
-    }
-}
-
-export function checkData(req, res, next) {
-    try
-    {
-        if (req.body.name !== undefined) {
-            if (!isNonemptyString(req.body.name))
-                throw new Error("invalide name");
-        }
-        if (req.body.location !== undefined) {
-            if (!isNonemptyString(req.body.location))
-                throw new Error("Invalid location");
-        }
-
-        if (req.body.description !== undefined) {
-            if (!isNonemptyString(req.body.description))
-                throw new Error("Invalid description");
-        }
-        if (req.body.avatarUrl !== undefined) {
-            if (!isNonemptyString(req.body.avatarUrl) || !isValidAvatarUrl(req.body.avatarUrl))
-                    throw new Error("invalide avatar");
-        }
+        const body = req.body ?? {};
+        checkText(body.title, "Title", MAX_NAME);
+        checkEventType(body.eventType);
+        checkText(body.location, "Location", MAX_LOCATION);
+        checkOptionalText(body.description, "Description", MAX_DESCRIPTION);
+        checkEventDate(body.eventDate);
+        checkServices(body.services);
+        body.budget = parseBudget(body.budget);
+        body.guestCount = parseGuestCount(body.guestCount);
         next();
-    } catch (error)
-    {
-        return res.status(400).json({
-            message : error.message
-        });
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
     }
-
 }
 
 export function checkUpdateEvent(req, res, next) {
     try {
-        const { title, eventType, location, eventDate, budget, guestCount } = req.body;
-        if (title !== undefined && !isNonemptyString(title))
-            throw new Error("Invalid title.");
-        if (eventType !== undefined && !isNonemptyString(eventType))
-            throw new Error("Invalid event type.");
-        if (location !== undefined && !isNonemptyString(location))
-            throw new Error("Invalid location.");
-        if (eventDate !== undefined) {
-            const date = new Date(eventDate).getTime();
-            if (typeof eventDate !== "string" || !eventDate.trim() || Number.isNaN(date) || date <= new Date().setHours(0, 0, 0, 0))
-                throw new Error("Event date must be in the future.");
-        }
-        if (budget !== undefined && (budget === "" || !Number.isFinite(Number(budget)) || Number(budget) < 0))
-            throw new Error("The budget must be positive.");
-        if (guestCount !== undefined && (!Number.isInteger(Number(guestCount)) || Number(guestCount) <= 0))
-            throw new Error("The number of guests must be more than 0.");
-        if (req.body.services !== undefined) {
-            if (!Array.isArray(req.body.services) ||
-                !req.body.services.every(service => allowedServices.includes(service))) {
-                throw new Error("Invalid event services.");
-            }
-        }
+        const body = req.body ?? {};
+        if (body.title !== undefined)
+            checkText(body.title, "Title", MAX_NAME);
+        if (body.eventType !== undefined)
+            checkEventType(body.eventType);
+        if (body.location !== undefined)
+            checkText(body.location, "Location", MAX_LOCATION);
+        checkOptionalText(body.description, "Description", MAX_DESCRIPTION);
+        if (body.eventDate !== undefined)
+            checkEventDate(body.eventDate);
+        if (body.services !== undefined)
+            checkServices(body.services);
+        if (body.budget !== undefined)
+            body.budget = parseBudget(body.budget);
+        if (body.guestCount !== undefined)
+            body.guestCount = parseGuestCount(body.guestCount);
         next();
-    } catch(error) {
-        return res.status(400).json({
-            message: error.message
-        });
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
+    }
+}
+
+export function checkData(req, res, next) {
+    try {
+        const body = req.body ?? {};
+        if (body.name !== undefined)
+            checkText(body.name, "Name", MAX_NAME);
+        if (body.location !== undefined)
+            checkText(body.location, "Location", MAX_LOCATION);
+        if (body.description !== undefined)
+            checkText(body.description, "Description", MAX_DESCRIPTION);
+        next();
+    } catch (error) {
+        return res.status(400).json({ message: error.message });
     }
 }

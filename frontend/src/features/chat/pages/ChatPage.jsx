@@ -33,57 +33,50 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const loadConversations = async () => {
-      try {
-        const data = await getConversations();
-        setConversations(data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadConversations();
-  }, []);
+const loadConversations = async () => {
+  try {
+    setConversations(await getConversations());
+    setError(null);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
-  useEffect(() => {
+useEffect(() => {
+  loadConversations();
+  socket.on("connect", loadConversations);
+  return () => socket.off("connect", loadConversations);
+}, []);
+
+useEffect(() => {
   const handleNewMessage = (message) => {
-    setConversations((prev) => {
-      const updated = prev.map((conversation) => {
-        if (String(conversation.id) !== String(message.conversationId)) {
-          return conversation;
-        }
+    const known = conversations.some((c) => c.id === message.conversationId);
+    if (!known) {
+      loadConversations();
+      return;
+    }
 
-        return {
-          ...conversation,
-          lastMessage: message,
-        };
-      });
-
-      return updated.sort((a, b) => {
-        const timeA = new Date(
-          a.lastMessage?.createdAt ?? 0
-        ).getTime();
-
-        const timeB = new Date(
-          b.lastMessage?.createdAt ?? 0
-        ).getTime();
-
-        return timeB - timeA;
-      });
-    });
+    setConversations((prev) =>
+      prev
+        .map((c) =>
+          c.id === message.conversationId ? { ...c, lastMessage: message } : c
+        )
+        .sort(
+          (a, b) =>
+            new Date(b.lastMessage?.createdAt ?? 0) -
+            new Date(a.lastMessage?.createdAt ?? 0)
+        )
+    );
   };
 
   socket.on("message:new", handleNewMessage);
-
-  return () => {
-    socket.off("message:new", handleNewMessage);
-  };
-}, []);
+  return () => socket.off("message:new", handleNewMessage);
+}, [conversations]);
 
   if (loading) return <p className="p-8 text-muted-foreground">Loading...</p>;
-  if (error) return <p className="p-8 text-destructive">{error}</p>;
+  if (error && conversations.length === 0) return <p className="p-8 text-destructive">{error}</p>;
   if (conversations.length === 0) {
   return (
     <div className="flex h-[calc(100dvh_-_11.7rem)] items-center justify-center p-6 sm:h-[calc(100dvh_-_9.4rem)]">
@@ -153,7 +146,7 @@ export default function ChatPage() {
         className={`${openId ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col`}
       >
         {openId ? (
-          <Outlet />
+          <Outlet key={openId} />
         ) : (
           <p className="m-auto text-muted-foreground">Select a conversation</p>
         )}

@@ -17,65 +17,54 @@ export default function ConversationPage() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
+  let cancelled = false;
 
-    setLoading(true);
-    setError(null);
-    setMessages([]);
+  setLoading(true);
+  setError(null);
+  setMessages([]);
 
-    const loadMessages = async () => {
-      try {
-        const data = await getMessages(conversationId);
+  const loadMessages = async () => {
+    try {
+      const data = await getMessages(conversationId);
+      if (cancelled) return;
 
-        if (!cancelled)
-          setMessages(data);
-      } catch (err) {
-        if (!cancelled) 
-          setError(err.message);
-      } finally {
-        if (!cancelled) 
-          setLoading(false);
-      }
-    };
-
-    loadMessages();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [conversationId]);
-
-  useEffect(() => {
-    const joinConversation = () => {
-      socket.emit("conversation:join", conversationId);
-    };
-
-    const handleNewMessage = (message) => {
-      if (String(message.conversationId) !== String(conversationId)) {
-        return;
-      }
-
+      // keep live messages that arrived while the request was running
       setMessages((prev) => {
-        if (prev.some((m) => m.id === message.id)) {
-          return prev;
-        }
-
-        return [...prev, message];
+        const ids = new Set(data.map((m) => m.id));
+        return [...data, ...prev.filter((m) => !ids.has(m.id))];
       });
-    };
-
-    socket.on("connect", joinConversation);
-    socket.on("message:new", handleNewMessage);
-
-    if (socket.connected) {
-      joinConversation();
+      setError(null);
+    } catch (err) {
+      if (!cancelled) setError(err.message);
+    } finally {
+      if (!cancelled) setLoading(false);
     }
+  };
 
-    return () => {
-      socket.off("connect", joinConversation);
-      socket.off("message:new", handleNewMessage);
-    };
-  }, [conversationId]);
+  const handleConnect = () => {
+    socket.emit("conversation:join", conversationId);
+    loadMessages();
+  };
+
+  const handleNewMessage = (message) => {
+    if (String(message.conversationId) !== String(conversationId)) return;
+    setMessages((prev) =>
+      prev.some((m) => m.id === message.id) ? prev : [...prev, message]
+    );
+  };
+
+  socket.on("connect", handleConnect);
+  socket.on("message:new", handleNewMessage);
+
+  if (socket.connected) socket.emit("conversation:join", conversationId);
+  loadMessages();
+
+  return () => {
+    cancelled = true;
+    socket.off("connect", handleConnect);
+    socket.off("message:new", handleNewMessage);
+  };
+}, [conversationId]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
@@ -104,7 +93,7 @@ export default function ConversationPage() {
   };
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
+  if (error && messages.length === 0) return <p>{error}</p>;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">

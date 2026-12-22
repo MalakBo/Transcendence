@@ -13,7 +13,7 @@ export function useNotifications()
     useEffect(() =>{
         const fetchNotifications = async() => {
             try {
-                const data = await apiRequest('/api/notifications');
+                apiRequest('/api/notifications?limit=100');
                 data.forEach((n) => receivedIds.current.add(n.id));
                 setNotifications(data);
             } catch(err){

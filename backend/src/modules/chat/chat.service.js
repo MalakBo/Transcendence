@@ -33,18 +33,15 @@ export async function getForMember(conversationId, userId)
   return conversation;
 }
 
-export async function listMessages(conversationId, userId, limit = 50)
+export async function listMessages(conversationId, userId)
 {
   if (!(await getForMember(conversationId, userId))) {
     throw new Error("forbidden");
   }
 
-  const rows = await Messages.where({ conversationId })
-    .orderBy((m) => m.createdAt.desc())
-    .limit(limit)
+  return Messages.where({ conversationId })
+    .orderBy((m) => m.createdAt.asc())
     .all();
-
-  return rows.reverse();
 }
 
 export async function saveMessage(conversationId, userId, content)

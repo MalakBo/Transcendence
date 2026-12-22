@@ -11,7 +11,7 @@ export default function LegalPageLayout({
     return (
         <div className="min-h-screen bg-[#faf6f1] text-foreground">
 
-            {/* Header */}
+            {/*header*/}
             <header className="border-b border-[#e5ddd5] bg-white">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
 
@@ -33,7 +33,7 @@ export default function LegalPageLayout({
                 </div>
             </header>
 
-            {/* Page content */}
+            {/*page content*/}
             <section className="mx-auto max-w-6xl px-6 py-12">
 
                 <div className="mb-10">
@@ -53,7 +53,7 @@ export default function LegalPageLayout({
 
                 <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
 
-                    {/* Table of contents */}
+                    {/*table of contents*/}
                     <aside className="h-fit rounded-xl border bg-white p-5 lg:sticky lg:top-6">
                         <h2 className="mb-4 text-lg font-semibold">
                             Contents
@@ -75,7 +75,7 @@ export default function LegalPageLayout({
                         </nav>
                     </aside>
 
-                    {/* Legal sections */}
+                    {/*legal sections*/}
                     <article className="rounded-xl border bg-white p-6 sm:p-10">
                         {sections.map((section, index) => (
                             <section
@@ -101,7 +101,7 @@ export default function LegalPageLayout({
                 </div>
             </section>
 
-            {/* Legal page footer */}
+            {/*legal page footer*/}
             <footer className="border-t bg-white px-6 py-6">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
 

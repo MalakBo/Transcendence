@@ -4,6 +4,23 @@ import { getForMember, saveMessage } from "./chat.service.js";
 import { findUserById } from "../auth/auth.service.js";
 import { areFriends } from "../friendship/friendship.service.js";
 
+const messageWindows = new Map();
+
+function tooManyMessages(userId)
+{
+  const now = Date.now();
+  const current = messageWindows.get(userId);
+
+  if (!current || now - current.start > 10000)
+  {
+    messageWindows.set(userId, { start: now, count: 1 });
+    return false;
+  }
+  current.count++;
+  return current.count > 10;
+}
+
+
 export function registerChat(io) {
   io.use(async (socket, next) => {
     try {
@@ -32,6 +49,9 @@ export function registerChat(io) {
   });
 
   io.on("connection", (socket) => {
+      socket.join(`user:${socket.userId}`);
+      const expiryTimer = setTimeout(() => socket.disconnect(true), socket.tokenExp - Date.now());
+      socket.on("disconnect", () => clearTimeout(expiryTimer));
       socket.on("conversation:join", async (conversationId) => {
           try
           {
@@ -50,11 +70,10 @@ export function registerChat(io) {
           }
   });
 
-  socket.on("message:send", async ({ conversationId, content } = {}, ack) => {
-      const reply = typeof ack === "function" ? ack : () => {};
-        
-      try
-      {
+  socket.on("message:send", async (payload, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    try {
+        const { conversationId, content } = payload ?? {};
         if (Date.now() >= socket.tokenExp)
         {
           reply({ ok: false, error: "expired" });
@@ -62,10 +81,20 @@ export function registerChat(io) {
           return;
         }
       
+        if (typeof conversationId !== "string" || typeof content !== "string" || content.length > 2000)
+        {
+          reply({ ok: false, error: "invalid message" });
+          return;
+        }
+        if (tooManyMessages(socket.userId))
+        {
+          reply({ ok: false, error: "Too many messages, slow down" });
+          return;
+        }
         const conversation = await getForMember(conversationId, socket.userId);
         if (!conversation)
         {
-          reply({ ok: false, error: "forbidden" });
+          reply({ok: false, error: "forbidden" });
           return;
         }
       

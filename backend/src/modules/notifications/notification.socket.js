@@ -19,3 +19,8 @@ export function emitNotification(notification)
         .to(`user:${notification.recipientId}`)
         .emit("notification:new", notification);
 }
+
+export function disconnectUser(userId)
+{
+    ioInstance?.in(`user:${userId}`).disconnectSockets(true);
+}

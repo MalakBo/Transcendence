@@ -146,6 +146,7 @@ export async function removeFriend(req, res)
             return sendError(res, 409, "Only accepted friendships can be removed");
 
         await friendshipService.removeFriend(friendship.id);
+        announceFriendshipAccepted(friendship.senderId, friendship.receiverId);
         return sendSuccess(res, 200, { message: "Friend removed successfully" });
     }
     catch (error)

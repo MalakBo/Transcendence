@@ -1,7 +1,7 @@
 import { db } from "../../prisma/db.ts";
 import { findUserByEmail } from "../auth/auth.service.js";
 import { normalizeEmail, hashPassword } from "../auth/auth.utils.js";
-
+import { disconnectUser } from "../notifications/notification.socket.js";
 
 const Users = db.orm.public.User;
 
@@ -264,7 +264,8 @@ export const updateUser = async (id, data) => {
         await Users
             .where({ id })
             .update(updates);
-
+        if (updates.isActive === false)
+            disconnectUser(id);
         return await getUserById(id);
     }catch(error)
     {
@@ -294,6 +295,6 @@ export const deleteUser = async (id, adminId) => {
     }
 
     await Users.where({ id }).delete();
-
+    disconnectUser(id);
     return { id };
 };

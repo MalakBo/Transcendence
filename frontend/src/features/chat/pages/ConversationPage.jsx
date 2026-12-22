@@ -121,6 +121,7 @@ export default function ConversationPage() {
         className="mt-4 flex shrink-0 gap-2 border-t pt-4"
       >
         <input
+          maxLength={2000}
           type="text"
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}

@@ -62,8 +62,14 @@ export async function relationshipExists(senderId, receiverId)
 
 export async function areFriends(userA, userB)
 {
-    const friendship = await findRelationshipBetween(userA, userB);
-    return friendship?.status === "ACCEPTED";
+    const friendship = await db.orm.public.Friendship
+        .where({ status: "ACCEPTED" })
+        .where((f) => or(
+            and(f.senderId.eq(userA), f.receiverId.eq(userB)),
+            and(f.senderId.eq(userB), f.receiverId.eq(userA))
+        ))
+        .first();
+    return friendship != null;
 }
 
 export async function getUserFriends(userId)

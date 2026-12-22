@@ -28,10 +28,6 @@
       "model": "Notification",
       "namespace": "public"
     },
-    "ProviderPortfolioPhoto": {
-      "model": "ProviderPortfolioPhoto",
-      "namespace": "public"
-    },
     "ProviderProfile": {
       "model": "ProviderProfile",
       "namespace": "public"
@@ -198,59 +194,6 @@
               {
                 "name": "ADMIN",
                 "value": "ADMIN"
-              }
-            ]
-          },
-          "ServiceCategoryType": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "PHOTOGRAPHY",
-                "value": "Photography"
-              },
-              {
-                "name": "VIDEOGRAPHY",
-                "value": "Videography"
-              },
-              {
-                "name": "CATERING",
-                "value": "Catering"
-              },
-              {
-                "name": "DECORATION",
-                "value": "Decoration"
-              },
-              {
-                "name": "MUSIC_DJ",
-                "value": "Music & DJ"
-              },
-              {
-                "name": "VENUE",
-                "value": "Venue"
-              },
-              {
-                "name": "BEAUTY_MAKEUP",
-                "value": "Beauty & Makeup"
-              },
-              {
-                "name": "EVENT_PLANNING",
-                "value": "Event planning"
-              },
-              {
-                "name": "TRANSPORTATION",
-                "value": "Transportation"
-              },
-              {
-                "name": "CAKE_PASTRY",
-                "value": "Cake & Pastry"
-              },
-              {
-                "name": "ENTERTAINMENT",
-                "value": "Entertainment"
-              },
-              {
-                "name": "OTHER",
-                "value": "Other"
               }
             ]
           }
@@ -1002,74 +945,6 @@
               "table": "Notification"
             }
           },
-          "ProviderPortfolioPhoto": {
-            "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "imageUrl": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "providerId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "provider": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "providerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "ProviderProfile",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "imageUrl": {
-                  "column": "imageUrl"
-                },
-                "providerId": {
-                  "column": "providerId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "ProviderPortfolioPhoto"
-            }
-          },
           "ProviderProfile": {
             "fields": {
               "businessName": {
@@ -1135,13 +1010,6 @@
                   "kind": "scalar"
                 }
               },
-              "verified": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
-                  "kind": "scalar"
-                }
-              },
               "websiteUrl": {
                 "nullable": true,
                 "type": {
@@ -1151,21 +1019,6 @@
               }
             },
             "relations": {
-              "portfolioPhotos": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "providerId"
-                  ]
-                },
-                "to": {
-                  "model": "ProviderPortfolioPhoto",
-                  "namespace": "public"
-                }
-              },
               "services": {
                 "cardinality": "1:N",
                 "on": {
@@ -1227,9 +1080,6 @@
                 "userId": {
                   "column": "userId"
                 },
-                "verified": {
-                  "column": "verified"
-                },
                 "websiteUrl": {
                   "column": "websiteUrl"
                 }
@@ -1272,13 +1122,6 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "isActive": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -1390,9 +1233,6 @@
                 "imageUrl": {
                   "column": "imageUrl"
                 },
-                "isActive": {
-                  "column": "isActive"
-                },
                 "name": {
                   "column": "name"
                 },
@@ -1429,13 +1269,6 @@
                   "kind": "scalar"
                 }
               },
-              "iconUrl": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1448,12 +1281,6 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "ServiceCategoryType",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
               "updatedAt": {
@@ -1488,9 +1315,6 @@
                 },
                 "description": {
                   "column": "description"
-                },
-                "iconUrl": {
-                  "column": "iconUrl"
                 },
                 "id": {
                   "column": "id"
@@ -1572,14 +1396,7 @@
                 }
               },
               "password": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "phone": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1730,9 +1547,6 @@
                 },
                 "password": {
                   "column": "password"
-                },
-                "phone": {
-                  "column": "phone"
                 },
                 "role": {
                   "column": "role"
@@ -2462,69 +2276,6 @@
               },
               "uniques": []
             },
-            "ProviderPortfolioPhoto": {
-              "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "imageUrl": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                },
-                "providerId": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "providerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProviderPortfolioPhoto"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProviderProfile"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "providerId"
-                  ],
-                  "name": "ProviderPortfolioPhoto_providerId_idx_d1904c54",
-                  "prefix": "ProviderPortfolioPhoto_providerId_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "ProviderProfile": {
               "columns": {
                 "businessName": {
@@ -2574,15 +2325,6 @@
                 "userId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
-                },
-                "verified": {
-                  "codecId": "pg/bool@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nativeType": "bool",
                   "nullable": false
                 },
                 "websiteUrl": {
@@ -2661,15 +2403,6 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
-                },
-                "isActive": {
-                  "codecId": "pg/bool@1",
-                  "default": {
-                    "kind": "literal",
-                    "value": true
-                  },
-                  "nativeType": "bool",
-                  "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
@@ -2764,13 +2497,6 @@
               "uniques": []
             },
             "ServiceCategory": {
-              "checks": [
-                {
-                  "expression": "\"name\" IN ('Photography', 'Videography', 'Catering', 'Decoration', 'Music & DJ', 'Venue', 'Beauty & Makeup', 'Event planning', 'Transportation', 'Cake & Pastry', 'Entertainment', 'Other')",
-                  "name": "ServiceCategory_name_check_a7c52071",
-                  "prefix": "ServiceCategory_name_check"
-                }
-              ],
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -2786,11 +2512,6 @@
                   "nativeType": "text",
                   "nullable": true
                 },
-                "iconUrl": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -2799,13 +2520,7 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "ServiceCategoryType",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
+                  "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -2893,12 +2608,7 @@
                 "password": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": true
-                },
-                "phone": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
+                  "nullable": false
                 },
                 "role": {
                   "codecId": "pg/text@1",
@@ -3000,23 +2710,6 @@
                 "PROVIDER",
                 "ADMIN"
               ]
-            },
-            "ServiceCategoryType": {
-              "kind": "valueSet",
-              "values": [
-                "Photography",
-                "Videography",
-                "Catering",
-                "Decoration",
-                "Music & DJ",
-                "Venue",
-                "Beauty & Makeup",
-                "Event planning",
-                "Transportation",
-                "Cake & Pastry",
-                "Entertainment",
-                "Other"
-              ]
             }
           }
         },
@@ -3024,10 +2717,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d729690486f2dd5bf41ebbc99c18edc17d5af55bd2d9fb5b145bbcf3a262a06a"
+    "storageHash": "9046d6ceeb430304b36dc2e5ad9052568ab4a576a25ac848c09341dd1ffb919a"
   },
   "execution": {
-    "executionHash": "88ec04383c6f82e33eb16b33fc4a0cc4d3f2f747a4856471ff79e7b76156964a",
+    "executionHash": "213e8312673b14ef1407db7417d570bfed15b7664bfe0d3ea8fd5547ff7156a9",
     "mutations": {
       "defaults": [
         {
@@ -3152,17 +2845,6 @@
           },
           "ref": {
             "entry": "Notification",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ProviderPortfolioPhoto",
             "field": "id",
             "namespace": "public"
           }

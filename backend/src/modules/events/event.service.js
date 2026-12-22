@@ -72,9 +72,7 @@ export const updatedEventService = async (userId, eventId, data) => {
             new Date(data.eventDate).toISOString()
         );
     }
-    data.images = data.images?.length > 0
-        ? data.images
-        : (existingEvent.images || []);
+    data.images = data.images?.length > 0 ? data.images : (existingEvent.images || []);
     await event.where({
         id: eventId,
         organizerId: userId

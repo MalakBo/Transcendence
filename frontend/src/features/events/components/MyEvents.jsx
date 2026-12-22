@@ -30,7 +30,10 @@ export function MyEvents({organizerId}) {
         };
         loadEvents();
     }, [organizerId]);
-
+    if (loading)
+        return <p className="mt-4 text-sm text-muted-foreground">Loading events...</p>;
+    if (error)
+        return <p className="mt-4 text-sm text-destructive">{error}</p>;
     return (
         <Tabs defaultValue="all" className="mt-4">
             <TabsList className="h-auto justify-start gap-2 bg-transparent p-0">

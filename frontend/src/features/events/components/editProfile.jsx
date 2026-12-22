@@ -114,7 +114,7 @@ export function EditProfile({ open, onClose, profileInfo = {}, onSaved }) {
                                 className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"/>
                         </div>
                         {error && (
-                            <p className="text-sm text-danger" role="alert">
+                            <p className="text-sm text-danger">
                                 {error}
                             </p>
                         )}

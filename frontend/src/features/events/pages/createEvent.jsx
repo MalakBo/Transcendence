@@ -236,7 +236,6 @@ export function CreateEvent() {
                                     <img src={URL.createObjectURL(picture)} alt="" className="h-full w-full object-cover" />
                                     <button
                                         type="button"
-                                        aria-label="Remove picture"
                                         onClick={removePicture}
                                         className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-white/90 text-[#5D1C34] shadow">
                                         <X size={14} />

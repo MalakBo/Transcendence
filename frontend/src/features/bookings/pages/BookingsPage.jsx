@@ -223,11 +223,6 @@ export default function BookingsPage() {
                 <SelectItem value="REJECTED">
                   Rejected
                 </SelectItem>
-
-                <SelectItem value="CANCELLED">
-                  Cancelled
-                </SelectItem>
-
               </SelectContent>
             </Select>
 

@@ -41,7 +41,9 @@ const sections = [
         title: "Events and Services",
         paragraphs: [
             "Organizers are responsible for the accuracy of their event information, including dates, locations, budgets and service requirements.",
-            "Service providers are responsible for the accuracy of their service descriptions, prices, portfolio content and professional information.",
+            "Service providers are responsible for the accuracy of their professional profiles, service descriptions, prices and uploaded images.",
+            "Only eligible active services may be used to create new booking requests.",
+            "Events and services with existing booking history cannot be deleted through the standard deletion functionality.",
             "Users must not publish misleading, fraudulent, unlawful or inappropriate content."
         ]
     },
@@ -50,11 +52,24 @@ const sections = [
         title: "Booking Requests",
         paragraphs: [
             "Organizers may send booking requests for provider services, and providers may send booking requests for organizer events.",
-            "The recipient of a pending booking request may accept or reject it using the available platform functionality.",
+            "New booking requests are subject to service availability, ownership and eligibility rules.",
+            "Duplicate pending or accepted booking requests for the same event and service are not permitted.",
+            "Only the recipient of a pending booking request may accept or reject it.",
             "Users must review the relevant event or service information before sending or responding to a booking request.",
-            "An accepted booking represents an agreement recorded within the platform. EventMatch does not independently guarantee service delivery, payment or fulfillment of arrangements between users."
+            "An accepted booking records the recipient's acceptance within the platform. EventMatch does not independently guarantee service delivery, payment or fulfillment of arrangements between users."
         ]
     },
+
+    {
+    id: "analytics",
+    title: "Activity and Insights",
+    paragraphs: [
+        "Organizers and service providers may access statistics related to their booking activity.",
+        "These statistics are calculated from available booking records and are intended for informational purposes.",
+        "Activity statistics do not guarantee future bookings, service quality or successful event outcomes."
+    ]
+    },
+
     {
         id: "friendships",
         title: "Friendships and Social Interactions",
@@ -104,8 +119,9 @@ const sections = [
         id: "administration",
         title: "Account Administration",
         paragraphs: [
-            "Authorized administrators may manage user accounts and deactivate accounts when necessary to protect the platform or address misuse.",
-            "Account deletion is subject to the application's data integrity rules and may be restricted when associated records exist.",
+            "Authorized administrators may create, update, activate, deactivate and delete eligible user accounts.",
+            "Deactivated accounts are restricted from accessing the platform.",
+            "Account deletion and role changes are subject to the application's data integrity rules and may be restricted when associated records exist.",
             "Administrative privileges must be used only for legitimate platform management purposes."
         ]
     },

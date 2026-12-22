@@ -90,6 +90,7 @@ const requestOptions = {
 if (body !== undefined) {
   if (isFormData) {
     requestOptions.body = body;
+    
   } else {
     requestOptions.body = JSON.stringify(body);
   }

@@ -4,12 +4,9 @@ export function registerNotifications(io) {
     ioInstance = io;
 
     io.on("connection", (socket) => {
-        if (!socket.userId) {
-            return;
-        }
-        socket.join(`user:${socket.userId}`);
+        if (!socket.userId) return;
 
-        console.log("Notification socket connected:", socket.userId);
+        socket.join(`user:${socket.userId}`);
     });
 }
 
@@ -19,4 +16,4 @@ export function emitNotification(notification) {
     ioInstance
         .to(`user:${notification.recipientId}`)
         .emit("notification:new", notification);
-}  
+}

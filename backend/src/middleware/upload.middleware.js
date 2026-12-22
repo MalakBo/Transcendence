@@ -1,40 +1,79 @@
 import express from "express";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
-import { writeFile, unlink } from "node:fs/promises";
+import { mkdir, writeFile, unlink } from "node:fs/promises";
 
-const readImage = express.raw({ type: "image/*", limit: "5mb" });
+const allowedTypes = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+};
+
+const readImage = express.raw({
+    type: ["image/jpeg", "image/png", "image/webp"],
+    limit: "5mb"
+});
 
 export function uploadImage(directory) {
-    return [readImage, async (req, res, next) => {
-        const type = req.headers["content-type"];
-        let extension;
+    return [
+        readImage,
 
-        if (type === "image/jpeg")
-            extension = "jpg";
-        else if (type === "image/png")
-            extension = "png";
-        else if (type === "image/webp")
-            extension = "webp";
-        else
-            return res.status(415).json({ message: "Use JPEG, PNG or WebP." });
+        async (req, res, next) => {
+            let outputPath;
 
-        if (!Buffer.isBuffer(req.body) || !req.body.length)
-            return res.status(400).json({ message: "Select an image." });
+            try {
+                const contentType = req.headers["content-type"];
+                const extension = allowedTypes[contentType];
 
-        const filename = randomUUID() + "." + extension;
-        const path = join(directory, filename);
-        try {
-            await writeFile(path, req.body, { flag: "wx" });
-            req.file = { filename, path };
-            next();
-        } catch (error) {
-            next(error);
+                if (!extension) {
+                    return res.status(415).json({
+                        message: "Only JPEG, PNG, and WebP images are allowed."
+                    });
+                }
+
+
+                if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+                    return res.status(400).json({
+                        message: "Please select an image."
+                    });
+                }
+
+                await mkdir(directory, {
+                    recursive: true,
+                    mode: 0o700
+                });
+
+                const filename = `${randomUUID()}.${extension}`;
+                outputPath = path.join(directory, filename);
+
+                await writeFile(outputPath, req.body, {
+                    flag: "wx",
+                    mode: 0o600
+                });
+
+                req.file = {
+                    filename,
+                    path: outputPath,
+                    destination: directory,
+                    mimetype: contentType
+                };
+
+                return next();
+            } catch (error) {
+                if (outputPath) {
+                    await unlink(outputPath).catch(() => {});
+                }
+
+                return next(error);
+            }
         }
-    }];
+    ];
 }
-//fatima no remove
+
 export async function discardUpload(file) {
-    if (file)
-        await unlink(file.path).catch(error => console.error("Cleanup failed", error));
+    if (file?.path) {
+        await unlink(file.path).catch((error) => {
+            console.error("Upload cleanup failed:", error);
+        });
+    }
 }

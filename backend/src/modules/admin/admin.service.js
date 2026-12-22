@@ -11,7 +11,6 @@ const USER_FIELDS = [
     "id",
     "name",
     "email",
-    "phone",
     "avatarUrl",
     "role",
     "isActive",
@@ -125,7 +124,7 @@ export const getUserById = async (id) => {
 };
 
 export const createUser = async (data) => {
-    const { name, email, password, role, phone } = data;
+    const { name, email, password, role } = data;
 
     if (typeof name !== "string" || !name.trim()) {
         throw createError("Name is required", 400);
@@ -153,10 +152,6 @@ export const createUser = async (data) => {
         throw createError("Invalid user role", 400);
     }
 
-    if (phone != null && typeof phone !== "string") {
-        throw createError("Invalid phone number", 400);
-    }
-
     const normalizedEmail = normalizeEmail(email);
 
     const existingUser = await findUserByEmail(normalizedEmail);
@@ -171,7 +166,6 @@ export const createUser = async (data) => {
             email: normalizedEmail,
             password: await hashPassword(password),
             role,
-            phone: phone?.trim() || null,
             isActive: true
         });
 
@@ -227,17 +221,6 @@ export const updateUser = async (id, data) => {
         }
 
         updates.email = email;
-    }
-
-    if (data.phone !== undefined) {
-        if (
-            data.phone !== null &&
-            typeof data.phone !== "string"
-        ) {
-            throw createError("Invalid phone number", 400);
-        }
-
-        updates.phone = data.phone?.trim() || null;
     }
 
     if (data.isActive !== undefined) {
@@ -313,42 +296,4 @@ export const deleteUser = async (id, adminId) => {
     await Users.where({ id }).delete();
 
     return { id };
-};
-export const getEditableUser = async (id) => {
-    const user = await getUserById(id);
-
-    if (user.role === "ADMIN") {
-        throw createError(
-            "Administrator accounts cannot be modified here",
-            403
-        );
-    }
-
-    return user;
-};
-
-export const updateUserAvatar = async (
-    id,
-    oldAvatarUrl,
-    avatarUrl
-) => {
-    const user = await getEditableUser(id);
-
-    const updatedUser = await Users
-        .where({
-            id,
-            role: user.role,
-            avatarUrl: oldAvatarUrl
-        })
-        .select(...USER_FIELDS)
-        .update({ avatarUrl });
-
-    if (!updatedUser) {
-        throw createError(
-            "User information changed. Please try again.",
-            409
-        );
-    }
-
-    return updatedUser;
 };

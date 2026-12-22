@@ -1,14 +1,9 @@
-
-// The service communicates with the database, while the controller communicates with the client through HTTP responses.
-import { unlink } from "node:fs/promises";
 import {
     getAllUsers,
     getUserById,
     createUser,
     updateUser,
     deleteUser,
-    getEditableUser,
-    updateUserAvatar
 } from "./admin.service.js";
 
 const handleError = (res, error, fallbackMessage) => {
@@ -111,65 +106,6 @@ export const removeUser = async (req, res) => {
             res,
             error,
             "Failed to delete user"
-        );
-    }
-};
-
-export const checkAvatarTarget = async (req, res, next) => {
-    try {
-        req.avatarUser = await getEditableUser(req.params.id);
-        next();
-    } catch (error) {
-        return handleError(
-            res,
-            error,
-            "Failed to verify user"
-        );
-    }
-};
-
-export const uploadUserAvatar = async (req, res) => {
-    let databaseUpdated = false;
-
-    try {
-        if (!req.file?.filename) {
-            return res.status(400).json({
-                success: false,
-                message: "Please select an image"
-            });
-        }
-
-        const avatarUrl =
-            `/uploads/organizers/${req.file.filename}`;
-
-        const user = await updateUserAvatar(
-            req.avatarUser.id,
-            req.avatarUser.avatarUrl ?? null,
-            avatarUrl
-        );
-
-        databaseUpdated = true;
-
-        return res.status(200).json({
-            success: true,
-            message: "Profile picture updated successfully",
-            user
-        });
-
-    } catch (error) {
-        if (req.file?.path && !databaseUpdated) {
-            await unlink(req.file.path).catch(cleanupError => {
-                console.error(
-                    "Image cleanup failed:",
-                    cleanupError
-                );
-            });
-        }
-
-        return handleError(
-            res,
-            error,
-            "Failed to upload profile picture"
         );
     }
 };

@@ -51,7 +51,6 @@ export async function listReceivedRequests(req, res)
     try
     {
         const receivedRequests = await friendshipService.listReceivedRequests(req.user.id);
-        console.log("pending for:", req.user.id);
         return sendSuccess(res, 200, { receivedRequests });
     }
     catch (error)

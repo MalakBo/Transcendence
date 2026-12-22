@@ -5,7 +5,6 @@ import "temporal-polyfill/full/global";
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
-import oauthRoutes from "./modules/oauth/oauth.routes.js";
 import friendshipRoutes from "./modules/friendship/friendship.routes.js";
 import providerRoutes from "./modules/providers/provider.routes.js";
 import organiserRoutes from "./modules/organisers/organiser.routes.js";
@@ -75,7 +74,6 @@ app.get("/api/health", (req, res) => {
 
 //Auth routes
 app.use("/auth", authRoutes);
-app.use("/oauth", oauthRoutes);
 
 //friendship routes
 app.use("/api/friends", friendshipRoutes);

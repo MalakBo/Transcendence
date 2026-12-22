@@ -1,139 +1,124 @@
-import { useEffect, useId, useState } from "react";
-import { apiRequest, getImageUrl } from "@/services/api";
+import { useId, useState } from "react";
+import { getImageUrl } from "@/services/api";
 import ImageUpload from "@/components/ui/ImageUpload";
 import { Button } from "@/components/ui/button";
+import { createService, updateService, uploadServicePhoto } from "../services/providerApi";
 import "./provider-dialogs.css";
 
-export default function ProviderServiceForm({ providerId, onServiceCreated, serviceToEdit, onServiceUpdated, onCancel, onSavingChange, showHeading = false }) {
+export default function ProviderServiceForm({ providerId, categories = [], serviceToEdit, onServiceCreated, onServiceUpdated, onCancel, onSavingChange }) {
     const prefix = useId();
-    const [categories, setCategories] = useState([]);
-    const [name, setName] = useState("");
-    const [categoryId, setCategoryId] = useState("");
-    const [description, setDescription] = useState("");
-    const [price, setPrice] = useState("");
-    const [pricingType, setPricingType] = useState("FIXED");
+    const isEditing = Boolean(serviceToEdit);
+
+    const [name, setName] = useState(serviceToEdit?.name ?? "");
+    const [categoryId, setCategoryId] = useState(serviceToEdit?.categoryId ?? "");
+    const [description, setDescription] = useState(serviceToEdit?.description ?? "");
+    const [price, setPrice] = useState(String(serviceToEdit?.price ?? ""));
+    const [pricingType, setPricingType] = useState(serviceToEdit?.pricingType ?? "FIXED");
     const [image, setImage] = useState(null);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const isEditing = Boolean(serviceToEdit);
-    useEffect(() => {
-        setName(serviceToEdit?.name ?? "");
-        setCategoryId(serviceToEdit?.categoryId ?? "");
-        setDescription(serviceToEdit?.description ?? "");
-        setPrice(serviceToEdit?.price != null ? String(serviceToEdit.price) : "");
-        setPricingType(serviceToEdit?.pricingType ?? "FIXED");
-        setImage(null);
-        setError("");
-    }, [serviceToEdit]);
-    useEffect(() => {
-        let cancelled = false;
-        apiRequest("/api/providers/categories").then(response => { if (!cancelled) setCategories(Array.isArray(response.data) ? response.data : []); }).catch(err => { if (!cancelled) setError(err.message || "Failed to load categories."); });
-        return () => { cancelled = true; };
-    }, []);
-    async function handleSubmit(e) {
-    e.preventDefault();
+
+    let submitLabel = "Add service";
 
     if (loading) {
-        return;
+        submitLabel = "Saving...";
+    } else if (isEditing) {
+        submitLabel = "Save changes";
     }
 
-    if (
-        !name.trim() ||
-        !categoryId ||
-        price.trim() === "" ||
-        !Number.isFinite(Number(price)) ||
-        Number(price) < 0
-    ) {
-        setError("Enter a title, category and valid price.");
-        return;
-    }
+    async function handleSubmit(e) {
+        e.preventDefault();
 
-    setError("");
-    setLoading(true);
-    onSavingChange?.(true);
+        if (loading) {
+            return;
+        }
 
-    try {
-        const endpoint = isEditing
-            ? `/api/providers/${providerId}/services/${serviceToEdit.id}`
-            : `/api/providers/${providerId}/services`;
+        const servicePrice = Number(price);
 
-        const response = await apiRequest(endpoint, {
-            method: isEditing ? "PATCH" : "POST",
-            body: {
+        if ( !name.trim() || !categoryId || price.trim() === "" ||
+            !Number.isFinite(servicePrice) ||
+            servicePrice < 0
+        ) {
+            setError("Enter a title, category and valid price.");
+            return;
+        }
+
+        setError("");
+        setLoading(true);
+        onSavingChange?.(true);
+
+        try {
+            const serviceData = {
                 categoryId,
                 name: name.trim(),
                 description: description.trim(),
-                price: Number(price),
+                price: servicePrice,
                 pricingType,
-            },
-        });
+            };
 
-        if (!response.data?.id) {
-            throw new Error("Invalid service update response.");
-        }
+            let response;
 
-        let savedService = {
-            ...serviceToEdit,
-            ...response.data,
-        };
-
-        let warning = "";
-        if (image) {
-            try {
-                const body = new FormData();
-                body.append("file", image);
-
-                const photoResponse = await apiRequest(
-                    `/api/providers/${providerId}/services/${savedService.id}/photo`,
-                    {
-                        method: "PATCH",
-                        body,
-                    }
+            if (isEditing) {
+                response = await updateService(
+                    providerId,
+                    serviceToEdit.id,
+                    serviceData
                 );
-
-                if (
-                    photoResponse.data?.id !== savedService.id ||
-                    !photoResponse.data?.imageUrl
-                ) {
-                    throw new Error("Invalid photo upload response.");
-                }
-
-                savedService = {
-                    ...savedService,
-                    ...photoResponse.data,
-                };
-
-            } catch (err) {
-                warning =
-                    "Service saved, but the photo could not be updated. " +
-                    "Use Change photo to retry. " +
-                    (err.message || "");
+            } else {
+                response = await createService(providerId, serviceData);
             }
+
+            if (!response.data?.id) {
+                throw new Error("Invalid service response.");
+            }
+
+            let savedService = {
+                ...serviceToEdit,
+                ...response.data,
+            };
+
+            let warning = "";
+
+            if (!isEditing && image) {
+                try {
+                    const photoResponse = await uploadServicePhoto(
+                        providerId,
+                        savedService.id,
+                        image
+                    );
+
+                    if ( photoResponse.data?.id !== savedService.id || !photoResponse.data?.imageUrl ) {
+                        throw new Error("Invalid photo upload response.");
+                    }
+
+                    savedService = {
+                        ...savedService,
+                        ...photoResponse.data,
+                    };
+                } catch (err) {
+                    warning =
+                        "Service saved, but the photo could not be updated. " +
+                        "" +
+                        (err.message || "");
+                }
+            }
+
+            if (isEditing) {
+                onServiceUpdated(savedService, warning);
+            } else {
+                onServiceCreated(savedService, warning);
+            }
+        } catch (err) {
+            setError(err.message || "Failed to save service.");
+        } finally {
+            setLoading(false);
+            onSavingChange?.(false);
         }
-
-        if (isEditing) {
-            onServiceUpdated?.(savedService, warning);
-        } else {
-            onServiceCreated?.(savedService, warning);
-        }
-
-    } catch (err) {
-        setError(err.message || "Failed to save service.");
-
-    } finally {
-        setLoading(false);
-        onSavingChange?.(false);
     }
-}
+
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="provider-form grid grid-cols-1 gap-4 sm:grid-cols-2" >
-            {showHeading && (
-                <h3 className="provider-display sm:col-span-2">
-                    {isEditing ? "Edit service" : "Add service"}
-                </h3>
-            )}
+        <form onSubmit={handleSubmit} className="provider-form grid grid-cols-1 gap-4 sm:grid-cols-2">
 
             <div className="min-w-0">
                 <label htmlFor={`${prefix}-category`}>
@@ -149,10 +134,7 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
                     <option value="">Select a category</option>
 
                     {categories.map((category) => (
-                        <option
-                            key={category.id}
-                            value={category.id}
-                        >
+                        <option key={category.id} value={category.id}>
                             {category.name}
                         </option>
                     ))}
@@ -166,11 +148,13 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
 
                 <input
                     id={`${prefix}-title`}
+                    type="text"
                     required
                     disabled={loading}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Wedding photography"/>
+                    placeholder="Wedding photography"
+                />
             </div>
 
             <div className="sm:col-span-2">
@@ -181,11 +165,12 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
                 <textarea
                     id={`${prefix}-description`}
                     rows={3}
-                    value={description}
                     maxLength={500}
                     disabled={loading}
+                    value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe your service and what's included..."/>
+                    placeholder="Describe your service and what's included..."
+                />
 
                 <p className="mt-1 text-right text-xs text-neutral-500">
                     {description.length} / 500
@@ -207,7 +192,8 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
                         disabled={loading}
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
-                        placeholder="2500"/>
+                        placeholder="2500"
+                    />
 
                     <span>MAD</span>
                 </div>
@@ -223,6 +209,7 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
                     disabled={loading}
                     value={pricingType}
                     onChange={(e) => setPricingType(e.target.value)}>
+
                     <option value="FIXED">Fixed price</option>
                     <option value="PER_HOUR">Per hour</option>
                     <option value="PER_GUEST">Per guest</option>
@@ -231,19 +218,23 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
             </div>
 
             <div className="sm:col-span-2">
-                <ImageUpload
+                {!isEditing && (
+                    <ImageUpload
                     label="Service image (optional)"
                     value={image}
                     onChange={setImage}
                     currentImage={getImageUrl(serviceToEdit?.imageUrl)}
                     disabled={loading}
-                    aspectRatio="aspect-[3/1]"/>
+                    aspectRatio="aspect-[3/1]"
+                />
+                )}
             </div>
 
             {error && (
                 <p
                     role="alert"
-                    className="text-sm text-red-700 sm:col-span-2">
+                    className="text-sm text-red-700 sm:col-span-2"
+                >
                     {error}
                 </p>
             )}
@@ -262,11 +253,7 @@ export default function ProviderServiceForm({ providerId, onServiceCreated, serv
                     type="submit"
                     className="provider-primary"
                     disabled={loading || !categories.length}>
-                    {loading
-                        ? "Saving..."
-                        : isEditing
-                            ? "Save changes"
-                            : "Add service"}
+                    {submitLabel}
                 </Button>
             </div>
         </form>

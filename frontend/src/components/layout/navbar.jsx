@@ -20,7 +20,7 @@ import NotificationBell from "../../features/notifications/components/Notificati
 // Pages that change depending on the user's role
 const roleLinks = {
   PROVIDER: {
-    home: "/provider/home",
+    home: "/events",
     main: { label: "Events", href: "/events", icon: CalendarDays },
     profile: "/providers/me",
   },

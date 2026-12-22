@@ -10,9 +10,8 @@ const readAdminConfig = () => ({
   password: process.env.ADMIN_PASSWORD ?? "",
 });
 
-//TO BE ADDED => validateAdmin = checking missing inputs, password_length
-
-export const seedAdmin = async () => {
+export async function seedAdmin()
+{
   const config = readAdminConfig();
 
   const email = config.email;
@@ -33,7 +32,5 @@ export const seedAdmin = async () => {
     role: "ADMIN",
     isActive: true,
   });
-
-  console.log(`[seed] Admin created: ${email}`);
   return admin;
 };

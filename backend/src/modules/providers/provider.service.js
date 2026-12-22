@@ -2,7 +2,7 @@ import { db } from "../../prisma/db.ts";
 
 export async function findProviderById(id) {
   const provider = await db.orm.public.ProviderProfile.where({ id })
-    .select("id", "userId", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl", "verified")
+    .select("id", "userId", "businessName", "description", "location", "websiteUrl", "logoUrl", "coverUrl")
     .first();
   return provider;
 }
@@ -114,7 +114,7 @@ export async function updateProviderProfile(providerId, userId, data) {
     const allowedFields = ["businessName", "description", "location", "websiteUrl"];
     const updateData = {};
     for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(data, field)) {
+      if (Object.hasOwn(data, field)) {
         updateData[field] = data[field];
       }
     }
@@ -136,7 +136,4 @@ export async function updateProviderProfile(providerId, userId, data) {
     }
     return { status: "success", provider: updatedProvider };
 }
-// offset : how many data to skip before starting to fetch the next data.
-// limit : how many data to fetch in one request.
-// all : fetch all data.
-// slice : to get the data from the array (0 to limit).
+

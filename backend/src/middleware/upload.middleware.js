@@ -1,47 +1,79 @@
-import multer from "multer";
+import express from "express";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { mkdir, writeFile, unlink } from "node:fs/promises";
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const allowedTypes = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+};
 
-const allowedImageTypes = [ "image/jpeg", "image/png", "image/webp",];
-
-const upload = multer ({
-    storage: multer.memoryStorage(),
-    limits: {
-        fileSize: MAX_IMAGE_SIZE,
-        files: 1,
-        fields: 0,
-        parts: 2,
-    },
-    fileFilter: (req, file, callback) => {
-        if(!allowedImageTypes.includes(file.mimetype)) {
-            const error = new Error("Unsupported image type.");
-            error.code = "UNSUPPORTED_IMAGE_TYPE";
-            return callback(error);
-        }
-        callback(null, true);
-    },
+const readImage = express.raw({
+    type: ["image/jpeg", "image/png", "image/webp"],
+    limit: "5mb"
 });
 
-export function uploadImage(req, res, next) {
-    upload.single("file")(req, res, (error) => {
-        if(error) {
-            if(error.code === "LIMIT_FILE_SIZE") {
-                return res.status(413).json({
-                    success: false,
-                    message: "Image must not exceed 5 MB.",
+export function uploadImage(directory) {
+    return [
+        readImage,
+
+        async (req, res, next) => {
+            let outputPath;
+
+            try {
+                const contentType = req.headers["content-type"];
+                const extension = allowedTypes[contentType];
+
+                if (!extension) {
+                    return res.status(415).json({
+                        message: "Only JPEG, PNG, and WebP images are allowed."
+                    });
+                }
+
+
+                if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+                    return res.status(400).json({
+                        message: "Please select an image."
+                    });
+                }
+
+                await mkdir(directory, {
+                    recursive: true,
+                    mode: 0o700
                 });
-            }
-            if (error.code === "UNSUPPORTED_IMAGE_TYPE") {
-                return res.status(415).json({
-                    success: false,
-                    message: "Only JPEG, PNG and WebP images are allowed.",
+
+                const filename = `${randomUUID()}.${extension}`;
+                outputPath = path.join(directory, filename);
+
+                await writeFile(outputPath, req.body, {
+                    flag: "wx",
+                    mode: 0o600
                 });
+
+                req.file = {
+                    filename,
+                    path: outputPath,
+                    destination: directory,
+                    mimetype: contentType
+                };
+
+                return next();
+            } catch (error) {
+                if (outputPath) {
+                    await unlink(outputPath).catch(() => {});
+                }
+
+                return next(error);
             }
-            return res.status(400).json({
-                success: false,
-                message: "Invalid image upload.",
-            });
         }
-        next();
-    });
+    ];
+}
+
+export async function discardUpload(file) {
+    if (file?.path) {
+        await unlink(file.path).catch((error) => {
+            console.error("Upload cleanup failed:", error);
+        });
+    }
 }

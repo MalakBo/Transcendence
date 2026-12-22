@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { ArrowUpRight, ImagePlus, } from "lucide-react";
+import { ArrowUpRight, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getImageUrl } from "@/services/api";
 import ServiceDetailsDialog from "./ServiceDetailsDialog";
 
-export default function ServiceCard({ service, provider, categoryName,}) {
+export default function ServiceCard({ service, provider, categoryName }) {
     const [open, setOpen] = useState(false);
     const imageUrl = getImageUrl(service.imageUrl);
 
@@ -56,7 +56,6 @@ export default function ServiceCard({ service, provider, categoryName,}) {
                     service={service}
                     provider={provider}
                     categoryName={categoryName}
-                    open={open}
                     onClose={() => setOpen(false)}/>
             )}
         </>

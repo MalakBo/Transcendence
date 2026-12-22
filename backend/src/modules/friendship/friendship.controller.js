@@ -60,19 +60,6 @@ export async function listReceivedRequests(req, res)
     }
 }
 
-export async function listSentRequests(req, res)
-{
-    try
-    {
-        const sentRequests = await friendshipService.listSentRequests(req.user.id);
-        return sendSuccess(res, 200, { sentRequests });
-    }
-    catch (error)
-    {
-        return serverError(res, error);
-    }
-}
-
 export async function acceptRequest(req, res)
 {
     try

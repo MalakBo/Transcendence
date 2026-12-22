@@ -124,7 +124,7 @@ export default function ChatPage() {
                   }`}
                 >
                   <div className="relative shrink-0">
-                    <Avatar name={c.with?.name} url={c.with?.avatarUrl} />
+                    <Avatar name={c.with?.name} url={c.avatarUrl}/>
                     <span className="absolute bottom-0 right-0 flex rounded-full ring-2 ring-background">
                     <PresenceDot userId={c.with?.id} />
                     </span>

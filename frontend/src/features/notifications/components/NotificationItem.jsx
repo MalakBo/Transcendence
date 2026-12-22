@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import {
     Item,
     ItemContent,
-    ItemMedia,
     ItemTitle,
     ItemDescription
 } from "../../../components/ui/item"
@@ -38,16 +37,14 @@ export default function NotificationItem({ notification, markAsRead })
 
     return(
         <Item ref={notificationRef}>
-            <ItemMedia variant="icon">
-            </ItemMedia>
-                <ItemContent>
-                    <ItemTitle> 
-                        {notification.message}
-                    </ItemTitle>
-                    <ItemDescription> 
-                        {notification.entityType}
-                    </ItemDescription>
-                </ItemContent>
+            <ItemContent>
+                <ItemTitle>
+                    {notification.message}
+                </ItemTitle>
+                <ItemDescription>
+                    {notification.entityType}
+                </ItemDescription>
+            </ItemContent>
         </Item>
     );
 }

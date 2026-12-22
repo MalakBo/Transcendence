@@ -1,4 +1,5 @@
 import { apiRequest } from "@/services/api";
+import { uploadPhoto } from "@/features/providers/services/uploadPhoto";
 
 export async function postEvent(event) {
     return await apiRequest("api/events/create-event", {
@@ -8,11 +9,6 @@ export async function postEvent(event) {
 }
 
 export async function uploadEventImage(id, picture) {
-    return await apiRequest(`api/events/${id}/image`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": picture.type
-        },
-        body: picture
-    });
+    return uploadPhoto(`/api/events/${id}/image`, picture);
 }
+

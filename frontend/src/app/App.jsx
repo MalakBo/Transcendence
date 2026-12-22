@@ -155,11 +155,6 @@ export default function App() {
                         <Route element={<ProtectedRoute allowedRoles={["ORGANIZER", "PROVIDER"]} />}>
                             <Route path="/view-event/:id" element={<ViewEvent />} />
                         </Route>
-
-                    {/* Provider directory */}
-                    <Route element={<ProtectedRoute allowedRoles={["PROVIDER", "ORGANIZER", "ADMIN"]} />}>
-                        <Route path="/providers" element={<ProviderListPage />} />
-                    </Route>
                 </Route>
 
                 {/* Page not found */}

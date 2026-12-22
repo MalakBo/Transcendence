@@ -40,15 +40,22 @@ function useNavLinks() {
     return { home: "/", links: [], profileLink: null };
   }
 
+  const links = [];
+
+  if (role.home !== role.main.href) {
+    links.push({ label: "Home", href: role.home, icon: Home });
+  }
+
+  links.push(
+    role.main,
+    { label: "Friends", href: "/friends", icon: Users },
+    { label: "Requests", href: "/bookings", icon: Inbox },
+    { label: "Chat", href: "/chat", icon: MessageSquare }
+  );
+
   return {
     home: role.home,
-    links: [
-      { label: "Home", href: role.home, icon: Home },
-      role.main,
-      { label: "Friends", href: "/friends", icon: Users },
-      { label: "Requests", href: "/bookings", icon: Inbox },
-      { label: "Chat", href: "/chat", icon: MessageSquare },
-    ],
+    links,
     profileLink: { label: "Profile", href: role.profile, icon: User },
   };
 }

@@ -128,3 +128,7 @@ export function discoverServices({
 export function getEvents() {
     return apiRequest("/api/events");
 }
+
+export function getProviderBookings() {
+    return apiRequest("/api/bookings");
+}

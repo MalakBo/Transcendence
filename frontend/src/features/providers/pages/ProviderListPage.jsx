@@ -1,107 +1,41 @@
-import { useEffect, useState } from 'react';
 import ServiceCard from '../components/ServiceCard';
-import { apiRequest } from '../../../services/api';
 import ProviderSearchBar from '../components/ProviderSearchBar';
 import ProviderFilters from '../components/ProviderFilters';
 import "../components/provider-dialogs.css";
-import { SlidersHorizontal, ChevronLeft, ChevronRight, Users,} from "lucide-react";
+import useProviderList from "../services/ProviderList";
+import CategoryButtons from "../components/CategoryButtons";
+import SortSelect from "../components/SortSelect";
+import { SlidersHorizontal, ChevronLeft, ChevronRight, Users } from "lucide-react";
 
 
 export default function ProviderListPage() {
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [services, setServices] = useState([]);
-    const [search, setSearch] = useState("");
-    const [hasMore, setHasMore] = useState(false);
-    const [categories, setCategories] = useState([]);
-    const [sort, setSort] = useState("default");
-    const [location, setLocation] = useState("");
-    const [category, setCategory] = useState("");
-    const [minPrice, setMinPrice] = useState("");
-    const [maxPrice, setMaxPrice] = useState("");
-    const [page, setPage] = useState(1);
+    const {
+        loading,
+        error,
+        services,
+        search,
+        setSearch,
+        hasMore,
+        categories,
+        location,
+        setLocation,
+        category,
+        setCategory,
+        minPrice,
+        setMinPrice,
+        maxPrice,
+        setMaxPrice,
+        sort,
+        setSort,
+        page,
+        setPage,
+        clearFilters,
+    } = useProviderList();
 
-    useEffect(() => {
-        let cancelled = false;
-
-        async function loadServices() {
-            try {
-                setLoading(true);
-                setError("");
-
-                const params = new URLSearchParams();
-
-                params.set("page", String(page));
-                params.set("limit", "6");
-
-                if (search.trim()) {
-                    params.set("search", search.trim());
-                }
-                if (location.trim()) {
-                    params.set("location", location.trim());
-                }
-                if (category.trim()) {
-                    params.set("category", category.trim());
-                }
-                if (minPrice !== "") {
-                    params.set("minPrice", minPrice);
-                }
-                if (maxPrice !== "") {
-                    params.set("maxPrice", maxPrice);
-                }
-                if (sort !== "default") {
-                    params.set("sort", sort);
-                }
-                const response = await apiRequest(`/api/providers/services?${params.toString()}`);
-                if (!cancelled) {
-                    setServices(response.data);
-                    setHasMore(response.pagination?.hasMore ?? false);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    setError(err.message || "Failed to load services.");
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
-            }
-        }
-        loadServices();
-        return () => {
-            cancelled = true;
-        };
-
-    }, [search, location, category, minPrice, maxPrice, sort, page]);
-
-    useEffect(() => {
-        let cancelled = false;
-        async function loadCategories() {
-            try {
-                const response = await apiRequest("/api/providers/categories");
-
-                if (!cancelled) {
-                    setCategories(Array.isArray(response.data) ? response.data : []);
-                }
-            } catch (err) {
-                console.error("Failed to load categories:", err);
-            }
-        }
-        loadCategories();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-    function clearFilters() {
-        setSearch("");
-        setLocation("");
-        setCategory("");
-        setMinPrice("");
-        setMaxPrice("");
+    function handleSearchChange(value) {
+        setSearch(value);
         setPage(1);
-        setSort("default");
-    }
-
+}
 return (
   <main className="provider-page !block min-h-screen w-full bg-[#F2E9E6] px-4 py-6 sm:px-6 sm:py-8">
     <div className="mx-auto w-full max-w-6xl">
@@ -126,14 +60,16 @@ return (
                 Find your perfect service
             </h2>
         </div>
-          <ProviderSearchBar
+        <ProviderSearchBar
+            id="provider-search"
+            label="Search providers"
+            placeholder="Search by business name or keyword..."
             search={search}
-            onSearchChange={(value) => {
-                setSearch(value);
-                setPage(1);
-            }}/>
+            onSearchChange={handleSearchChange}
+        />
 
-          <ProviderFilters
+        <ProviderFilters
+            categories={categories}
             location={location}
             category={category}
             minPrice={minPrice}
@@ -154,8 +90,15 @@ return (
                 setMaxPrice(value);
                 setPage(1);
             }}/>
-
-          <div className="mt-2 flex justify-end border-t border-[#E8DEE0] pt-5">
+            <SortSelect
+                sort={sort}
+                label="Price"
+                onSortChange={(value) => {
+                    setSort(value);
+                    setPage(1);
+                }}
+            />
+        <div className="mt-2 flex justify-end border-t border-[#E8DEE0] pt-5">
             <button
               type="button"
               onClick={clearFilters}
@@ -165,46 +108,15 @@ return (
           </div>
     </section>
 
-    <div className="mb-8 flex flex-wrap items-center gap-2">
-        <button
-            type="button"
-            aria-pressed={!category}
-            onClick={() => {
-                setCategory("");
+    <div className="mb-8">
+        <CategoryButtons
+            categories={categories}
+            category={category}
+            allLabel="All services"
+            onCategoryChange={(value) => {
+                setCategory(value);
                 setPage(1);
-            }}
-            className={`rounded-full border px-5 py-2.5 text-sm font-medium transition ${
-                !category
-                    ? "border-[#65152D] bg-[#65152D] !text-white"
-                    : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-            }`}>
-            All services
-        </button>
-
-        {categories.map((categoryItem) => categoryItem.name).map(
-            (item) => {
-                const isActive =
-                    category.toLowerCase() === item.toLowerCase();
-
-                return (
-                    <button
-                        key={item}
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={() => {
-                            setCategory(item);
-                            setPage(1);
-                        }}
-                        className={`rounded-full border px-5 py-2.5 text-sm font-medium transition ${
-                            isActive
-                                ? "border-[#65152D] bg-[#65152D] !text-white"
-                                : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-                        }`}>
-                        {item}
-                    </button>
-                );
-            }
-        )}
+            }}/>
     </div>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9CBC8] pb-4">
         <h2 className="!font-serif !text-2xl !font-normal !text-[#34242A]">
@@ -258,10 +170,10 @@ return (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <ServiceCard
-              key={service.id}
-              service={service}
-              provider={service.provider}
-              categoryName={service.categoryName}
+                key={service.id}
+                service={service}
+                provider={service.provider}
+                categoryName={service.categoryName}
             />
           ))}
         </div>

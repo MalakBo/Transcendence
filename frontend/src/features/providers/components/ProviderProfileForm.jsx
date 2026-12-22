@@ -1,25 +1,18 @@
-import { useEffect, useId, useState } from "react";
-import { apiRequest } from "@/services/api";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { updateProvider } from "../services/providerApi";
 import "./provider-dialogs.css";
 
-export default function ProviderProfileForm({ profileToEdit, onProfileCreated, onProfileUpdated, onCancel, onSavingChange, showHeading = true }) {
+export default function ProviderProfileForm({ profileToEdit, onProfileUpdated, onCancel, onSavingChange }) {
     const prefix = useId();
-    const [businessName, setBusinessName] = useState("");
-    const [location, setLocation] = useState("");
-    const [description, setDescription] = useState("");
-    const [websiteUrl, setWebsiteUrl] = useState("");
+
+    const [businessName, setBusinessName] = useState(profileToEdit.businessName ?? "");
+    const [location, setLocation] = useState(profileToEdit.location ?? "");
+    const [description, setDescription] = useState(profileToEdit.description ?? "");
+    const [websiteUrl, setWebsiteUrl] = useState(profileToEdit.websiteUrl ?? "");
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const isEditing = Boolean(profileToEdit);
-
-    useEffect(() => {
-        setBusinessName(profileToEdit?.businessName ?? "");
-        setLocation(profileToEdit?.location ?? "");
-        setDescription(profileToEdit?.description ?? "");
-        setWebsiteUrl(profileToEdit?.websiteUrl ?? "");
-        setError("");
-    }, [profileToEdit]);
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -38,12 +31,6 @@ export default function ProviderProfileForm({ profileToEdit, onProfileCreated, o
         onSavingChange?.(true);
 
         try {
-            const endpoint = isEditing
-                ? `/api/providers/${profileToEdit.id}`
-                : "/api/providers";
-
-            const method = isEditing ? "PATCH" : "POST";
-
             const profileData = {
                 businessName: businessName.trim(),
                 location: location.trim(),
@@ -51,53 +38,27 @@ export default function ProviderProfileForm({ profileToEdit, onProfileCreated, o
                 websiteUrl: websiteUrl.trim() || null,
             };
 
-            const response = await apiRequest(endpoint, {
-                method,
-                body: profileData,
-            });
+            const response = await updateProvider(
+                profileToEdit.id,
+                profileData
+            );
 
             if (!response.data?.id) {
                 throw new Error("Invalid provider profile response.");
             }
 
-            if (isEditing) {
-                onProfileUpdated?.(response.data);
-            } else {
-                onProfileCreated?.(response.data);
-            }
+            onProfileUpdated(response.data);
 
         } catch (err) {
-            setError(
-                err.message || "Failed to save provider profile."
-            );
+            setError(err.message || "Failed to save provider profile.");
         } finally {
             setLoading(false);
             onSavingChange?.(false);
         }
     }
 
-    function getSubmitLabel() {
-        if (loading) {
-            return "Saving...";
-        }
-
-        if (isEditing) {
-            return "Save changes";
-        }
-
-        return "Create business profile";
-    }
-
     return (
         <form className="provider-form space-y-4" onSubmit={handleSubmit}>
-            {showHeading && (
-                <h2 className="provider-display !text-2xl">
-                    {isEditing
-                        ? "Edit business profile"
-                        : "Create business profile"}
-                </h2>
-            )}
-
             <div>
                 <label htmlFor={`${prefix}-name`}>
                     Business name *
@@ -113,6 +74,7 @@ export default function ProviderProfileForm({ profileToEdit, onProfileCreated, o
                     placeholder="Enter your business name"
                 />
             </div>
+
             <div>
                 <label htmlFor={`${prefix}-location`}>
                     Location *
@@ -160,40 +122,28 @@ export default function ProviderProfileForm({ profileToEdit, onProfileCreated, o
             </div>
 
             {error && (
-                <p
-                    role="alert"
-                    className="text-sm text-red-700"
-                >
+                <p role="alert" className="text-sm text-red-700">
                     {error}
                 </p>
             )}
 
             <div className="flex flex-wrap justify-end gap-2 pt-2">
-
-                {onCancel && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="provider-secondary"
-                        disabled={loading}
-                        onClick={onCancel}
-                    >
-                        Cancel
-                    </Button>
-                )}
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="provider-secondary"
+                    disabled={loading}
+                    onClick={onCancel}>
+                    Cancel
+                </Button>
 
                 <Button
                     type="submit"
-                    className={`provider-primary ${
-                        !isEditing ? "w-full" : ""
-                    }`}
-                    disabled={loading}
-                >
-                    {getSubmitLabel()}
+                    className="provider-primary"
+                    disabled={loading}>
+                    {loading ? "Saving..." : "Save changes"}
                 </Button>
-
             </div>
-
         </form>
     );
 }

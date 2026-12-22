@@ -64,10 +64,10 @@ export default function MyProviderProfilePage() {
             <div className="mx-auto max-w-6xl">
 
                 <Link
-                    to="/provider/home"
+                    to="/events"
                     className="mb-8 inline-flex items-center gap-2 text-sm font-medium !text-[#65152D]">
                     <ArrowLeft className="size-4" />
-                    Back to home
+                    Back to events
                 </Link>
 
                 {loading && (

@@ -17,8 +17,6 @@ export default function RoleCard({ icon: Icon, title, description, onClick }) {
             onKeyDown={handleKeyDown}
             className="group cursor-pointer gap-3 p-6 text-left ring-border transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:bg-primary focus-visible:text-primary-foreground"
         >
-            {/* <Icon className="size-6 text-primary group-hover:text-primary-foreground group-focus-visible:text-primary-foreground" /> */}
-
             <h2>{title}</h2>
 
             <p className="text-muted-foreground group-hover:text-primary-foreground group-focus-visible:text-primary-foreground">

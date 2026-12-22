@@ -32,35 +32,18 @@ export default function checkEvent(req, res, next) {
             throw new Error("the budget must be positif.");
         if (req.body.guestCount <= 0)
             throw new Error("the number of guest must be more than 0.");
-        const services = req.body.services
-            ? JSON.parse(req.body.services)
-            : [];
-        if (!Array.isArray(services) ||
-            !services.every(service => allowedServices.includes(service))) {
+        if (!Array.isArray(req.body.services) ||
+            !req.body.services.every(service => allowedServices.includes(service))) {
             throw new Error("Invalid event services.");
         }
         next();
-    }
-    catch(error)
+    } catch(error)
     {
         return res.status(400).json({
             message : error.message
         });
     }
 }
-
-// validate data before update the a profile data
-
-// function isValideNumder(value) {
-//     if (value.length !== 10 || !(value.startsWith("06") || value.startsWith("07")))
-//         return false;
-//     for (let i = 0; i < value.length; i++)
-//     {
-//         if (value[i] < '0' || value[i] > '9')
-//                 return false;
-//     }
-//     return true
-// }
 
 function isValidAvatarUrl(value) {
     if (!isNonemptyString(value)) return false;
@@ -88,17 +71,12 @@ export function checkData(req, res, next) {
             if (!isNonemptyString(req.body.description))
                 throw new Error("Invalid description");
         }
-        // if (req.body.phone !== undefined) {
-        //     if (!isNonemptyString(req.body.phone) || !isValideNumder(req.body.phone))
-        //         throw new Error("the number phone must be 06X XXX XXXX");
-        // }
         if (req.body.avatarUrl !== undefined) {
             if (!isNonemptyString(req.body.avatarUrl) || !isValidAvatarUrl(req.body.avatarUrl))
                     throw new Error("invalide avatar");
         }
         next();
-    }
-    catch (error)
+    } catch (error)
     {
         return res.status(400).json({
             message : error.message
@@ -126,15 +104,13 @@ export function checkUpdateEvent(req, res, next) {
         if (guestCount !== undefined && (!Number.isInteger(Number(guestCount)) || Number(guestCount) <= 0))
             throw new Error("The number of guests must be more than 0.");
         if (req.body.services !== undefined) {
-            const services = JSON.parse(req.body.services);
-        if (!Array.isArray(services) ||
-            !services.every(service => allowedServices.includes(service))) {
-            throw new Error("Invalid event services.");
-        }
+            if (!Array.isArray(req.body.services) ||
+                !req.body.services.every(service => allowedServices.includes(service))) {
+                throw new Error("Invalid event services.");
+            }
         }
         next();
-    }
-    catch(error) {
+    } catch(error) {
         return res.status(400).json({
             message: error.message
         });

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { postEvent } from "../services/createEventsStatus.js";
+import { postEvent, uploadEventImage } from "../services/createEventsStatus.js";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 export function CreateEvent() {
@@ -9,19 +9,16 @@ export function CreateEvent() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [picture, setPicture] = useState(null);
+
     async function handleSubmet(event) {
         event.preventDefault();
         setLoading(true);
         setError(null);
         try {
-            const data = new FormData();
-            Object.entries(eventinfo).forEach(([key, value]) =>
-                data.append(key, Array.isArray(value) ? JSON.stringify(value) : value)
-            );
+            const createdEvent = await postEvent(eventinfo);
             if (picture) {
-                data.append("images", picture);
+                await uploadEventImage(createdEvent.id, picture);
             }
-            await postEvent(data);
             navigate("/organizer/me");
         } catch (error) {
             setError(error.message);
@@ -29,6 +26,7 @@ export function CreateEvent() {
             setLoading(false);
         }
     }
+    
     function handlePicture(e) {
         const file = e.target.files[0];
         if (file) {
@@ -44,7 +42,7 @@ export function CreateEvent() {
             <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
                 <form onSubmit={handleSubmet}
                     className="grid grid-cols-1 gap-x-5 gap-y-5 lg:grid-cols-3">
-                    {/*page header*/}
+
                     <div className="lg:col-span-3 mb-2">
                         <h1 className=" pl-3 font-serif text-3xl font-semibold">
                             Create Event
@@ -53,7 +51,7 @@ export function CreateEvent() {
                             Fill in the details to publish your event.
                         </p>
                     </div>
-                    {/*event title*/}
+
                     <div className="flex flex-col gap-2 lg:col-span-2">
                         <label htmlFor="eventName" className="text-sm font-medium text-[#1f1b3a]">
                             Event title
@@ -68,7 +66,7 @@ export function CreateEvent() {
                             })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*type of event*/}
+
                     <div className="flex flex-col gap-2">
                         <label htmlFor="type" className="text-sm font-medium text-[#1f1b3a]">
                             Type
@@ -90,7 +88,7 @@ export function CreateEvent() {
                             <option value="Other">Other</option>
                         </select>
                     </div>
-                    {/*services of event*/}
+
                     <div className="flex flex-col gap-2">
                         <label htmlFor="services" className="text-sm font-medium text-[#1f1b3a]">
                             Services
@@ -118,7 +116,7 @@ export function CreateEvent() {
                             <option value="Other">Other</option>
                         </select>
                     </div>
-                    {/*date of event*/}
+
                     <div className="flex flex-col gap-2">
                         <label htmlFor="date" className="text-sm font-medium text-[#1f1b3a]">
                             Date
@@ -134,7 +132,7 @@ export function CreateEvent() {
                                 eventDate: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*guest count*/}
+
                     <div className="flex flex-col gap-2">
                         <label htmlFor="guestCount" className="text-sm font-medium text-[#1f1b3a]">
                             Guest count
@@ -150,7 +148,7 @@ export function CreateEvent() {
                                 guestCount: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*budget*/}
+
                     <div className="flex flex-col gap-2">
                         <label htmlFor="budget" className="text-sm font-medium text-[#1f1b3a]">
                             Budget (MAD)
@@ -165,7 +163,7 @@ export function CreateEvent() {
                                 budget: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*location*/}
+
                     <div className="flex flex-col gap-2 lg:col-span-2">
                         <label htmlFor="location" className="text-sm font-medium text-[#1f1b3a]">
                             Location
@@ -179,7 +177,7 @@ export function CreateEvent() {
                                 location: event.target.value })}
                             className="h-11 rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*description*/}
+
                     <div className="flex flex-col gap-2 lg:col-span-3">
                         <label htmlFor="description" className="text-sm font-medium text-[#1f1b3a]">
                             Description
@@ -193,7 +191,7 @@ export function CreateEvent() {
                                 description: event.target.value })}
                             className="resize-y rounded-lg border border-[#e8e1dc] bg-[#fdfaf7] px-3 py-3 outline-none focus:ring-2 focus:ring-[#5D1C34]"/>
                     </div>
-                    {/*picture*/}
+
                     <div className="flex flex-col gap-2 lg:col-span-3">
                         <label className="text-sm font-medium text-[#1f1b3a]">
                             Event picture
@@ -220,9 +218,9 @@ export function CreateEvent() {
                                 </label> )}
                         </div>
                     </div>
-                    {/*error message*/}
+
                     {error && (<p className="lg:col-span-3 text-sm text-red-600"> {error} </p>)}
-                    {/*buttons*/}
+
                     <div className="mt-3 flex justify-end gap-3 lg:col-span-3">
                         <Button
                             type="button"

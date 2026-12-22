@@ -43,6 +43,7 @@ const start = async () => {
     console.error("ORIGINAL CAUSE:", err.cause);
     console.error("ERROR DETAILS:", err.meta);
     process.exit(1);
+    // It terminates the Node.js process with exit code 1, indicating failure.
   }
 };
 

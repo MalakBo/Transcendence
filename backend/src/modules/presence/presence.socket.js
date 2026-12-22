@@ -1,5 +1,6 @@
 import { getUserFriends } from "../friendship/friendship.service.js";
 import { userConnected, userDisconnected } from "./presence.service.js";
+let ioInstance = null;
 
 async function announce(io, userId, online)
 {
@@ -17,6 +18,7 @@ async function announce(io, userId, online)
 
 export function registerPresence(io)
 {
+    ioInstance = io;
     io.on("connection", (socket) => {
         if (!socket.userId) return;
 
@@ -30,4 +32,12 @@ export function registerPresence(io)
             });
         });
     });
+}
+
+export function announceFriendshipAccepted(userAId, userBId)
+{
+    if (!ioInstance)
+        return;
+    ioInstance.to(`user:${userAId}`).emit("presence:refresh");
+    ioInstance.to(`user:${userBId}`).emit("presence:refresh");
 }

@@ -1,4 +1,5 @@
 import * as friendshipService from "./friendship.service.js";
+import { announceFriendshipAccepted } from "../presence/presence.socket.js";
 
 const sendSuccess = (res, status, data) =>
     res.status(status).json({ status: "success", data });
@@ -89,6 +90,7 @@ export async function acceptRequest(req, res)
             return sendError(res, 409, "This request is no longer pending");
 
         const requests = await friendshipService.acceptRequest(friendship.id);
+        announceFriendshipAccepted(friendship.senderId, friendship.receiverId);
         return sendSuccess(res, 200, { requests });
     }
     catch (error)

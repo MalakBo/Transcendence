@@ -7,7 +7,7 @@ const Users = db.orm.public.User;
 
 function time(value)
 {
-    return new Date(value).getTime();
+    return value.epochMilliseconds;
 }
 
 export async function createConversationForUsers(userAId, userBId)
@@ -41,6 +41,7 @@ export async function listMessages(conversationId, userId, limit = 50)
 
   const rows = await Messages.where({ conversationId })
     .orderBy((m) => m.createdAt.desc())
+    .limit(limit)
     .all();
 
   return rows.reverse();

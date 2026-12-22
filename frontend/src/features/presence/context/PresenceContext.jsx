@@ -31,10 +31,12 @@ export function PresenceProvider({ children }) {
     };
 
     socket.on("presence:update", onUpdate);
+    socket.on("presence:refresh", refreshPresence);
     socket.on("connect", refreshPresence);
 
     return () => {
       socket.off("presence:update", onUpdate);
+      socket.off("presence:refresh", refreshPresence);
       socket.off("connect", refreshPresence);
     };
   }, [refreshPresence]);

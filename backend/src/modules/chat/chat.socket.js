@@ -94,7 +94,7 @@ export function registerChat(io) {
       
         const message = await saveMessage(conversationId, socket.userId, content);
       
-        io.to(`conv:${conversationId}`).emit("message:new", message);
+        io.to(`user:${socket.userId}`).to(`user:${otherId}`).emit("message:new", message);
         reply({ ok: true, id: message.id });
       } catch (error) {
         console.error("message:send error:", error);

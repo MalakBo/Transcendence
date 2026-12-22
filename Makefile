@@ -59,7 +59,7 @@ db-status:
 
 db-migrate:
 	docker compose up -d database
-	docker compose run --rm backend npx prisma db init
+	docker compose run --rm backend npx prisma db migrate
 
 db-reset:
 	docker compose down -v

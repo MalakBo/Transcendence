@@ -108,25 +108,6 @@ export default function LegalPageLayout({
                     </p>
                     
                     <LegalLinks className="text-[#65152D]" />
-
-                    {/* <nav
-                        className="flex flex-wrap gap-6 text-sm"
-                    >
-                        <Link
-                            to="/privacy-policy"
-                            className="hover:underline"
-                        >
-                            Privacy Policy
-                        </Link>
-
-                        <Link
-                            to="/terms-of-service"
-                            className="hover:underline"
-                        >
-                            Terms of Service
-                        </Link>
-                    </nav> */}
-
                 </div>
             </footer>
 

@@ -17,6 +17,8 @@ export default function DeleteUserDialog({
     loading,
     error
 }) {
+    const canDelete = user?.canDelete === true;
+
     return (
         <AlertDialog
             open={Boolean(user)}
@@ -33,9 +35,9 @@ export default function DeleteUserDialog({
                     </AlertDialogTitle>
 
                     <AlertDialogDescription>
-                        You are about to permanently delete
-                        the account of {user?.name}.
-                        This action cannot be undone.
+                        {canDelete
+                            ? `You are about to permanently delete the account of ${user?.name}. This action cannot be undone.`
+                            : user?.deleteReason || "Deletion eligibility is unavailable. Refresh the page and try again."}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
@@ -55,7 +57,7 @@ export default function DeleteUserDialog({
 
                     <Button
                         variant="destructive"
-                        disabled={loading}
+                        disabled={loading || !canDelete}
                         onClick={onConfirm}
                     >
                         {loading ? "Deleting..." : "Delete user"}

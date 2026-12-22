@@ -23,10 +23,8 @@ export const updateProfileInDB = async (organiserId, data) => {
     const user = db.orm.public.User;
     const allowedFeilds = [
         "name",
-        // "avatarUrl",
         "description",
         "location"
-        // "coverImageUrl" cuz someone can bypass your dedicated image-upload endpoint and send an arbitrary URL directly
     ];
     for (const feild of Object.keys(data)){
         if (!allowedFeilds.includes(feild))
@@ -45,7 +43,7 @@ export const getMyEventsInDB = async (userId) => {
 export const getUpcomingEventsInDB = async (userId) => {
     const user = db.orm.public.Event;
     const allEvents = await user.where({ organizerId: userId }).all();
-    const now = Temporal.Now.instant(); // date datatype!!!
+    const now = Temporal.Now.instant();
     const upcomingEvents = allEvents.filter((event) => Temporal.Instant.compare(event.eventDate, now) >= 0); // also here
     return upcomingEvents;
 }
@@ -58,4 +56,22 @@ export const getPastEventsInDB = async (userId) => {
         Temporal.Instant.compare(event.eventDate, now) < 0
     );
     return pastEvents;
+}
+
+export const deleteAvatarInDB = async (organiserId) => {
+    const user = db.orm.public.User;
+    const currentUser = await user.where({ id: organiserId }).first();
+    if (!currentUser)
+        return null;
+    await user.where({ id: organiserId }).update({ avatarUrl: null });
+    return currentUser.avatarUrl;
+}
+
+export const deleteCoverInDB = async (organiserId) => {
+    const user = db.orm.public.User;
+    const currentUser = await user.where({ id: organiserId }).first();
+    if (!currentUser)
+        return null;
+    await user.where({ id: organiserId }).update({ coverImageUrl: null });
+    return currentUser.coverImageUrl;
 }

@@ -1,4 +1,3 @@
-
 import { useParams, Link } from "react-router-dom";
 import BookingRequestForm from "../components/BookingRequestForm.jsx";
 import { useState, useEffect } from "react";
@@ -32,7 +31,7 @@ export default function BookingRequestPage() {
   const [bookings, setBookings] = useState([]);
 
 
-    useEffect(() => {
+  useEffect(() => {
     if (!role) return;
 
     let cancelled = false;
@@ -42,44 +41,26 @@ export default function BookingRequestPage() {
       setError("");
 
       try {
-        if (role === "PROVIDER") {
-          const [servicesData, bookingsData] = await Promise.all([
-            getAvailableServices(),
-            getBookings()
-          ]);
-
-          if (!cancelled) {
-            setServices(servicesData);
-            setBookings(bookingsData.bookings);
-          }
-
-        } else if (role === "ORGANIZER") {
-          const [eventsData, bookingsData] = await Promise.all([
-            getMyEvents(),
-            getBookings()
-          ]);
-
-          if (!cancelled) {
-            setEvents(eventsData);
-            setBookings(bookingsData.bookings);
-          }
-
-        } else {
-          throw new Error(
-            "You are not authorized to create bookings."
-          );
+        if (role !== "PROVIDER" && role !== "ORGANIZER") {
+          throw new Error("You are not authorized to create bookings.");
         }
 
+        const [items, bookingsData] = await Promise.all([
+          role === "PROVIDER" ? getAvailableServices() : getMyEvents(),
+          getBookings()
+        ]);
+
+        if (cancelled) return;
+
+        setServices(role === "PROVIDER" ? items : []);
+        setEvents(role === "ORGANIZER" ? items : []);
+        setBookings(bookingsData.bookings);
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err.message || "Failed to load booking information."
-          );
+          setError(err.message || "Failed to load booking information.");
         }
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
     }
 
@@ -93,7 +74,7 @@ export default function BookingRequestPage() {
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
 
-      {/* Back navigation */}
+      {/*back navigation*/}
       <Button
         asChild
         variant="ghost"
@@ -105,7 +86,7 @@ export default function BookingRequestPage() {
         </Link>
       </Button>
 
-      {/* Booking request card */}
+      {/*booking request card*/}
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">
@@ -147,6 +128,7 @@ export default function BookingRequestPage() {
             </div>
           ) : (
             <BookingRequestForm
+              key={JSON.stringify([currentUser?.id, role, eventId, providerServiceId])}
               role={role}
               eventId={eventId}
               providerServiceId={providerServiceId}

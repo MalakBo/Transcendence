@@ -771,15 +771,6 @@ hr,
     font-size: 13px;
 }
 
-/* Divider */
-.em-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 12px;
-    color: var(--muted-foreground);
-    text-transform: uppercase;
-}
 .em-divider::before,
 .em-divider::after {
     content: "";

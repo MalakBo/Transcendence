@@ -9,11 +9,11 @@ import { friendshipWith } from "../../friends/services/friendshipService";
 export default function ProviderProfileHeader({ provider, currentUser, isOwner = false, onEditProfile, onEditLogo, onEditCover }) {
     const [friendship, setFriendship] = useState(undefined);
     useEffect(() => {
-        if (!provider?.userId) return;
+        if (!provider?.userId || isOwner) return;
         friendshipWith(provider.userId)
             .then(setFriendship)
             .catch(() => setFriendship(null));
-    }, [provider?.userId]);
+    }, [provider?.userId, isOwner]);
 
     if (!provider) {
         return null;

@@ -1,5 +1,5 @@
 import { db } from "../../prisma/db.ts";
-import { AreTheyFriends } from "../friendship/friendship.service.js";
+import { areFriends } from "../friendship/friendship.service.js";
 
 const Conversations = db.orm.public.Conversation;
 const Messages = db.orm.public.Message;
@@ -103,7 +103,7 @@ export async function openConversationWith(userId, otherUserId) {
     const other = await db.orm.public.User.where({ id: otherUserId }).select("id").first()
     if (!other)
         throw new Error("user not found")
-      if (!(await AreTheyFriends(userId, otherUserId))) 
+      if (!(await areFriends(userId, otherUserId))) 
           throw new Error("not friends");
     return createConversationForUsers(userId, otherUserId)
 }

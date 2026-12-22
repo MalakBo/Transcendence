@@ -5,16 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function EditEvent({ eventDetail, onClose, onUpdated }) {
+export function EditEvent({ eventDetail, onClose }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const navigate = useNavigate();
     const [eventInfo, setEventInfo] = useState({
         title: eventDetail.title || "",
         eventType: eventDetail.eventType || "",
-        eventDate: eventDetail.eventDate
-            ? eventDetail.eventDate.slice(0, 10)
-            : "",
+        eventDate: eventDetail.eventDate ? eventDetail.eventDate.slice(0, 10) : "",
         location: eventDetail.location || "",
         guestCount: eventDetail.guestCount ?? "",
         budget: eventDetail.budget ?? "",
@@ -28,10 +26,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
         setError(null);
         try {
             await PatchEvent(eventInfo, eventDetail.id);
-            onUpdated({
-                ...eventDetail,
-                ...eventInfo
-            });
+            navigate("/organizer/me");
             onClose();
         } catch (error) {
             setError(error.message);
@@ -42,20 +37,19 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Event Title */}
+
             <div className="space-y-2">
                 <Label>Event Title</Label>
                 <Input
                     type="text"
+                    required
                     placeholder="Enter event title"
                     value={eventInfo.title}
                     onChange={(event) =>
                         setEventInfo({ ...eventInfo, title: event.target.value })
-                    }
-                />
+                    } />
             </div>
 
-            {/* Event Type */}
             <div className="space-y-2">
                 <Label>Event Type</Label>
                 <select
@@ -68,11 +62,11 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     <option value="Wedding">Wedding</option>
                     <option value="Birthday">Birthday</option>
                     <option value="Conference">Conference</option>
+                    <option value="Conference">Party</option>
                     <option value="Other">Other</option>
                 </select>
             </div>
 
-            {/* Event Date */}
             <div className="space-y-2">
                 <Label>Event Date</Label>
                 <Input
@@ -80,11 +74,9 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     value={eventInfo.eventDate}
                     onChange={(event) =>
                         setEventInfo({ ...eventInfo, eventDate: event.target.value })
-                    }
-                />
+                    } />
             </div>
 
-            {/* Location */}
             <div className="space-y-2">
                 <Label>Location</Label>
                 <Input
@@ -93,14 +85,12 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     value={eventInfo.location}
                     onChange={(event) =>
                         setEventInfo({ ...eventInfo, location: event.target.value })
-                    }
-                />
+                    } />
             </div>
-            {/* Services */}
+
             <div className="min-w-0 space-y-2">
                 <Label>Services</Label>
-
-                <div className="grid min-w-0 grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
                     {[
                         "Photography",
                         "Videography",
@@ -117,8 +107,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     ].map((service) => (
                         <label
                             key={service}
-                            className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-border p-3 hover:bg-muted"
-                        >
+                            className="flex min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-border p-3 hover:bg-muted" >
                             <input
                                 type="checkbox"
                                 checked={eventInfo.services.includes(service)}
@@ -128,12 +117,8 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                                         : eventInfo.services.filter(
                                             (item) => item !== service
                                         );
-
-                                    setEventInfo({ ...eventInfo, services });
-                                }}
-                                className="shrink-0 accent-primary"
-                            />
-
+                                    setEventInfo({ ...eventInfo, services }); }}
+                                className="shrink-0 accent-primary" />
                             <span className="break-words text-sm text-foreground">
                                 {service}
                             </span>
@@ -141,7 +126,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     ))}
                 </div>
             </div>
-            {/* Guest Count and Budget */}
+
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                     <Label>Guest Count</Label>
@@ -150,8 +135,7 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                         value={eventInfo.guestCount}
                         onChange={(event) =>
                             setEventInfo({ ...eventInfo, guestCount: event.target.value })
-                        }
-                    />
+                        } />
                 </div>
                 <div className="space-y-2">
                     <Label>Budget (MAD)</Label>
@@ -160,12 +144,10 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                         value={eventInfo.budget}
                         onChange={(event) =>
                             setEventInfo({ ...eventInfo, budget: event.target.value })
-                        }
-                    />
+                        } />
                 </div>
             </div>
 
-            {/* Description */}
             <div className="space-y-2">
                 <Label>Description</Label>
                 <textarea
@@ -175,26 +157,19 @@ export function EditEvent({ eventDetail, onClose, onUpdated }) {
                     onChange={(event) =>
                         setEventInfo({ ...eventInfo, description: event.target.value })
                     }
-                    className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                />
+                    className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
             </div>
-
             {error && (
                 <p className="text-sm text-danger">{error}</p>
             )}
 
-            {/* Actions */}
-            <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
-                <Button type="button" variant="outline" onClick={onClose} className="w-full sm:w-auto">
+            <div className="flex justify-end gap-3 border-t border-border pt-5">
+                <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
                 </Button>
-
                 <Button
                     type="submit"
-                    disabled={loading}
-                    onClick={() => navigate("/organizer/me")}
-                    className="w-full sm:w-auto"
-                >
+                    disabled={loading} >
                     {loading ? "Saving..." : "Save Changes"}
                 </Button>
             </div>

@@ -1,52 +1,18 @@
 import { useEffect, useState } from "react";
-
-import {
-    Users,
-    CalendarDays,
-    Briefcase,
-    ShieldCheck,
-    Plus,
-    Search
-} from "lucide-react";
+import { Users, CalendarDays, Briefcase, ShieldCheck, Plus, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle
-} from "@/components/ui/card";
-
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue
-} from "@/components/ui/select";
-
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription
-} from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 import UserForm from "../components/UserForm";
 import UserTable from "../components/UserTable";
 import DeleteUserDialog from "../components/DeleteUserDialog";
-
 import {
-    getUsers,
-    getUser,
-    createUser,
-    updateUser,
-    deleteUser,
-    uploadUserImage
+    getUsers, getUser, createUser, updateUser, deleteUser
 } from "../services/adminService";
 
 import {
@@ -62,6 +28,7 @@ export default function AdminUsersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [warning, setWarning] = useState("");
 
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
@@ -104,8 +71,8 @@ export default function AdminUsersPage() {
         };
     }, []);
 
+    const query = search.trim().toLowerCase();
     const filteredUsers = users.filter(user => {
-        const query = search.trim().toLowerCase();
 
         const matchesSearch =
             user.name.toLowerCase().includes(query) ||
@@ -152,23 +119,26 @@ export default function AdminUsersPage() {
         }
     ];
 
-    function openCreateDialog() {
+    function clearFeedback() {
         setActionError("");
         setSuccess("");
+        setWarning("");
+    }
+
+    function openCreateDialog() {
+        clearFeedback();
         setFormDialog({ mode: "create", user: null });
     }
 
     function openEditDialog(user) {
-        setActionError("");
-        setSuccess("");
+        clearFeedback();
         setFormDialog({ mode: "edit", user });
     }
 
     function openDeleteDialog(user) {
-    setActionError("");
-    setSuccess("");
-    setUserToDelete(user);
-}
+        clearFeedback();
+        setUserToDelete(user);
+    }
 
     async function handleView(user) {
         setViewUser(user);
@@ -185,12 +155,32 @@ export default function AdminUsersPage() {
         }
     }
 
-    async function handleSave(data, imageFile) {
+    function storeSavedUser(savedUser, isCreating) {
+        const listUser = {
+            ...savedUser,
+            canDelete: savedUser.canDelete === true
+        };
+
+        setUsers(previous => isCreating
+            ? [...previous, listUser]
+            : previous.map(user => user.id === listUser.id ? listUser : user)
+        );
+    }
+
+    async function refreshUsers() {
+        try {
+            const response = await getUsers();
+            setUsers(response.users);
+        } catch {
+            setWarning("Changes saved, but the list could not be refreshed. Reload the page to get current user information.");
+        }
+    }
+
+    async function handleSave(data) {
     if (!formDialog || saving) return;
 
     setSaving(true);
-    setActionError("");
-    setSuccess("");
+    clearFeedback();
 
     const isCreating = formDialog.mode === "create";
 
@@ -199,60 +189,15 @@ export default function AdminUsersPage() {
             ? await createUser(data)
             : await updateUser(formDialog.user.id, data);
 
-        let savedUser = response.user;
+        storeSavedUser(response.user, isCreating);
 
-        setUsers(previous =>
-            isCreating
-                ? [...previous, savedUser]
-                : previous.map(user =>
-                    user.id === savedUser.id
-                        ? savedUser
-                        : user
-                )
+        setSuccess(isCreating
+            ? "User created successfully."
+            : "User updated successfully."
         );
-
-        if (imageFile) {
-            try {
-                const imageResponse = await uploadUserImage(
-                    savedUser.id,
-                    imageFile
-                );
-
-                savedUser = imageResponse.user;
-
-                setUsers(previous =>
-                    previous.map(user =>
-                        user.id === savedUser.id
-                            ? savedUser
-                            : user
-                    )
-                );
-
-            } catch (imageError) {
-                setFormDialog({
-                    mode: "edit",
-                    user: savedUser
-                });
-
-                setActionError(
-                    "Account saved, but image upload failed: " +
-                    imageError.message +
-                    ". You can retry the image upload."
-                );
-
-                return;
-            }
-        }
-
-        setSuccess(
-            isCreating
-                ? "User created successfully."
-                : "User updated successfully."
-        );
-        const refreshedUsers = await getUsers();
-        setUsers(refreshedUsers.users);
 
         setFormDialog(null);
+        await refreshUsers();
 
     } catch (error) {
         setActionError(error.message);
@@ -261,45 +206,34 @@ export default function AdminUsersPage() {
     }
 }
 
-async function handleDelete() {
-    if (!userToDelete || saving) return;
+    async function handleDelete() {
+        if (!userToDelete || saving) return;
 
-    setActionError("");
-    setSuccess("");
+        clearFeedback();
 
-    if (userToDelete.canDelete !== true) {
-        setActionError(
-            userToDelete.deleteReason ||
-            "Deletion eligibility is unavailable. Refresh the page and try again."
-        );
-        return;
+        if (userToDelete.canDelete !== true) {
+            setActionError(userToDelete.deleteReason ||
+                "Deletion eligibility is unavailable. Refresh the page and try again.");
+            return;
+        }
+
+        setSaving(true);
+        try {
+            await deleteUser(userToDelete.id);
+            setUsers(previous => previous.filter(user => user.id !== userToDelete.id));
+            setSuccess("User deleted successfully.");
+            setUserToDelete(null);
+        } catch (error) {
+            setActionError(error.message);
+        } finally {
+            setSaving(false);
+        }
     }
-
-    setSaving(true);
-
-    try {
-        await deleteUser(userToDelete.id);
-
-        setUsers(previous =>
-            previous.filter(
-                user => user.id !== userToDelete.id
-            )
-        );
-
-        setSuccess("User deleted successfully.");
-        setUserToDelete(null);
-
-    } catch (error) {
-        setActionError(error.message);
-    } finally {
-        setSaving(false);
-    }
-}
 
     return (
         <section className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
 
-            {/* Page header */}
+            {/*page header*/}
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold">
@@ -313,14 +247,14 @@ async function handleDelete() {
 
                 <Button
                     onClick={openCreateDialog}
-                    disabled={loading || Boolean(error)}
+                    disabled={loading || saving || Boolean(error)}
                 >
                     <Plus className="size-4" />
                     Add User
                 </Button>
             </div>
 
-            {/* Statistics */}
+            {/*statistics*/}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {statistics.map(stat => (
                     <Card key={stat.label}>
@@ -345,13 +279,19 @@ async function handleDelete() {
                 ))}
             </div>
 
-            {/* Feedback */}
+            {/*feedback*/}
             {success && (
                 <div
                     role="status"
                     className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
                 >
                     {success}
+                </div>
+            )}
+
+            {warning && (
+                <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    {warning}
                 </div>
             )}
 
@@ -364,7 +304,7 @@ async function handleDelete() {
                 </div>
             )}
 
-            {/* User list */}
+            {/*user list*/}
             <Card>
                 <CardHeader>
                     <CardTitle>All users</CardTitle>
@@ -444,6 +384,7 @@ async function handleDelete() {
                         <>
                             <UserTable
                                 users={filteredUsers}
+                                loading={saving}
                                 onView={handleView}
                                 onEdit={openEditDialog}
                                 onDelete={openDeleteDialog}
@@ -457,7 +398,7 @@ async function handleDelete() {
                 </CardContent>
             </Card>
 
-            {/* Create / Edit dialog */}
+            {/*create-edit dialog*/}
             <Dialog
                 open={Boolean(formDialog)}
                 onOpenChange={open => {
@@ -495,7 +436,7 @@ async function handleDelete() {
                 </DialogContent>
             </Dialog>
 
-            {/* View dialog */}
+            {/*view dialog*/}
             <Dialog
                 open={Boolean(viewUser)}
                 onOpenChange={open => {
@@ -559,13 +500,6 @@ async function handleDelete() {
 
                             <div>
                                 <dt className="text-muted-foreground">
-                                    Phone
-                                </dt>
-                                <dd>{viewUser.phone || "—"}</dd>
-                            </div>
-
-                            <div>
-                                <dt className="text-muted-foreground">
                                     Role
                                 </dt>
                                 <dd>{viewUser.role}</dd>
@@ -593,7 +527,7 @@ async function handleDelete() {
                 </DialogContent>
             </Dialog>
 
-            {/* Delete dialog */}
+            {/*delete dialog*/}
             <DeleteUserDialog
                 user={userToDelete}
                 loading={saving}

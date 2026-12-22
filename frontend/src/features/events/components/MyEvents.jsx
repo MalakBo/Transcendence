@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { getMyEvents, getUpComingEvents, getPastEvents } from "../services/eventService";
 import { useNavigate } from "react-router-dom";
 
-export function MyEvents({ compact = false, organizerId, isOwner = true }) {
+export function MyEvents({organizerId}) {
     const navigate = useNavigate();
     const [events, setEvents] = useState([]);
     const [upcomingEvents, setUpcomingEvents] = useState([]);
@@ -28,7 +28,6 @@ export function MyEvents({ compact = false, organizerId, isOwner = true }) {
                 setLoading(false);
             }
         };
-
         loadEvents();
     }, [organizerId]);
 
@@ -47,13 +46,10 @@ export function MyEvents({ compact = false, organizerId, isOwner = true }) {
                             data-[state=active]:border-primary
                             data-[state=active]:bg-primary
                             data-[state=active]:text-primary-foreground
-                            data-[state=active]:shadow-none"
-                    >
+                            data-[state=active]:shadow-none" >
                         {label} ({list.length})
-                    </TabsTrigger>
-                ))}
+                    </TabsTrigger> ))}
             </TabsList>
-
             {[
                 ["all", events],
                 ["upcoming", upcomingEvents],
@@ -64,28 +60,21 @@ export function MyEvents({ compact = false, organizerId, isOwner = true }) {
                         {list.length === 0 && (
                             <p className="text-sm text-muted-foreground">
                                 No events here yet.
-                            </p>
-                        )}
-
+                            </p> )}
                         {list.map((event) => (
                             <div
                                 key={event.id}
-                                className="flex overflow-hidden rounded-xl border border-border bg-card shadow-sm"
-                            >
+                                className="flex overflow-hidden rounded-xl border border-border bg-card shadow-sm" >
                                 {event.images?.length > 0 ? (
                                     <img
                                         src={event.images[0]}
                                         alt={event.title}
-                                        className="h-32 w-40 shrink-0 object-cover"
-                                    />
-                                ) : (
-                                    <div className="flex h-32 w-40 shrink-0 items-center justify-center bg-muted">
+                                        className="h-32 w-40 shrink-0 object-cover" /> )
+                                        : ( <div className="flex h-32 w-40 shrink-0 items-center justify-center bg-muted">
                                         <span className="text-sm text-muted-foreground">
                                             No image
                                         </span>
-                                    </div>
-                                )}
-
+                                    </div> )}
                                 <div className="flex flex-1 flex-col justify-between p-4">
                                     <div>
                                         <h3 className="font-heading text-base font-semibold text-card-foreground">
@@ -100,27 +89,22 @@ export function MyEvents({ compact = false, organizerId, isOwner = true }) {
                                                 })
                                                 : "No date"}
                                         </p>
-
                                         <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
                                             <MapPin size={14} className="text-primary" />
                                             {event.location || "No location"}
                                         </p>
                                     </div>
-
                                     <div className="flex justify-end">
                                         <button
                                             onClick={() => navigate(`/view-event/${event.id}`)}
-                                            className="grid size-8 place-items-center rounded-full border border-border text-primary hover:bg-muted"
-                                        >
+                                            className="grid size-8 place-items-center rounded-full border border-border text-primary hover:bg-muted" >
                                             <ArrowUpRight size={16} />
                                         </button>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            </div> ))}
                     </div>
-                </TabsContent>
-            ))}
+                </TabsContent> ))}
         </Tabs>
     );
 }

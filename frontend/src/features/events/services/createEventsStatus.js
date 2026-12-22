@@ -1,9 +1,18 @@
 import { apiRequest } from "@/services/api";
 
 export async function postEvent(event) {
-    const data = await apiRequest("api/events/create-event", {
+    return await apiRequest("api/events/create-event", {
         method: "POST",
         body: event
     });
-    return (data);
+}
+
+export async function uploadEventImage(id, picture) {
+    return await apiRequest(`api/events/${id}/image`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": picture.type
+        },
+        body: picture
+    });
 }

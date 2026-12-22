@@ -34,14 +34,14 @@ export const Notifications = async (req, res) => {
     }
 };
 
-export const UnreadNotifications = async (req, res) => {
-    try {
-        const count = await service.getUnreadNotificationsCount(req.user.id);
-        return res.status(200).json({ count });
-    } catch (e) {
-        return fail(res, e);
-    }
-};
+    export const UnreadNotifications = async (req, res) => {
+        try {
+            const count = await service.getUnreadNotificationsCount(req.user.id);
+            return res.status(200).json({ count });
+        } catch (e) {
+            return fail(res, e);
+        }
+    };
 
 export const markAsRead = async (req, res) => {
     try {

@@ -1,15 +1,17 @@
-import { Mail, TrendingUp, CircleCheck, Lightbulb, Trophy, CalendarDays, } from "lucide-react";
+import { Mail,  CircleCheck, Clock, TrendingUp, CalendarDays } from "lucide-react";
 
 function InsightCard({ icon: Icon, title, value }) {
     return (
-        <div className="flex items-center gap-4 rounded-xl border border-[#ded0d3] bg-white p-5">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#f7eff2] text-[#65152d]">
-                <Icon className="size-6 stroke-[1.6]" />
+        <div className="flex items-center gap-4 rounded-xl border border-[#DED0D3] bg-white p-5">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#F7EFF2] text-[#65152D]">
+                <Icon className="size-6" />
             </div>
+
             <div>
-                <p className="!font-serif text-3xl text-[#65152d]">
+                <p className="!font-serif text-3xl text-[#65152D]">
                     {value}
                 </p>
+
                 <p className="mt-1 text-sm text-neutral-600">
                     {title}
                 </p>
@@ -19,134 +21,160 @@ function InsightCard({ icon: Icon, title, value }) {
 }
 
 export default function ProviderInsights({ bookings = [] }) {
-    const totalBookings = bookings.length;
-    const acceptedBookings = bookings.filter(
+    const total = bookings.length;
+
+    const accepted = bookings.filter(
         (booking) => booking.status === "ACCEPTED"
     ).length;
 
-    const completedBookings = bookings.filter(
-        (booking) => booking.status === "COMPLETED"
+    const pending = bookings.filter(
+        (booking) => booking.status === "PENDING"
     ).length;
 
-     const rejectedBookings = bookings.filter(
+    const rejected = bookings.filter(
         (booking) => booking.status === "REJECTED"
     ).length;
 
-    const successfulBookings =
-        acceptedBookings + completedBookings;
+    // Acceptance rate
+    const decided = accepted + rejected;
     
-    const decidedBookings =
-        successfulBookings + rejectedBookings;
     let acceptanceRate = "N/A";
-
-    if (decidedBookings > 0) {
-        acceptanceRate = `${Math.round(
-            (successfulBookings / decidedBookings) * 100
-        )}%`;
+    
+    if (decided > 0) {
+        acceptanceRate = Math.round(accepted / decided * 100) + "%";
     }
-    // Booking requests created during the last 7 days
-    const now = Date.now();
 
-    const sevenDaysAgo =
-        now - 7 * 24 * 60 * 60 * 1000;
+    // Incoming requests during the last seven days
+    const now = Date.now();
+    const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
+
     const recentRequests = bookings.filter((booking) => {
-        const createdAt = new Date(booking.createdAt).getTime();
-        return createdAt >= sevenDaysAgo && createdAt <= now;
+        const date = new Date(booking.createdAt).getTime();
+
+        return (
+            booking.direction === "INCOMING" &&
+            date >= sevenDaysAgo &&
+            date <= now
+        );
     }).length;
 
-    // Count booking requests for each service
+    // Monthly activity
+    const today = new Date();
+    const activity = [];
+    let maximum = 1;
 
-    const serviceCounts = new Map();
+    for (let i = 5; i >= 0; i--) {
+        const month = new Date(
+            today.getFullYear(),
+            today.getMonth() - i,
+            1
+        );
 
-    bookings.forEach((booking) => {
-        const serviceName = booking.serviceName;
+        let count = 0;
 
-        if (serviceName) {
-            const currentCount =
-                serviceCounts.get(serviceName) || 0;
+        for (const booking of bookings) {
+            const date = new Date(booking.createdAt);
 
-            serviceCounts.set(serviceName, currentCount + 1);
+            if (
+                date.getMonth() === month.getMonth() &&
+                date.getFullYear() === month.getFullYear()
+            ) {
+                count++;
+            }
         }
-    });
 
-    const sortedServices = [...serviceCounts.entries()].sort(
-        (a, b) => b[1] - a[1]
-    );
+        if (count > maximum) {
+            maximum = count;
+        }
 
-    const mostRequestedService =
-        sortedServices.length > 0
-            ? sortedServices[0][0]
-            : null;
-    
+        activity.push({
+            month: month.toLocaleString("en", { month: "short" }),
+            count,
+        });
+    }
 
     return (
-        <section className="border-t border-[#d9cbc8] pt-7">
+        <section>
             <h2 className="provider-display !text-2xl sm:!text-3xl">
                 Activity & Insights
             </h2>
+
             <p className="mt-2 text-sm text-neutral-600">
-                Understand your business performance and booking activity.
+                Track your booking activity and performance.
             </p>
 
-            {/* Analytics cards */}
-
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {/* Statistics */}
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <InsightCard
                     icon={Mail}
                     title="Total requests"
-                    value={totalBookings}
+                    value={total}
                 />
+
+                <InsightCard
+                    icon={CircleCheck}
+                    title="Accepted bookings"
+                    value={accepted}
+                />
+
+                <InsightCard
+                    icon={Clock}
+                    title="Pending requests"
+                    value={pending}
+                />
+
                 <InsightCard
                     icon={TrendingUp}
                     title="Acceptance rate"
                     value={acceptanceRate}
                 />
-
-                <InsightCard
-                    icon={CircleCheck}
-                    title="Completed bookings"
-                    value={completedBookings}
-                />
             </div>
-            <div className="mt-5 rounded-xl border border-[#ded0d3] bg-white p-5">
-                <div className="flex items-center gap-3">
-                    <Lightbulb className="size-5 text-[#65152d]" />
-                    <h3 className="font-semibold text-[#34242a]">
-                        Your insights
-                    </h3>
+
+            {/* Monthly activity */}
+            <div className="mt-5 rounded-xl border border-[#DED0D3] bg-white p-5">
+                <h3 className="font-semibold text-[#34242A]">
+                    Booking activity
+                </h3>
+
+                <p className="mt-1 text-sm text-neutral-500">
+                    Requests over the last six months
+                </p>
+
+                <div className="mt-6 flex items-end justify-between gap-3">
+                    {activity.map((item) => (
+                        <div
+                            key={item.month}
+                            className="flex flex-1 flex-col items-center gap-2"
+                        >
+                            <span className="text-sm font-semibold text-[#65152D]">
+                                {item.count}
+                            </span>
+
+                            <div className="flex h-28 w-full max-w-12 items-end rounded-lg bg-[#F7EFF2]">
+                                <div
+                                    className="w-full rounded-lg bg-[#65152D]"
+                                    style={{
+                                        height: `${item.count / maximum * 100}%`,
+                                    }}
+                                />
+                            </div>
+
+                            <span className="text-xs text-neutral-500">
+                                {item.month}
+                            </span>
+                        </div>
+                    ))}
                 </div>
-                <div className="mt-4 space-y-4 border-t border-[#eee5e7] pt-4">
+            </div>
 
-                    <div className="flex items-center gap-3">
+            {/* Recent activity */}
+            <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#F7EFF2] p-4">
+                <CalendarDays className="size-5 shrink-0 text-[#65152D]" />
 
-                        <Trophy className="size-5 shrink-0 text-[#65152d]" />
-
-                        <p className="text-sm text-neutral-600">
-
-                            {mostRequestedService ? (
-                                <>
-                                    <strong>{mostRequestedService}</strong>
-                                    {" is your most requested service."}
-                                </>
-                            ) : (
-                                "Your most requested service will appear here once you have booking activity."
-                            )}
-
-                        </p>
-
-                    </div>
-
-                    <div className="flex items-center gap-3">
-
-                        <CalendarDays className="size-5 shrink-0 text-[#65152d]" />
-
-                        <p className="text-sm text-neutral-600">
-                            You have{" "}
-                            <strong>{recentRequests}</strong>
-                            {" booking requests from the last 7 days."}
-                        </p>
-                    </div>
-                </div>
+                <p className="text-sm text-[#48343D]">
+                    Requests received in the last 7 days:
+                    <strong> {recentRequests}</strong>
+                </p>
             </div>
         </section>
     );

@@ -122,7 +122,7 @@ export default function ProviderProfileForm({ profileToEdit, onProfileUpdated, o
             </div>
 
             {error && (
-                <p role="alert" className="text-sm text-red-700">
+                <p className="text-sm text-red-700">
                     {error}
                 </p>
             )}

@@ -77,12 +77,12 @@ export function useEventList() {
     const locationKeyword = location.trim().toLowerCase();
 
     const filteredEvents = events.filter((event) => {
-        const matchesSearch = !keyword || [event.title, event.description, event.eventType].some(
-            (value) => String(value ?? "").toLowerCase().includes(keyword));
+        const matchesSearch = event.title.toLowerCase().includes(keyword) ||
+            (event.description || "").toLowerCase().includes(keyword) ||
+            event.eventType.toLowerCase().includes(keyword);
 
-        const matchesLocation = !locationKeyword || String(event.location ?? "")
-            .toLowerCase()
-            .includes(locationKeyword);
+        const matchesLocation =
+            event.location.toLowerCase().includes(locationKeyword);
         
         const matchesCategory = !category || event.services?.includes(category);
 

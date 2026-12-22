@@ -55,6 +55,7 @@ function ProviderDetail({ id }) {
         <main className="provider-page !block min-h-screen bg-background w-full px-4 py-6 sm:px-8 sm:py-8">
             <div className="mx-auto max-w-6xl">
 
+                {/* Return organizers to services and providers to events. */}
                 <Link
                     to={isOrganizer ? "/services" : "/events"}
                     className="mb-6 inline-flex items-center gap-2 text-sm !text-neutral-600 hover:!text-[#65152d]">
@@ -62,8 +63,9 @@ function ProviderDetail({ id }) {
                     {isOrganizer ? "Back to services" : "Back to events"}
                 </Link>
 
+                {/* Loading, error and missing profile states */}
                 {loading && (
-                    <div role="status" className="space-y-5 animate-pulse">
+                    <div className="space-y-5 animate-pulse">
                         <div className="h-64 rounded-2xl bg-neutral-100" />
 
                         <div className="h-12 w-2/3 rounded-lg bg-neutral-100" />
@@ -75,7 +77,7 @@ function ProviderDetail({ id }) {
                 )}
 
                 {!loading && error && (
-                    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+                    <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
                         {error}
                     </p>
                 )}
@@ -97,6 +99,7 @@ function ProviderDetail({ id }) {
                             onEditLogo={handleEditLogo}
                             onEditCover={handleEditCover}/>
 
+                        {/* Business description */}
                         <section className="border-t border-[#e6e0e2] pt-6">
                             <h2 className="provider-display !text-2xl sm:!text-3xl">
                                 About us
@@ -108,6 +111,7 @@ function ProviderDetail({ id }) {
                             </p>
                         </section>
 
+                        {/* Services and owner actions */}
                         <section className="border-t border-[#e6e0e2] pt-6">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
@@ -127,8 +131,9 @@ function ProviderDetail({ id }) {
                                 )}
                             </div>
 
+                            {/* A service can be saved even if its photo upload fails. */}
                             {notice && (
-                                <p role="alert" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                                     {notice}
                                 </p>
                             )}
@@ -146,7 +151,7 @@ function ProviderDetail({ id }) {
                             </div>
                         </section>
 
-
+                        {/* Edit business profile */}
                         {isOwner && dialog?.type === "profile" && (
                             <Dialog open onOpenChange={handleDialogChange}>
                                 <DialogContent className="provider-dialog max-h-[90dvh] overflow-y-auto sm:max-w-lg">
@@ -176,6 +181,8 @@ function ProviderDetail({ id }) {
                                 </DialogContent>
                             </Dialog>
                         )}
+
+                        {/* Only the owner can see booking insights. They load separately from the profile. */}
                         {isOwner && (
                             <section className="border-t border-[#e6e0e2] pt-6">
 
@@ -197,6 +204,7 @@ function ProviderDetail({ id }) {
                             </section>
                         )}
 
+                        {/* Add or edit a service */}
                         {isOwner && dialog?.type === "service" && (
                             <Dialog open onOpenChange={handleDialogChange}>
                                 <DialogContent className="provider-dialog max-h-[90dvh] overflow-y-auto sm:max-w-[640px]">
@@ -233,6 +241,7 @@ function ProviderDetail({ id }) {
                             </Dialog>
                         )}
 
+                        {/* Change or remove the business logo or cover */}
                         {isOwner && dialog?.type === "photo" && (
                             <ProviderPhotoDialog
                                 key={dialog.service?.id || dialog.kind}
@@ -243,6 +252,7 @@ function ProviderDetail({ id }) {
                                 onPhotoUpdated={handlePhotoUpdated}/>
                         )}
 
+                        {/* Confirm service deletion */}
                         {isOwner && dialog?.type === "delete" && (
                             <Dialog open onOpenChange={handleDialogChange}>
                                 <DialogContent className="provider-dialog sm:max-w-md">
@@ -274,7 +284,7 @@ function ProviderDetail({ id }) {
                                     </p>
 
                                     {deleteError && (
-                                        <p role="alert" className="text-sm text-red-700">
+                                        <p className="text-sm text-red-700">
                                             {deleteError}
                                         </p>
                                     )}

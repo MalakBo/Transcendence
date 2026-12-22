@@ -114,7 +114,6 @@ export default function ServiceDetailsDialog({ service, provider, categoryName, 
                         Book service
                     </Link>
                 </DialogFooter>
-
             </DialogContent>
         </Dialog>
     );

@@ -25,7 +25,7 @@ const roles = [
         image: "/images/landing/provider.jpeg",
         imageAlt: "A professional event service provider",
         benefits: [
-            "Showcase your services and portfolio",
+            "Showcase your services and connect with organizers",
             "Discover upcoming events",
             "Connect with potential clients"
         ],

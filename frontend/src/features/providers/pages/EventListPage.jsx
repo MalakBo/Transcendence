@@ -8,9 +8,9 @@ import ProviderSearchBar from "../components/ProviderSearchBar";
 
 const inputClassName =
     "w-full rounded-lg border border-[#E0D4D8] " +
-    "bg-[#FAF7F6] px-4 py-3 text-sm text-[#242124] " +
-    "placeholder:text-neutral-400 focus:border-[#65152D] " +
-    "focus:outline-none focus:ring-2 focus:ring-[#65152D]/10";
+    "bg-[#FAF7F6] px-4 py-3 text-sm text-foreground " +
+    "placeholder:text-neutral-400 focus:border-primary " +
+    "focus:outline-none focus:ring-2 focus:ring-primary/10";
 
 const labelClassName =
     "mb-2 block text-sm font-medium text-[#48343D]";
@@ -42,6 +42,7 @@ return (
         <main className="provider-page !block min-h-screen w-full bg-[#F2E9E6] px-2 py-6 sm:px-4 sm:py-8">
             <div className="mx-auto w-full max-w-6xl">
 
+                {/* Page heading */}
                 <section className="mb-7">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] !text-[#65152D]">
                         Explore opportunities
@@ -57,6 +58,7 @@ return (
                     </p>
                 </section>
 
+                {/* Search, location and budget filters */}
                 <section className="mb-6 flex flex-col gap-5 rounded-2xl border border-[#DED0D3] bg-white p-6 shadow-sm sm:p-8">
                     <div className="flex items-center gap-3">
                         <SlidersHorizontal className="size-5 text-[#65152D]" />
@@ -141,12 +143,14 @@ return (
                         </button>
                     </div>
 
+                    {/* Sort events by budget */}
                     <SortSelect
                         sort={sort}
                         label="Budget"
                         onSortChange={handleSortChange}/>
                 </section>
 
+                {/* Filter events by requested service */}
                 <div className="mb-8">
                     <CategoryButtons
                         categories={categories}
@@ -159,13 +163,6 @@ return (
                     <h2 className="!font-serif !text-2xl !font-normal !text-[#34242A]">
                         Available Events
                     </h2>
-
-                    {!loading && !error && (
-                        <p className="text-sm text-neutral-500">
-                            {filteredEvents.length}{" "}
-                            {filteredEvents.length === 1 ? "event found" : "events found"}
-                        </p>
-                    )}
                 </div>
 
                 {loading && (
@@ -178,12 +175,12 @@ return (
 
                 {!loading && error && (
                     <div
-                        role="alert"
                         className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
                         {error}
                     </div>
                 )}
 
+                {/* Offer a filter reset when no events match */}
                 {!loading && !error && filteredEvents.length === 0 && (
                     <div className="rounded-2xl border border-dashed border-[#CDB9BF] bg-white/60 px-6 py-16 text-center">
                         <CalendarDays className="mx-auto mb-4 size-10 stroke-1 text-[#65152D]" />
@@ -206,6 +203,7 @@ return (
                     </div>
                 )}
 
+                {/* Display only the events on the current page */} 
                 {!loading && !error && visibleEvents.length > 0 && (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {visibleEvents.map((event) => (
@@ -216,6 +214,7 @@ return (
                     </div>
                 )}
 
+                {/* Show navigation when the results span multiple pages */}
                 {!loading && !error && totalPages > 1 && (
                     <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                         <button

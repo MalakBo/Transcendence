@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "@/services/api";
 
 export async function uploadPhoto(endpoint, file) {
-    const response = await fetch(`${API_BASE_URL.replace(/\/$/, "")}${endpoint}`, {
+    const response = await fetch(API_BASE_URL + endpoint, {
         method: "PATCH",
         credentials: "include",
         headers: {

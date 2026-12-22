@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
-import { getProviderBookings } from "./providerApi";
-import { getProviderById, getProviderServices, getCategories, deleteProviderService } from "./providerApi";
+import { getProviderBookings, getProviderById, getProviderServices, getCategories, deleteProviderService } from "./providerApi";
 
 export function useProviderDetail(id) {
     const [provider, setProvider] = useState(null);
@@ -104,18 +103,11 @@ export function useProviderDetail(id) {
                     return;
                 }
 
-                const data =
-                    response?.data?.bookings ??
-                    response?.bookings ??
-                    response?.data ??
-                    response;
-
-                if (!Array.isArray(data)) {
+                if (!Array.isArray(response.bookings)) {
                     throw new Error("Invalid bookings response.");
                 }
 
-                setBookings(data);
-
+                setBookings(response.bookings);
             } catch (err) {
                 if (!cancelled) {
                     setInsightsError(

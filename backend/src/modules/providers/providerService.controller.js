@@ -1,8 +1,5 @@
 import { createProviderService, getProviderServices, updateProviderService, deleteProviderService, getServiceCategories, discoverServices, } from "./providerService.service.js";
 
-// CREATE PROVIDER SERVICE
-// POST /api/providers/:providerId/services
-
 export async function createService(req, res) {
   try {
     const { providerId } = req.params;
@@ -138,7 +135,6 @@ export async function getServices(req, res) {
   }
 }
 
-// PATCH /api/providers/:providerId/services/:serviceId
 export async function updateService(req, res) {
   try {
     const { providerId, serviceId } = req.params;
@@ -198,7 +194,6 @@ export async function updateService(req, res) {
   }
 }
 
-// DELETE /api/providers/:providerId/services/:serviceId
 export async function deleteService(req, res) {
   try {
     const { providerId, serviceId } = req.params;

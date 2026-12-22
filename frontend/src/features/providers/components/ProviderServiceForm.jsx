@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { getImageUrl } from "@/services/api";
 import ImageUpload from "@/components/ui/ImageUpload";
 import { Button } from "@/components/ui/button";
 import { createService, updateService, uploadServicePhoto } from "../services/providerApi";
@@ -223,7 +222,6 @@ export default function ProviderServiceForm({ providerId, categories = [], servi
                     label="Service image (optional)"
                     value={image}
                     onChange={setImage}
-                    currentImage={getImageUrl(serviceToEdit?.imageUrl)}
                     disabled={loading}
                     aspectRatio="aspect-[3/1]"
                 />
@@ -232,7 +230,6 @@ export default function ProviderServiceForm({ providerId, categories = [], servi
 
             {error && (
                 <p
-                    role="alert"
                     className="text-sm text-red-700 sm:col-span-2"
                 >
                     {error}

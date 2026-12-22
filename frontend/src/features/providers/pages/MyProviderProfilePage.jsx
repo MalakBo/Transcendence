@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { apiRequest } from "../../../services/api";
+import { getMyProvider, initializeMyProvider } from "../services/providerApi";
 import "../components/provider-dialogs.css";
 
 export default function MyProviderProfilePage() {
@@ -14,19 +14,12 @@ export default function MyProviderProfilePage() {
         let cancelled = false;
         async function loadMyProfile() {
             try {
-                let response = await apiRequest(
-                    "/api/providers/me"
-                );
+                let response = await getMyProvider();
                 if (cancelled) {
                     return;
                 }
                 if (!response.data) {
-                    response = await apiRequest(
-                        "/api/providers/me",
-                        {
-                            method: "POST",
-                        }
-                    );
+                    response = await initializeMyProvider();
                 }
                 if (cancelled) {
                     return;
@@ -37,9 +30,7 @@ export default function MyProviderProfilePage() {
                     );
                 }
 
-                navigate(
-                    `/providers/${response.data.id}`,
-                    {replace: true,});
+                navigate( `/providers/${response.data.id}`, {replace: true,});
             } catch (err) {
                 if (!cancelled) {
                     setError(
@@ -72,7 +63,6 @@ export default function MyProviderProfilePage() {
 
                 {loading && (
                     <p
-                        role="status"
                         className="text-neutral-500">
                         Loading your provider profile...
                     </p>
@@ -80,7 +70,6 @@ export default function MyProviderProfilePage() {
 
                 {!loading && error && (
                     <div
-                        role="alert"
                         className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-700">
                         {error}
                     </div>

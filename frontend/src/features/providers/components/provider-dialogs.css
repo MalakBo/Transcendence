@@ -131,24 +131,8 @@
 }
 
 /* Inputs containing icons */
-.provider-form .field-with-icon {
-    position: relative;
-}
 
-.provider-form .field-with-icon > svg {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 17px;
-    height: 17px;
-    color: #96727e;
-    pointer-events: none;
-}
 
-.provider-form .field-with-icon input {
-    padding-left: 42px;
-}
 
 /* Price input */
 .provider-form .service-price-field {

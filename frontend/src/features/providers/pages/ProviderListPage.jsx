@@ -39,6 +39,8 @@ export default function ProviderListPage() {
 return (
   <main className="provider-page !block min-h-screen w-full bg-[#F2E9E6] px-4 py-6 sm:px-6 sm:py-8">
     <div className="mx-auto w-full max-w-6xl">
+
+    {/* Page heading */}
     <section className="mb-7">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] !text-[#65152D]">
             Find your perfect team
@@ -51,6 +53,8 @@ return (
             your next event to life.
         </p>
     </section>
+
+    {/* Page heading */}
     <section className="mb-6 flex flex-col gap-5 rounded-2xl border border-[#DED0D3] bg-white p-6 shadow-sm sm:p-8">
 
         <div className="flex items-center gap-3">
@@ -108,6 +112,7 @@ return (
           </div>
     </section>
 
+    {/* Service categories */}
     <div className="mb-8">
         <CategoryButtons
             categories={categories}
@@ -118,6 +123,8 @@ return (
                 setPage(1);
             }}/>
     </div>
+
+    {/* Services heading and results count */}
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9CBC8] pb-4">
         <h2 className="!font-serif !text-2xl !font-normal !text-[#34242A]">
             Explore Services
@@ -132,17 +139,21 @@ return (
             </p>
         )}
     </div>
-      {loading && (
-        <p className="text-neutral-500">
-          Loading services...
-        </p>
-      )}
+        
+    {loading && (
+      <p className="text-neutral-500">
+        Loading services...
+      </p>
+    )}
 
-      {!loading && error && (
-        <p role="alert" className="text-red-600">
-          {error}
-        </p>
-      )}
+
+    {!loading && error && (
+      <p className="text-red-600">
+        {error}
+      </p>
+    )}
+
+    {/* No matching services */}
     {!loading && !error && services.length === 0 && (
         <div className="rounded-2xl border border-dashed border-[#CDB9BF] bg-white/60 px-6 py-16 text-center">
 
@@ -166,6 +177,7 @@ return (
         </div>
     )}
 
+    {/* Service cards */}
     {!loading && !error && services.length > 0 && (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
@@ -178,6 +190,8 @@ return (
           ))}
         </div>
     )}
+
+    {/* Pagination */}
     {!loading && !error && (page > 1 || hasMore) && (
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
 

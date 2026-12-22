@@ -15,9 +15,9 @@ export default function SearchBar({ search, onSearchChange, placeholder, label, 
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 className="block w-full rounded-lg border border-[#E0D4D8]
-                    bg-[#FAF7F6] py-3 pl-12 pr-4 text-sm text-[#242124]
-                    placeholder:text-neutral-400 focus:border-[#65152D]
-                    focus:outline-none focus:ring-2 focus:ring-[#65152D]/10"
+                    bg-[#FAF7F6] py-3 pl-12 pr-4 text-sm text-foreground
+                    placeholder:text-neutral-400 focus:border-primary
+                    focus:outline-none focus:ring-2 focus:ring-primary/10"
             />
         </div>
     );

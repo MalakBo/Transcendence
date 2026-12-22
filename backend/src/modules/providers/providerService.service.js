@@ -112,7 +112,7 @@ export async function createProviderService(providerId, userId, data) {
     price: data.price,
     pricingType: data.pricingType,
   });
-    // tell the friends about the new service
+
     await notifyFriends(userId, "CREATED", "SERVICE", newService.id, `New service: ${newService.name}`);
   return {
     status: "success",
@@ -219,7 +219,7 @@ export async function  updateProviderService( providerId, serviceId, userId, upd
      if (!updatedService) {
     return { status: "service_not_found" };
   }
-    //tell friends about updated service
+  
         await notifyFriends(userId, "UPDATED", "SERVICE", serviceId, `Service updated: ${updatedService.name}`);
   return {
     status: "success",

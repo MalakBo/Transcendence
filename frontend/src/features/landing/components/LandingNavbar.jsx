@@ -44,6 +44,7 @@ export default function LandingNavbar() {
                     )}
                 </button>
             </div>
+            
             {/* Mobile navigation */}
             {menuOpen && (
                 <nav id="landing-mobile-menu" aria-label="Mobile navigation" className="landing-mobile-menu lg:hidden">

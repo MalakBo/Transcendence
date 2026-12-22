@@ -1,38 +1,34 @@
 export default function CategoryButtons({ categories, category, onCategoryChange, allLabel }) {
+    function getButtonClass(selected) {
+        let style = "rounded-full border px-5 py-2.5 text-sm font-medium transition";
+
+        if (selected) {
+            style += " border-primary bg-primary !text-primary-foreground";
+        } else {
+            style += " border-[#DED0D3] bg-white !text-primary hover:bg-[#F7EFF2]";
+        }
+
+        return style;
+    }
+
     return (
         <div className="flex flex-wrap gap-2">
             <button
                 type="button"
-                aria-pressed={!category}
                 onClick={() => onCategoryChange("")}
-                className={`rounded-full border px-5 py-2.5 text-sm font-medium transition ${
-                    !category
-                        ? "border-[#65152D] bg-[#65152D] !text-white"
-                        : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-                }`}>
-                
+                className={getButtonClass(!category)}>
                 {allLabel}
             </button>
 
-            {categories.map((item) => {
-                const isActive = category === item.name;
-
-                return (
-                    <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={() => onCategoryChange(item.name)}
-                        className={`rounded-full border px-5 py-2.5 text-sm font-medium transition ${
-                            isActive
-                                ? "border-[#65152D] bg-[#65152D] !text-white"
-                                : "border-[#DED0D3] bg-white !text-[#65152D] hover:bg-[#F7EFF2]"
-                        }`}
-                    >
-                        {item.name}
-                    </button>
-                );
-            })}
+            {categories.map((item) => (
+                <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onCategoryChange(item.name)}
+                    className={getButtonClass(category === item.name)}>
+                    {item.name}
+                </button>
+            ))}
         </div>
     );
 }

@@ -25,13 +25,8 @@ export default function EventCard({ event }) {
 
     const imageUrl = getImageUrl(uploadedImage);
     let eventDate = "Date not specified";
-
     if (event.eventDate) {
-        eventDate = new Date(event.eventDate).toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
+        eventDate = new Date(event.eventDate).toLocaleDateString();
     }
 
     let budget = "Not specified";
@@ -106,8 +101,7 @@ export default function EventCard({ event }) {
 
                     <Link
                         to={`/view-event/${event.id}`}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition-colors hover:bg-[#490E20]"
-                    >
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#65152D] px-4 py-2.5 text-sm font-medium !text-white transition-colors hover:bg-[#490E20]">
                         View event
                         <ArrowUpRight className="size-4" />
                     </Link>

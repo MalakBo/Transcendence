@@ -59,14 +59,12 @@ export default function ProviderPhotoDialog({ provider, kind, open, onClose, onP
         try {
             let response;
 
-            
                 if (remove) {
                     response = await removeProviderPhoto(provider.id, kind);
                 } else {
                     response = await uploadProviderPhoto(provider.id, kind, file);
                 }
-
-
+                
             if (!response.data?.id) {
                 throw new Error("Invalid photo update response.");
             }
@@ -116,7 +114,7 @@ export default function ProviderPhotoDialog({ provider, kind, open, onClose, onP
                     aspectRatio={aspectRatio}/>
 
                 {error && (
-                    <p role="alert" className="text-sm text-red-700">
+                    <p className="text-sm text-red-700">
                         {error}
                     </p>
                 )}

@@ -79,7 +79,6 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                             type="button"
                             size="icon"
                             variant="outline"
-                            aria-label="Edit business logo"
                             onClick={onEditLogo}
                             className="provider-secondary absolute -bottom-1 -right-1 rounded-full shadow-sm">
                             <Camera className="size-4" />

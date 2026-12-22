@@ -6,8 +6,7 @@ export default function ProviderFilter({ categories,location, category, minPrice
         "placeholder:text-neutral-400 focus:border-[#65152D] " +
         "focus:outline-none focus:ring-2 focus:ring-[#65152D]/10";
 
-    const labelClassName =
-        "mb-2 block text-sm font-medium text-[#48343D]";
+    const labelClassName = "mb-2 block text-sm font-medium text-[#48343D]";
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col gap-2">

@@ -15,13 +15,8 @@ import {
     getUsers, getUser, createUser, updateUser, deleteUser
 } from "../services/adminService";
 
-import {
-    Avatar,
-    AvatarImage,
-    AvatarFallback
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-import { getImageUrl } from "@/services/api";
 
 export default function AdminUsersPage() {
     const [users, setUsers] = useState([]);
@@ -465,11 +460,6 @@ export default function AdminUsersPage() {
 
                             <div className="flex justify-center pb-4">
                                 <Avatar className="size-24 border-2 border-primary/20">
-                                    <AvatarImage
-                                        src={getImageUrl(viewUser.avatarUrl) || undefined}
-                                        alt={viewUser.name}
-                                        className="object-cover"
-                                    />
 
                                     <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">
                                         {viewUser.name

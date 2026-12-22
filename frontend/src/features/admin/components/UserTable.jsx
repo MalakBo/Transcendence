@@ -98,7 +98,6 @@ export default function UserTable({
                                         variant="ghost"
                                         size="icon"
                                         title="View user"
-                                        aria-label={`View ${user.name}`}
                                         disabled={loading}
                                         onClick={() => onView(user)}
                                     >
@@ -111,7 +110,6 @@ export default function UserTable({
                                                 variant="ghost"
                                                 size="icon"
                                                 title="Edit user"
-                                                aria-label={`Edit ${user.name}`}
                                                 disabled={loading}
                                                 onClick={() => onEdit(user)}
                                             >
@@ -122,7 +120,6 @@ export default function UserTable({
                                                 variant="ghost"
                                                 size="icon"
                                                 title="Delete user"
-                                                aria-label={`Delete ${user.name}`}
                                                 className="text-destructive"
                                                 disabled={loading}
                                                 onClick={() => onDelete(user)}

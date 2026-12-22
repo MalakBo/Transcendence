@@ -169,7 +169,6 @@ export default function BookingsPage() {
       {/*page error*/}
       {error && (
         <div
-          role="alert"
           className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"
         >
           {error}
@@ -187,7 +186,6 @@ export default function BookingsPage() {
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
               <Input
-                aria-label="Search bookings"
                 placeholder="Search by event or service..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -201,7 +199,6 @@ export default function BookingsPage() {
               onValueChange={setStatusFilter}
             >
               <SelectTrigger
-                aria-label="Filter by booking status"
                 className="w-full sm:w-44"
               >
                 <SelectValue />

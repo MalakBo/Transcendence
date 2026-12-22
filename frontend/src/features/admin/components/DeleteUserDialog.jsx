@@ -43,7 +43,6 @@ export default function DeleteUserDialog({
 
                 {error && (
                     <p
-                        role="alert"
                         className="text-sm text-destructive"
                     >
                         {error}

@@ -185,7 +185,6 @@ export default function UserForm({
 
             {error && (
                 <p
-                    role="alert"
                     className="text-sm text-destructive"
                 >
                     {error}

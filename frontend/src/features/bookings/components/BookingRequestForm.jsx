@@ -155,14 +155,13 @@ export default function BookingRequestForm({
       {/*error msg*/}
       {existingBooking && (
         <div
-          role="alert"
           className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
         >
           {duplicateMessage}
         </div>
       )}
       {error && error !== duplicateMessage && (
-        <p role="alert" className="text-sm text-destructive">
+        <p className="text-sm text-destructive">
           {error}
         </p>
       )}

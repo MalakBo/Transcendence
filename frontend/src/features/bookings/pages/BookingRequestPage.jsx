@@ -104,8 +104,6 @@ export default function BookingRequestPage() {
           {loading ? (
             <div
               className="space-y-6"
-              role="status"
-              aria-label="Loading booking information"
             >
               <div className="space-y-2">
                 <Skeleton className="h-4 w-32" />
@@ -121,7 +119,6 @@ export default function BookingRequestPage() {
             </div>
           ) : error ? (
             <div
-              role="alert"
               className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive"
             >
               {error}

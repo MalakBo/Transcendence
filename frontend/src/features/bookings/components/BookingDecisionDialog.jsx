@@ -54,7 +54,7 @@ export default function BookingDecisionDialog({
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p className="text-sm text-destructive">
             {error}
           </p>
         )}

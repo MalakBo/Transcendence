@@ -277,7 +277,6 @@ export default function AdminUsersPage() {
             {/*feedback*/}
             {success && (
                 <div
-                    role="status"
                     className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700"
                 >
                     {success}
@@ -285,14 +284,13 @@ export default function AdminUsersPage() {
             )}
 
             {warning && (
-                <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                     {warning}
                 </div>
             )}
 
             {error && (
                 <div
-                    role="alert"
                     className="rounded-lg border border-destructive/30 p-3 text-destructive"
                 >
                     {error}
@@ -310,7 +308,6 @@ export default function AdminUsersPage() {
                             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
                             <Input
-                                aria-label="Search users"
                                 placeholder="Search by name or email..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
@@ -322,7 +319,7 @@ export default function AdminUsersPage() {
                             value={roleFilter}
                             onValueChange={setRoleFilter}
                         >
-                            <SelectTrigger aria-label="Filter by role">
+                            <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
 
@@ -346,7 +343,7 @@ export default function AdminUsersPage() {
                             value={statusFilter}
                             onValueChange={setStatusFilter}
                         >
-                            <SelectTrigger aria-label="Filter by status">
+                            <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
 
@@ -452,7 +449,7 @@ export default function AdminUsersPage() {
                     {viewLoading ? (
                         <Skeleton className="h-40 w-full" />
                     ) : viewError ? (
-                        <p role="alert" className="text-destructive">
+                        <p className="text-destructive">
                             {viewError}
                         </p>
                     ) : viewUser && (

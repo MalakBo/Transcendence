@@ -39,7 +39,6 @@ export default function LegalPageLayout({
                 <div className="mb-10">
                     <Icon
                         className="mb-4 size-10 text-[#65152D]"
-                        aria-hidden="true"
                     />
 
                     <h1 className="!font-serif text-4xl font-semibold !text-[#65152D]">
@@ -60,7 +59,6 @@ export default function LegalPageLayout({
                         </h2>
 
                         <nav
-                            aria-label="Table of contents"
                             className="flex flex-col gap-3"
                         >
                             {sections.map((section, index) => (
@@ -112,7 +110,6 @@ export default function LegalPageLayout({
                     <LegalLinks className="text-[#65152D]" />
 
                     {/* <nav
-                        aria-label="Legal navigation"
                         className="flex flex-wrap gap-6 text-sm"
                     >
                         <Link

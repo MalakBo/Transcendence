@@ -1,13 +1,9 @@
-export const API_BASE_URL = import.meta.env.VITE_API_URL || "https://localhost:4430";
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 export async function apiRequest(endpoint, { method = "GET", body, ...options } = {}) {
   const headers = new Headers(options.headers);
-  const isFormData = body instanceof FormData;
-  if (body !== undefined && !isFormData) {
+  if (body !== undefined) {
     headers.set("Content-Type", "application/json");
-  }
-  if(isFormData) {
-    headers.delete("Content-Type");
   }
 
 const url = `${API_BASE_URL.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
@@ -19,13 +15,9 @@ const requestOptions = {
   credentials: "include"
 };
 
-if (body !== undefined) {
-  if (isFormData) {
-    requestOptions.body = body;
-    
-  } else {
-    requestOptions.body = JSON.stringify(body);
-  }
+if (body !== undefined)
+{
+  requestOptions.body = JSON.stringify(body);
 }
 
 const response = await fetch(url, requestOptions);

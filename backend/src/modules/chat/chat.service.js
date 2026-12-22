@@ -68,24 +68,38 @@ export async function listConversations(userId)
     Conversations.where({ userLowId: userId }).all(),
     Conversations.where({ userHighId: userId }).all(),
   ]);
+
   const rows = [...asLow, ...asHigh];
 
   const items = await Promise.all(
     rows.map(async (c) => {
       const otherId = c.userLowId === userId ? c.userHighId : c.userLowId;
-      const [other, messages] = await Promise.all([
-        Users.where({ id: otherId }).select("id", "name", "avatarUrl").first(),
-        Messages.where({ conversationId: c.id })
-            .orderBy((m) => m.createdAt.desc())
-            .limit(1)
-            .first(),
-      ]);
-      const last = messages;
+
+      const other = await Users.where({ id: otherId })
+        .select("id", "name", "role", "avatarUrl")
+        .first();
+
+      const messages = await Messages.where({ conversationId: c.id })
+        .orderBy((m) => m.createdAt.desc())
+        .limit(1)
+        .first();
+
+      let avatar = other?.avatarUrl;
+
+      if (other?.role === "PROVIDER") {
+        const profile = await db.orm.public.ProviderProfile
+          .where({ userId: otherId })
+          .first();
+
+        avatar = profile?.logoUrl || avatar;
+      }
+
       return {
         id: c.id,
         with: other,
-        lastMessage: last ?? null,
-        sortTime: time(last ? last.createdAt : c.createdAt),
+        avatarUrl: avatar,
+        lastMessage: messages ?? null,
+        sortTime: time(messages ? messages.createdAt : c.createdAt),
       };
     })
   );

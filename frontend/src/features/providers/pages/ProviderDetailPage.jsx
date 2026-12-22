@@ -8,6 +8,7 @@ import ProviderProfileForm from "../components/ProviderProfileForm";
 import ProviderServiceForm from "../components/ProviderServiceForm";
 import ProviderPhotoDialog from "../components/ProviderPhotoDialog";
 import ProviderServices from "../components/ProviderServices";
+import ProviderInsights from "../../analytics/components/ProviderInsights";
 
 import "../components/provider-dialogs.css";
 
@@ -31,6 +32,9 @@ function ProviderDetail({ id }) {
         dialog,
         isOwner,
         isOrganizer,
+        bookings,
+        insightsLoading,
+        insightsError,
         setSaving,
         closeDialog,
         handleDialogChange,
@@ -52,10 +56,10 @@ function ProviderDetail({ id }) {
             <div className="mx-auto max-w-6xl">
 
                 <Link
-                    to="/providers"
+                    to={isOrganizer ? "/services" : "/events"}
                     className="mb-6 inline-flex items-center gap-2 text-sm !text-neutral-600 hover:!text-[#65152d]">
                     <ArrowLeft className="size-4" />
-                    Back to providers
+                    {isOrganizer ? "Back to services" : "Back to events"}
                 </Link>
 
                 {loading && (
@@ -114,9 +118,9 @@ function ProviderDetail({ id }) {
 
                                 {isOwner && (
                                     <Button
-                                        type="button"
-                                        className="provider-primary"
-                                        onClick={handleAddService}>
+                                    type="button"
+                                    className="provider-primary"
+                                    onClick={handleAddService}>
                                         <Plus className="size-4" />
                                         Add service
                                     </Button>
@@ -138,7 +142,7 @@ function ProviderDetail({ id }) {
                                     onAdd={handleAddService}
                                     onEdit={handleEditService}
                                     onDelete={handleConfirmDelete}
-                                />
+                                    />
                             </div>
                         </section>
 
@@ -171,6 +175,26 @@ function ProviderDetail({ id }) {
                                         onCancel={closeDialog}/>
                                 </DialogContent>
                             </Dialog>
+                        )}
+                        {isOwner && (
+                            <section className="border-t border-[#e6e0e2] pt-6">
+
+                                {insightsLoading && (
+                                    <p className="mt-4 text-sm text-neutral-500">
+                                        Loading insights...
+                                    </p>
+                                )}
+
+                                {insightsError && (
+                                    <p className="mt-4 text-sm text-red-700">
+                                        {insightsError}
+                                    </p>
+                                )}
+
+                                {!insightsLoading && !insightsError && (
+                                    <ProviderInsights bookings={bookings} />
+                                )}
+                            </section>
                         )}
 
                         {isOwner && dialog?.type === "service" && (

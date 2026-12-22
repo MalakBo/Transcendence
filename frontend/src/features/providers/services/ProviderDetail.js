@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../../context/AuthContext";
+import { getProviderBookings } from "./providerApi";
 import { getProviderById, getProviderServices, getCategories, deleteProviderService } from "./providerApi";
 
 export function useProviderDetail(id) {
@@ -16,6 +17,9 @@ export function useProviderDetail(id) {
     const [deleteError, setDeleteError] = useState("");
 
     const [dialog, setDialog] = useState(null);
+    const [bookings, setBookings] = useState([]);
+    const [insightsLoading, setInsightsLoading] = useState(true);
+    const [insightsError, setInsightsError] = useState("");
 
     const isOwner = 
         currentUser?.role === "PROVIDER" &&
@@ -57,30 +61,80 @@ export function useProviderDetail(id) {
                 }
             }
         }
-
+        
         async function loadCategories() {
             try {
                 const response = await getCategories();
                 if (cancelled)
                     return;
-            
+                
                 if (Array.isArray(response.data)) {
                     setCategories(response.data);
                 } else {
                     setCategories([]);
                 }
-            
+                
             } catch (err) {
                 console.error("Failed to load service categories:", err);
             }
         }
         loadProvider();
         loadCategories();
-
+        
         return () => {
             cancelled = true;
         };
     }, [id]);
+    
+    useEffect(() => {
+        if (!isOwner) {
+            return;
+        }
+
+        let cancelled = false;
+
+        async function loadBookings() {
+            try {
+                setInsightsLoading(true);
+                setInsightsError("");
+
+                const response = await getProviderBookings();
+
+                if (cancelled) {
+                    return;
+                }
+
+                const data =
+                    response?.data?.bookings ??
+                    response?.bookings ??
+                    response?.data ??
+                    response;
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Invalid bookings response.");
+                }
+
+                setBookings(data);
+
+            } catch (err) {
+                if (!cancelled) {
+                    setInsightsError(
+                        err.message || "Failed to load insights."
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setInsightsLoading(false);
+                }
+            }
+        }
+
+        loadBookings();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOwner, id]);
 
     function openDialog(nextDialog) {
         if (!isOwner) {
@@ -239,6 +293,9 @@ export function useProviderDetail(id) {
         dialog,
         isOwner,
         isOrganizer,
+        bookings,
+        insightsLoading,
+        insightsError,
         setSaving,
         closeDialog,
         handleDialogChange,

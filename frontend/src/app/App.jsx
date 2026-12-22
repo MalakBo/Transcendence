@@ -15,8 +15,6 @@ import LandingPage from "../features/landing/pages/LandingPage";
 // Organizer event management
 import { CreateEvent } from "../features/events/pages/createEvent.jsx";
 import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
-import { EditProfile } from "../features/events/components/editProfile.jsx";
-import { EditEvent } from "../features/events/components/editEvent.jsx";
 import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
 
 // Bookings
@@ -134,15 +132,11 @@ export default function App() {
                     <Route element={<ProtectedRoute allowedRoles={["ORGANIZER"]} />}>
                         <Route path="/create-event" element={<CreateEvent />} />
                         <Route path="/services" element={<ProviderListPage />} />
-
                         <Route
                             path="/bookings/request/service/:providerServiceId"
                             element={<BookingRequestPage />}
                         />
-
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
-                        <Route path="/organizer/edit-profile" element={<EditProfile />} />
-                        <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
                     </Route>
 
                         {/* Shared event details route */}

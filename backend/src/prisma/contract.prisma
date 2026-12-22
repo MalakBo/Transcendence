@@ -263,12 +263,16 @@ model Friendship {
   receiverId String
   receiver   User                 @relation("ReceivedFriendRequests", fields:[receiverId], references:[id], onDelete: Cascade)
 
+  // Same two users in a fixed order, so A->B and B->A share one unique key
+  userLowId  String
+  userHighId String
+
   status     FriendshipStatus     @default(PENDING)
 
   createdAt  DateTime             @default(now())
   updatedAt  temporal.updatedAt()
 
-  @@unique([senderId, receiverId])
+  @@unique([userLowId, userHighId])
   @@index([receiverId, status])
   @@index([senderId, status])
 }

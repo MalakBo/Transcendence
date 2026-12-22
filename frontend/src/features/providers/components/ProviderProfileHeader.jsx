@@ -140,7 +140,7 @@ export default function ProviderProfileHeader({ provider, currentUser, isOwner =
                                 name={provider.businessName}
                                 onRemoved={() => setFriendship(null)}/>
                         ) : (
-                            <SendRequestButton receiverId={provider.userId} />
+                            <SendRequestButton receiverId={provider.userId} friendship={friendship} />
                         )}
                     </div>
                 )}

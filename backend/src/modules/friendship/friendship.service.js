@@ -39,19 +39,22 @@ export function canUsersBeFriends(sender, receiver)
     return true;
 }
 
+function orderedPair(userA, userB)
+{
+    const [userLowId, userHighId] = userA < userB ? [userA, userB] : [userB, userA];
+    return { userLowId, userHighId };
+}
+
+export function isDuplicateFriendshipError(error)
+{
+    return error?.sqlState === "23505"
+        && error?.constraint === "Friendship_userLowId_userHighId_key";
+}
+
 export async function findRelationshipBetween(userA, userB)
 {
     return await db.orm.public.Friendship
-        .where((friendship) => or(
-            and(
-                friendship.senderId.eq(userA),
-                friendship.receiverId.eq(userB)
-            ),
-            and(
-                friendship.senderId.eq(userB),
-                friendship.receiverId.eq(userA)
-            )
-        ))
+        .where(orderedPair(userA, userB))
         .first();
 }
 
@@ -62,14 +65,8 @@ export async function relationshipExists(senderId, receiverId)
 
 export async function areFriends(userA, userB)
 {
-    const friendship = await db.orm.public.Friendship
-        .where({ status: "ACCEPTED" })
-        .where((f) => or(
-            and(f.senderId.eq(userA), f.receiverId.eq(userB)),
-            and(f.senderId.eq(userB), f.receiverId.eq(userA))
-        ))
-        .first();
-    return friendship != null;
+    const friendship = await findRelationshipBetween(userA, userB);
+    return friendship?.status === "ACCEPTED";
 }
 
 export async function getUserFriends(userId)
@@ -113,6 +110,7 @@ export async function sendRequest(senderId, receiverId)
     const request = await db.orm.public.Friendship.create({
         senderId: senderId,
         receiverId: receiverId,
+        ...orderedPair(senderId, receiverId),
     });
     //send request notification
     const sender = await findUserById(senderId);

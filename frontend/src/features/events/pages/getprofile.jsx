@@ -281,7 +281,7 @@ export function OrganizerProfile({ isOwner = true }) {
                                                 userId={id}
                                                 name={profileInfo.name || "this organizer"}
                                                 onRemoved={() => setFriendship(null)} /> )
-                                                : ( <SendRequestButton receiverId={id} />
+                                                : ( <SendRequestButton receiverId={id} friendship={friendship} />
                                         )}
                                     </div> )}
                             </div>

@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'6778313ff560cd389654db39664004cd961f785e4a2960d2848c164296aa298d'>;
+  StorageHashBase<'cb0ad8d410edfd9e82e22dc33d1b7552b34b7e0144171dc3125a802c85168259'>;
 export type ExecutionHash =
   ExecutionHashBase<'213e8312673b14ef1407db7417d570bfed15b7664bfe0d3ea8fd5547ff7156a9'>;
 export type ProfileHash =
@@ -291,6 +291,8 @@ export type FieldOutputTypes = {
       readonly senderId: CodecTypes['pg/text@1']['output'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userHighId: CodecTypes['pg/text@1']['output'];
+      readonly userLowId: CodecTypes['pg/text@1']['output'];
     };
     readonly Message: {
       readonly content: CodecTypes['pg/text@1']['output'];
@@ -402,6 +404,8 @@ export type FieldInputTypes = {
       readonly senderId: CodecTypes['pg/text@1']['input'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userHighId: CodecTypes['pg/text@1']['input'];
+      readonly userLowId: CodecTypes['pg/text@1']['input'];
     };
     readonly Message: {
       readonly content: CodecTypes['pg/text@1']['input'];
@@ -513,6 +517,8 @@ export type StorageColumnTypes = {
       readonly senderId: CodecTypes['pg/text@1']['output'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly userHighId: CodecTypes['pg/text@1']['output'];
+      readonly userLowId: CodecTypes['pg/text@1']['output'];
     };
     readonly Message: {
       readonly content: CodecTypes['pg/text@1']['output'];
@@ -624,6 +630,8 @@ export type StorageColumnInputTypes = {
       readonly senderId: CodecTypes['pg/text@1']['input'];
       readonly status: 'PENDING' | 'ACCEPTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly userHighId: CodecTypes['pg/text@1']['input'];
+      readonly userLowId: CodecTypes['pg/text@1']['input'];
     };
     readonly Message: {
       readonly content: CodecTypes['pg/text@1']['input'];
@@ -743,6 +751,8 @@ export namespace Models {
     senderId: CodecTypes['pg/text@1']['output'];
     status: 'PENDING' | 'ACCEPTED';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    userHighId: CodecTypes['pg/text@1']['output'];
+    userLowId: CodecTypes['pg/text@1']['output'];
     receiver: public_User;
     sender: public_User;
     readonly [RelationKeys]?: 'receiver' | 'sender';
@@ -1158,9 +1168,19 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: false;
                 };
+                readonly userHighId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly userLowId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['senderId', 'receiverId'] }];
+              uniques: readonly [{ readonly columns: readonly ['userLowId', 'userHighId'] }];
               indexes: readonly [
                 {
                   readonly name: 'Friendship_receiverId_idx_fe124f44';
@@ -2052,6 +2072,14 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly userHighId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userLowId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly receiver: {
@@ -2083,6 +2111,8 @@ type ContractBase = Omit<
                 readonly senderId: { readonly column: 'senderId' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userHighId: { readonly column: 'userHighId' };
+                readonly userLowId: { readonly column: 'userLowId' };
               };
             };
           };

@@ -10,6 +10,8 @@ import { useAuth } from "@/context/AuthContext";
 import { SendRequestButton } from "../../friends/components/SendRequestButton";
 import { RemoveFriendButton } from "../../friends/components/RemoveFriendButton";
 import { friendshipWith } from "../../friends/services/friendshipService";
+import { getBookings } from "../../bookings/services/bookingServices.js";
+import ProviderInsights from "../../analytics/components/ProviderInsights";
 
 export function OrganizerProfile({ isOwner = true }) {
     const navigate = useNavigate();
@@ -21,6 +23,9 @@ export function OrganizerProfile({ isOwner = true }) {
     const [editOpen, setEditOpen] = useState(false);
     const [profileInfo, setProfile] = useState({});
     const [friendship, setFriendship] = useState(undefined);
+    const [bookings, setBookings] = useState([]);
+    const [insightsLoading, setInsightsLoading] = useState(true);
+    const [insightsError, setInsightsError] = useState("");
 
     const canAddFriend = Boolean(
         !isOwner &&
@@ -50,7 +55,20 @@ export function OrganizerProfile({ isOwner = true }) {
             .then(setFriendship)
             .catch(() => setFriendship(null));
     }, [id, canAddFriend]);
-
+    useEffect(() => {
+        if (!isOwner) return;
+        const loadBookings = async () => {
+            try {
+                const response = await getBookings();
+                setBookings(response.bookings || []);
+            } catch (error) {
+                setInsightsError(error.message || "Failed to load insights.");
+            } finally {
+                setInsightsLoading(false);
+            }
+        };
+        loadBookings();
+    }, [isOwner]);
     async function handleAvatarChange(event) {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -308,6 +326,19 @@ export function OrganizerProfile({ isOwner = true }) {
                                 isOwner={isOwner} />
                         </div>
                     </section>
+                    {isOwner && (
+                        <section className="px-3 py-8 sm:px-5">
+                            {insightsLoading && (
+                                <p className="text-sm text-neutral-500">Loading insights...</p>
+                            )}
+                            {insightsError && (
+                                <p className="text-sm text-red-700">{insightsError}</p>
+                            )}
+                            {!insightsLoading && !insightsError && (
+                                <ProviderInsights bookings={bookings} />
+                            )}
+                        </section>
+                    )}
 
                     {isOwner && (
                         <EditProfile

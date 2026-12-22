@@ -9,7 +9,7 @@ function navigateByRole(role) {
         return "/events";
 
     if (role === "ORGANIZER")
-        return "/organizer/home";
+        return "/services";
 
     return "/notAllowed";
 }

@@ -19,7 +19,6 @@ import { OrganizerProfile } from "../features/events/pages/getprofile.jsx";
 import { EditProfile } from "../features/events/components/editProfile.jsx";
 import { EditEvent } from "../features/events/components/editEvent.jsx";
 import { ViewEvent } from "../features/events/pages/viewEvent.jsx";
-import { OrganizerHome } from "../features/events/pages/home.jsx";
 
 // Bookings
 import BookingsPage from "../features/bookings/pages/BookingsPage";
@@ -68,7 +67,7 @@ function HomePage() {
     }
 
     if (user.role === "ORGANIZER") {
-        return <Navigate to="/organizer/home" replace />;
+        return <Navigate to="/services" replace />;
     }
 
     return <Navigate to="/notAllowed" replace />;
@@ -148,7 +147,6 @@ export default function App() {
                         <Route path="/organizer/me" element={<OrganizerProfile />} />
                         <Route path="/organizer/edit-profile" element={<EditProfile />} />
                         <Route path="/organizer/edit-event/:id" element={<EditEvent />} />
-                        <Route path="/organizer/home" element={<OrganizerHome />} />
                     </Route>
 
                         {/* Shared event details route */}

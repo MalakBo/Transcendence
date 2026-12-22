@@ -2,14 +2,8 @@ import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-    Avatar,
-    AvatarImage,
-    AvatarFallback
-} from "@/components/ui/avatar";
 
-import { getImageUrl } from "@/services/api";
-
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 export default function UserTable({
     users,
     onView,
@@ -47,11 +41,6 @@ export default function UserTable({
                                 <div className="flex items-center gap-3">
 
                                     <Avatar className="size-10 shrink-0">
-                                        <AvatarImage
-                                            src={getImageUrl(user.avatarUrl) || undefined}
-                                            alt={user.name}
-                                            className="object-cover"
-                                        />
 
                                         <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                                             {user.name

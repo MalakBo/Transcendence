@@ -3,7 +3,7 @@ import { Check, UserPlus } from "lucide-react";
 
 import { sendRequest } from "../services/friendshipService";
 
-export function SendRequestButton({ receiverId })
+export function SendRequestButton({ receiverId, friendship })
 {
     const [status, setStatus] = useState("idle");
     const [error, setError] = useState(null);
@@ -25,6 +25,13 @@ export function SendRequestButton({ receiverId })
         }
     }
 
+    if (friendship?.status === "PENDING")
+    return (
+        <button className="em-button em-button-white em-button-sm" disabled>
+            {friendship.sentByMe ? "Request sent" : "They already sent you a request"}
+        </button>
+    );
+    
     function renderLabel()
     {
         if (status === "sent") return <><Check />Request sent</>;

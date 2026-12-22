@@ -656,6 +656,20 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
+              },
+              "userHighId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userLowId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -711,6 +725,12 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "userHighId": {
+                  "column": "userHighId"
+                },
+                "userLowId": {
+                  "column": "userLowId"
                 }
               },
               "namespaceId": "public",
@@ -1965,6 +1985,16 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "nativeType": "timestamptz",
                   "nullable": false
+                },
+                "userHighId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "userLowId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
                 }
               },
               "foreignKeys": [
@@ -2047,8 +2077,8 @@
               "uniques": [
                 {
                   "columns": [
-                    "senderId",
-                    "receiverId"
+                    "userLowId",
+                    "userHighId"
                   ]
                 }
               ]
@@ -2736,7 +2766,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6778313ff560cd389654db39664004cd961f785e4a2960d2848c164296aa298d"
+    "storageHash": "cb0ad8d410edfd9e82e22dc33d1b7552b34b7e0144171dc3125a802c85168259"
   },
   "execution": {
     "executionHash": "213e8312673b14ef1407db7417d570bfed15b7664bfe0d3ea8fd5547ff7156a9",

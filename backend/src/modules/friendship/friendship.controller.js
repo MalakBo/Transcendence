@@ -43,6 +43,8 @@ export async function sendRequest(req, res)
     }
     catch (error)
     {
+        if (friendshipService.isDuplicateFriendshipError(error))
+            return sendError(res, 409, "A friendship already exists");
         return serverError(res, error);
     }
 }

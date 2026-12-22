@@ -1,0 +1,286 @@
+[
+  {
+    "id": "dropConstraint.Friendship.Friendship_senderId_receiverId_key",
+    "label": "Drop constraint \"Friendship_senderId_receiverId_key\" on \"Friendship\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Friendship_senderId_receiverId_key",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Friendship_senderId_receiverId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Friendship_senderId_receiverId_key",
+          "public",
+          "\"public\".\"Friendship\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Friendship_senderId_receiverId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" DROP CONSTRAINT \"Friendship_senderId_receiverId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Friendship_senderId_receiverId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Friendship_senderId_receiverId_key",
+          "public",
+          "\"public\".\"Friendship\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Friendship.userLowId",
+    "label": "Add column \"userLowId\" to \"Friendship\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userLowId",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userLowId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userLowId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userLowId\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ADD COLUMN \"userLowId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userLowId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userLowId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Friendship.userHighId",
+    "label": "Add column \"userHighId\" to \"Friendship\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userHighId",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userHighId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userHighId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"userHighId\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ADD COLUMN \"userHighId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userHighId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userHighId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.friendship_unique_pair",
+    "label": "Backfill user pairs and remove duplicate friendships",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Fill userLowId and userHighId",
+        "sql": "\n              UPDATE public.\"Friendship\"\n              SET \"userLowId\"  = LEAST(\"senderId\" COLLATE \"C\", \"receiverId\" COLLATE \"C\"),\n                  \"userHighId\" = GREATEST(\"senderId\" COLLATE \"C\", \"receiverId\" COLLATE \"C\");\n            "
+      },
+      {
+        "description": "Keep one row per pair: ACCEPTED first, then the oldest",
+        "sql": "\n              DELETE FROM public.\"Friendship\" f\n              USING (\n                SELECT \"id\", ROW_NUMBER() OVER (\n                  PARTITION BY \"userLowId\", \"userHighId\"\n                  ORDER BY (\"status\" = 'ACCEPTED') DESC, \"createdAt\" ASC, \"id\" ASC\n                ) AS rn\n                FROM public.\"Friendship\"\n              ) ranked\n              WHERE f.\"id\" = ranked.\"id\" AND ranked.rn > 1;\n            "
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "alterNullability.setNotNull.Friendship.userLowId",
+    "label": "Set NOT NULL on \"Friendship\".\"userLowId\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userLowId",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userLowId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userLowId"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"userLowId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Friendship\" WHERE \"userLowId\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"userLowId\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ALTER COLUMN \"userLowId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userLowId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userLowId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Friendship.userHighId",
+    "label": "Set NOT NULL on \"Friendship\".\"userHighId\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "userHighId",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"userHighId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userHighId"
+        ]
+      },
+      {
+        "description": "ensure no NULL values in \"userHighId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Friendship\" WHERE \"userHighId\" IS NULL) AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"userHighId\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ALTER COLUMN \"userHighId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"userHighId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Friendship",
+          "userHighId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Friendship.Friendship_userLowId_userHighId_key",
+    "label": "Add unique constraint on \"Friendship\" (userLowId, userHighId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Friendship_userLowId_userHighId_key",
+        "table": "Friendship"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Friendship_userLowId_userHighId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Friendship_userLowId_userHighId_key",
+          "public",
+          "\"public\".\"Friendship\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Friendship_userLowId_userHighId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Friendship\" ADD CONSTRAINT \"Friendship_userLowId_userHighId_key\" UNIQUE (\"userLowId\", \"userHighId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Friendship_userLowId_userHighId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Friendship_userLowId_userHighId_key",
+          "public",
+          "\"public\".\"Friendship\""
+        ]
+      }
+    ]
+  }
+]

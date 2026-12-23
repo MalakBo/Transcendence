@@ -32,13 +32,11 @@ export function validateForm(values, rules) {
         const rule = rules[field];
         const value = values[field] ?? "";
 
-        // Required validation
         if (rule.required && !value.trim()) {
             errors[field] = rule.message;
             continue;
         }
 
-        // Email format validation
         if (rule.type === "email" && value) {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -47,12 +45,10 @@ export function validateForm(values, rules) {
             }
         }
 
-        // Minimum length validation
         if (rule.minLength && value.length < rule.minLength && value) {
             errors[field] = rule.message;
         }
 
-        // Compare with another field
         if (rule.matches && value !== values[rule.matches]) {
             errors[field] = rule.matchMessage;
         }

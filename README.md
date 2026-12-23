@@ -9,7 +9,7 @@ feed org: /services
 feed providers: /events
 
 ---------commands for changing the db-----------
-# EventMatch (Transcendence) - Setup Guide
+# EventMeet (Transcendence) - Setup Guide
 
 Everything runs in Docker. You don't need Node, Postgres, or Prisma installed on your machine.
 

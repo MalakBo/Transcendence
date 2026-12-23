@@ -38,7 +38,7 @@ export async function createProviderProfile(userId, data) {
   if (existingProvider) {
     return { status: "already_exists" };
   }
-  //hm
+
   const newProvider = await db.orm.public.ProviderProfile.create({
   userId: userId,
   businessName: data.businessName,

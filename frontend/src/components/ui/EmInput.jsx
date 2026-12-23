@@ -1,4 +1,3 @@
-// icon: a lucide icon, for example Mail or User
 export function EmInput({ label, icon: Icon, error, ...props }) {
     return (
         <div className={error ? "em-input em-input-error" : "em-input"}>

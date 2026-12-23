@@ -44,7 +44,7 @@ export const getUpcomingEventsInDB = async (userId) => {
     const user = db.orm.public.Event;
     const allEvents = await user.where({ organizerId: userId }).all();
     const now = Temporal.Now.instant();
-    const upcomingEvents = allEvents.filter((event) => Temporal.Instant.compare(event.eventDate, now) >= 0); // also here
+    const upcomingEvents = allEvents.filter((event) => Temporal.Instant.compare(event.eventDate, now) >= 0);
     return upcomingEvents;
 }
 

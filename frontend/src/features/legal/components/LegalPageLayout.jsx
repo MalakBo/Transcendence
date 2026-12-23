@@ -20,7 +20,7 @@ export default function LegalPageLayout({
                         className="flex items-center gap-2 text-xl font-semibold text-[#65152D]"
                     >
                         <Zap className="size-7" />
-                        EventMatch
+                        EventMeet
                     </Link>
 
                     <Button asChild variant="outline">
@@ -104,7 +104,7 @@ export default function LegalPageLayout({
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
 
                     <p className="text-sm text-muted-foreground">
-                        © {new Date().getFullYear()} EventMatch
+                        © {new Date().getFullYear()} EventMeet
                     </p>
                     
                     <LegalLinks className="text-[#65152D]" />

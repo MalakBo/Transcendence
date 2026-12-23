@@ -10,7 +10,7 @@ export default function GetStarted() {
 
     function chooseRole(role) {
         Cookies.set("userRole", role, {
-            expires: 1 / 144, // 10 minutes (1 day / 144)
+            expires: 1 / 144, //10minutes/(24h * 60min)
             sameSite: "lax",
             secure: window.location.protocol === "https:",
             path: "/",

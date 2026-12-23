@@ -36,14 +36,13 @@ const start = async () => {
     await seedCategories();
 
     httpServer.listen(PORT, () => {
-      console.log(`EventMatch API running on http://localhost:${PORT}`);
+      console.log(`EventMeet API running on http://localhost:${PORT}`);
     });
   } catch (err) {
     console.error("SERVER STARTUP ERROR:", err);
     console.error("ORIGINAL CAUSE:", err.cause);
     console.error("ERROR DETAILS:", err.meta);
     process.exit(1);
-    // It terminates the Node.js process with exit code 1, indicating failure.
   }
 };
 

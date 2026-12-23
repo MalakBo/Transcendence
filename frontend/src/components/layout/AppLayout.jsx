@@ -5,8 +5,6 @@ import { Footer } from "../layout/Footer";
 
 export function AppLayout() {
     return (
-        //presence status
-
         <PresenceProvider>
             <div className="flex min-h-screen flex-col bg-[#F2E9E6]">
 

@@ -30,7 +30,7 @@ export default function BookingsPage() {
   const [message, setMessage] = useState("");
   const [decisionError, setDecisionError] = useState("");
 
-  // Retrieve bookings when the authenticated user changes.
+//retrieve bookings when the authenticated user changes.
   useEffect(() => {
     if (!currentUser?.id) return;
 

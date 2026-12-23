@@ -6,15 +6,15 @@ const sections = [
         id: "introduction",
         title: "Introduction and Acceptance",
         paragraphs: [
-            "Welcome to EventMatch, an educational event management platform developed as part of the ft_transcendence project.",
-            "These Terms of Service describe the rules and responsibilities associated with using the platform. By using EventMatch, you agree to follow these rules."
+            "Welcome to EventMeet, an educational event management platform developed as part of the ft_transcendence project.",
+            "These Terms of Service describe the rules and responsibilities associated with using the platform. By using EventMeet, you agree to follow these rules."
         ]
     },
     {
         id: "platform-purpose",
         title: "Platform Purpose",
         paragraphs: [
-            "EventMatch connects event organizers with service providers and facilitates event discovery, service discovery, booking requests and communication.",
+            "EventMeet connects event organizers with service providers and facilitates event discovery, service discovery, booking requests and communication.",
             "The platform provides tools for collaboration between users. It does not guarantee that an event will take place or that a service will be delivered."
         ]
     },
@@ -56,7 +56,7 @@ const sections = [
             "Duplicate pending or accepted booking requests for the same event and service are not permitted.",
             "Only the recipient of a pending booking request may accept or reject it.",
             "Users must review the relevant event or service information before sending or responding to a booking request.",
-            "An accepted booking records the recipient's acceptance within the platform. EventMatch does not independently guarantee service delivery, payment or fulfillment of arrangements between users."
+            "An accepted booking records the recipient's acceptance within the platform. EventMeet does not independently guarantee service delivery, payment or fulfillment of arrangements between users."
         ]
     },
 
@@ -129,7 +129,7 @@ const sections = [
         id: "availability",
         title: "Availability and Limitations",
         paragraphs: [
-            "EventMatch is an educational software project. Features may be modified, temporarily unavailable or affected by technical issues.",
+            "EventMeet is an educational software project. Features may be modified, temporarily unavailable or affected by technical issues.",
             "The platform facilitates interactions between users but does not independently verify the quality of services or guarantee the successful completion of events.",
             "Users remain responsible for evaluating service providers, organizers and arrangements made through the platform."
         ]
@@ -139,7 +139,7 @@ const sections = [
         title: "Changes and Contact",
         paragraphs: [
             "These Terms of Service may be updated as the platform develops or its functionality changes.",
-            "Questions concerning these terms or the use of the platform should be directed to the EventMatch project team."
+            "Questions concerning these terms or the use of the platform should be directed to the EventMeet project team."
         ]
     }
 ];
@@ -148,7 +148,7 @@ export default function TermsOfServicePage() {
     return (
         <LegalPageLayout
             title="Terms of Service"
-            description="Understand the rules, responsibilities and conditions for using EventMatch."
+            description="Understand the rules, responsibilities and conditions for using EventMeet."
             icon={FileText}
             sections={sections}
         />

@@ -6,7 +6,7 @@ const sections = [
         id: "introduction",
         title: "Introduction",
         paragraphs: [
-            "EventMatch is an educational web application developed as part of the ft_transcendence project. It connects event organizers with service providers and supports event management, bookings, social connections and communication.",
+            "EventMeet is an educational web application developed as part of the ft_transcendence project. It connects event organizers with service providers and supports event management, bookings, social connections and communication.",
             "This Privacy Policy explains what information is processed when you use the platform, why it is used and how it is handled."
         ]
     },
@@ -14,7 +14,7 @@ const sections = [
         id: "account-information",
         title: "Account and Personal Information",
         paragraphs: [
-            "When you register or update your account, EventMatch processes information such as your name, email address, password, account role and account status.",
+            "When you register or update your account, EventMeet processes information such as your name, email address, password, account role and account status.",
             "Depending on the information you provide, the platform may also process your profile picture, cover image, location and description.",
             "Account information is used for authentication, identification, access control and account management."
         ]
@@ -51,7 +51,7 @@ const sections = [
     id: "analytics",
     title: "Activity and Insights",
     paragraphs: [
-        "EventMatch uses existing booking information to generate activity statistics for organizers and service providers.",
+        "EventMeet uses existing booking information to generate activity statistics for organizers and service providers.",
         "These statistics may include total requests, accepted and pending bookings, acceptance rates, recent incoming requests and monthly booking activity.",
         "The insights feature helps users monitor their own activity and is based on booking records available to their accounts."
     ]
@@ -77,7 +77,7 @@ const sections = [
         id: "notifications",
         title: "Notifications and Online Presence",
         paragraphs: [
-            "EventMatch processes notification information related to supported activities, including booking requests, booking decisions, event changes and social interactions.",
+            "EventMeet processes notification information related to supported activities, including booking requests, booking decisions, event changes and social interactions.",
             "Notification records may include sender and recipient identifiers, messages, related records, timestamps and read status.",
             "Online presence information is processed to support real-time communication and indicate user availability."
         ]
@@ -86,7 +86,7 @@ const sections = [
         id: "authentication",
         title: "Cookies and Authentication",
         paragraphs: [
-            "EventMatch uses authentication cookies to maintain user sessions and identify authenticated requests.",
+            "EventMeet uses authentication cookies to maintain user sessions and identify authenticated requests.",
             "Passwords for accounts using password-based authentication are stored as password hashes rather than plain-text passwords."
         ]
     },
@@ -123,7 +123,7 @@ const sections = [
         title: "Policy Changes and Contact",
         paragraphs: [
             "This policy may be updated when the platform's features or data-handling practices change.",
-            "Questions or concerns about personal information should be directed to the EventMatch project team responsible for the application."
+            "Questions or concerns about personal information should be directed to the EventMeet project team responsible for the application."
         ]
     }
 ];
@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
     return (
         <LegalPageLayout
             title="Privacy Policy"
-            description="Learn how EventMatch collects, uses and protects information when you interact with our platform."
+            description="Learn how EventMeet collects, uses and protects information when you interact with our platform."
             icon={ShieldCheck}
             sections={sections}
         />

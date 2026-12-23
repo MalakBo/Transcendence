@@ -35,7 +35,7 @@ export default function ProviderInsights({ bookings = [] }) {
         (booking) => booking.status === "REJECTED"
     ).length;
 
-    // Acceptance rate
+    //acceptance rate
     const decided = accepted + rejected;
     
     let acceptanceRate = "N/A";
@@ -44,7 +44,7 @@ export default function ProviderInsights({ bookings = [] }) {
         acceptanceRate = Math.round(accepted / decided * 100) + "%";
     }
 
-    // Incoming requests during the last seven days
+    //incoming requests during the last seven days
     const now = Date.now();
     const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
 
@@ -58,7 +58,7 @@ export default function ProviderInsights({ bookings = [] }) {
         );
     }).length;
 
-    // Monthly activity
+    //monthly activity
     const today = new Date();
     const activity = [];
     let maximum = 1;
@@ -130,7 +130,7 @@ export default function ProviderInsights({ bookings = [] }) {
                 />
             </div>
 
-            {/* Monthly activity */}
+            {/*monthly activity */}
             <div className="mt-5 rounded-xl border border-[#DED0D3] bg-white p-5">
                 <h3 className="font-semibold text-[#34242A]">
                     Booking activity
@@ -167,7 +167,7 @@ export default function ProviderInsights({ bookings = [] }) {
                 </div>
             </div>
 
-            {/* Recent activity */}
+            {/*recent activity */}
             <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#F7EFF2] p-4">
                 <CalendarDays className="size-5 shrink-0 text-[#65152D]" />
 

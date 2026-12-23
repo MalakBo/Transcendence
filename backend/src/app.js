@@ -1,7 +1,6 @@
 import express from "express";
 import "dotenv/config";
 import "temporal-polyfill/full/global";
-// by basma
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 import cors from "cors";
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -34,9 +33,7 @@ app.use(cors({
   origin: process.env.FRONTEND_URL,
   credentials: true
 }));
-// this middleware parses cookies sent by the browser and makes them accessible through : req.cookies
 app.use(cookieParser());
-// json parser, this middleware parses incoming JSON request bodies
 app.use(express.json());
 // Serve public provider photos
 const imageStaticOptions = {
@@ -64,7 +61,7 @@ app.use("/api/presence", Presenceroutes);
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "EventMatch API is running ",
+    message: "EventMeet API is running ",
   });
 });
 

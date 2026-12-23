@@ -4,7 +4,6 @@ let ioInstance = null;
 
 async function announce(io, userId, online)
 {
-    console.log("presence:", userId, online);
     try {
         const friends = await getUserFriends(userId);
 

@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
             try {
                 const response = await authService.getMe();
                 setUser(response.data.user);
-            } catch (error) {
+            } catch {
                 setUser(null);
             } finally {
                 setLoading(false);
@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         if (loading) return;
 
-        if (user) {
+        if (userId) {
             socket.connect();
         } else {
             socket.disconnect();

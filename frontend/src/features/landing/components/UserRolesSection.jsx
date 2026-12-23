@@ -7,8 +7,8 @@ const roles = [
         title: "Turn Your Ideas into Experiences",
         description:
             "Everything you need to find the right professionals and bring your next event to life.",
-        image: "/images/landing/organizer.jpeg",
-        imageAlt: "An organizer preparing an event",
+        image: "/images/landing/organizer-photo.jpg",
+        imageAlt: "Two women setting a table for an outdoor party",
         benefits: [
             "Discover talented providers",
             "Create and publish events",
@@ -22,8 +22,8 @@ const roles = [
         title: "Let Your Talent Be Discovered",
         description:
             "Showcase your expertise, connect with organizers and discover new business opportunities.",
-        image: "/images/landing/provider.jpeg",
-        imageAlt: "A professional event service provider",
+        image: "/images/landing/provider-photo.jpg",
+        imageAlt: "A smiling florist arranging bouquets in a flower shop",
         benefits: [
             "Showcase your services and connect with organizers",
             "Discover upcoming events",

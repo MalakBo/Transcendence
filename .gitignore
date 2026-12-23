@@ -1,14 +1,11 @@
 node_modules/
+dist/
+
 .env
 .env.*
 !.env.example
-.DS_Store
-dist/backend/cookies.txt
-backend/cookies.txt
-/frontend/dist/
 
+backend/cookies.txt
 backend/uploads/
 
-nginx/certs/*.keynginx/certs/
-
-nginx/certs/*
+nginx/certs/

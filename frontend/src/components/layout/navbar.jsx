@@ -57,15 +57,6 @@ function useNavLinks() {
   };
 }
 
-const links = [
-  { label: "Feed", href: "/", icon: Home },
-  { label: "Friends", href: "/friends", icon: Users },
-  { label: "Requests", href: "/bookings", icon: Inbox },
-  { label: "Conversations", href: "/conversations", icon: MessageSquare },
-];
-
-const profileLink = { label: "Profile", href: "/providers/me", icon: User };
-
 function Brand({ onClick }) {
   const { home } = useNavLinks();
   return (

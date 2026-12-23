@@ -34,8 +34,6 @@ enum BookingStatus {
   PENDING
   ACCEPTED
   REJECTED
-  CANCELLED
-  COMPLETED
 }
 
 enum BookingInitiator {
@@ -196,16 +194,11 @@ model Booking {
 
   initiatedBy BookingInitiator @default(PROVIDER)
 
-  agreedPrice       Decimal?
-
   organizerMessage  String?
   providerMessage   String?
 
   createdAt         DateTime             @default(now())
   updatedAt         temporal.updatedAt()
-
-  // Relations
-  //conversation Conversation?
 
   @@index([eventId])
   @@index([providerServiceId])

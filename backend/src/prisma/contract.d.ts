@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cb0ad8d410edfd9e82e22dc33d1b7552b34b7e0144171dc3125a802c85168259'>;
+  StorageHashBase<'d4c36a774b0f2e20ca6e3af4d92909950a1ef70f5ad4c0acdf045a02b8f353fe'>;
 export type ExecutionHash =
   ExecutionHashBase<'213e8312673b14ef1407db7417d570bfed15b7664bfe0d3ea8fd5547ff7156a9'>;
 export type ProfileHash =
@@ -251,7 +251,6 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 export type FieldOutputTypes = {
   readonly public: {
     readonly Booking: {
-      readonly agreedPrice: CodecTypes['pg/numeric@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly eventId: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -259,7 +258,7 @@ export type FieldOutputTypes = {
       readonly organizerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['output'];
-      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Conversation: {
@@ -364,7 +363,6 @@ export type FieldOutputTypes = {
 export type FieldInputTypes = {
   readonly public: {
     readonly Booking: {
-      readonly agreedPrice: CodecTypes['pg/numeric@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly eventId: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -372,7 +370,7 @@ export type FieldInputTypes = {
       readonly organizerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['input'];
-      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Conversation: {
@@ -477,7 +475,6 @@ export type FieldInputTypes = {
 export type StorageColumnTypes = {
   readonly public: {
     readonly Booking: {
-      readonly agreedPrice: CodecTypes['pg/numeric@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly eventId: CodecTypes['pg/text@1']['output'];
       readonly id: CodecTypes['pg/text@1']['output'];
@@ -485,7 +482,7 @@ export type StorageColumnTypes = {
       readonly organizerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['output'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['output'];
-      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly Conversation: {
@@ -590,7 +587,6 @@ export type StorageColumnTypes = {
 export type StorageColumnInputTypes = {
   readonly public: {
     readonly Booking: {
-      readonly agreedPrice: CodecTypes['pg/numeric@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly eventId: CodecTypes['pg/text@1']['input'];
       readonly id: CodecTypes['pg/text@1']['input'];
@@ -598,7 +594,7 @@ export type StorageColumnInputTypes = {
       readonly organizerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerMessage: CodecTypes['pg/text@1']['input'] | null;
       readonly providerServiceId: CodecTypes['pg/text@1']['input'];
-      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+      readonly status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly Conversation: {
@@ -703,7 +699,6 @@ export type StorageColumnInputTypes = {
 
 export namespace Models {
   export type public_Booking = {
-    agreedPrice: CodecTypes['pg/numeric@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     eventId: CodecTypes['pg/text@1']['output'];
     id: CodecTypes['pg/text@1']['output'];
@@ -711,7 +706,7 @@ export namespace Models {
     organizerMessage: CodecTypes['pg/text@1']['output'] | null;
     providerMessage: CodecTypes['pg/text@1']['output'] | null;
     providerServiceId: CodecTypes['pg/text@1']['output'];
-    status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+    status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     event: public_Event;
     providerService: public_ProviderService;
@@ -886,11 +881,6 @@ type ContractBase = Omit<
           readonly table: {
             readonly Booking: {
               columns: {
-                readonly agreedPrice: {
-                  readonly nativeType: 'numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: true;
-                };
                 readonly createdAt: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -1708,13 +1698,7 @@ type ContractBase = Omit<
             };
             readonly BookingStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly [
-                'PENDING',
-                'ACCEPTED',
-                'REJECTED',
-                'CANCELLED',
-                'COMPLETED',
-              ];
+              readonly values: readonly ['PENDING', 'ACCEPTED', 'REJECTED'];
             };
             readonly EventStatus: {
               readonly kind: 'valueSet';
@@ -1788,10 +1772,6 @@ type ContractBase = Omit<
         readonly models: {
           readonly Booking: {
             readonly fields: {
-              readonly agreedPrice: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1865,7 +1845,6 @@ type ContractBase = Omit<
               readonly table: 'Booking';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly agreedPrice: { readonly column: 'agreedPrice' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly eventId: { readonly column: 'eventId' };
                 readonly id: { readonly column: 'id' };
@@ -2669,8 +2648,6 @@ type ContractBase = Omit<
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
               { readonly name: 'ACCEPTED'; readonly value: 'ACCEPTED' },
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
-              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
-              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
             ];
           };
           readonly EventStatus: {

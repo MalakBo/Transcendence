@@ -93,14 +93,6 @@
               {
                 "name": "REJECTED",
                 "value": "REJECTED"
-              },
-              {
-                "name": "CANCELLED",
-                "value": "CANCELLED"
-              },
-              {
-                "name": "COMPLETED",
-                "value": "COMPLETED"
               }
             ]
           },
@@ -201,13 +193,6 @@
         "models": {
           "Booking": {
             "fields": {
-              "agreedPrice": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -320,9 +305,6 @@
             },
             "storage": {
               "fields": {
-                "agreedPrice": {
-                  "column": "agreedPrice"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1606,17 +1588,12 @@
                   "prefix": "Booking_initiatedBy_check"
                 },
                 {
-                  "expression": "\"status\" IN ('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'COMPLETED')",
-                  "name": "Booking_status_check_fcf883e8",
+                  "expression": "\"status\" IN ('PENDING', 'ACCEPTED', 'REJECTED')",
+                  "name": "Booking_status_check_904c6455",
                   "prefix": "Booking_status_check"
                 }
               ],
               "columns": {
-                "agreedPrice": {
-                  "codecId": "pg/numeric@1",
-                  "nativeType": "numeric",
-                  "nullable": true
-                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -2713,9 +2690,7 @@
               "values": [
                 "PENDING",
                 "ACCEPTED",
-                "REJECTED",
-                "CANCELLED",
-                "COMPLETED"
+                "REJECTED"
               ]
             },
             "EventStatus": {
@@ -2766,7 +2741,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cb0ad8d410edfd9e82e22dc33d1b7552b34b7e0144171dc3125a802c85168259"
+    "storageHash": "d4c36a774b0f2e20ca6e3af4d92909950a1ef70f5ad4c0acdf045a02b8f353fe"
   },
   "execution": {
     "executionHash": "213e8312673b14ef1407db7417d570bfed15b7664bfe0d3ea8fd5547ff7156a9",

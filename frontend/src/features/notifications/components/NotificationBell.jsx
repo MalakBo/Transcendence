@@ -6,7 +6,7 @@ import NotificationList from "./NotificationList"
 
 export default function NotificationBell()
 {
-    const { notifications, unreadCount, markAsRead} = useNotifications();
+    const { notifications, unreadCount, error, markAsRead } = useNotifications();
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -22,8 +22,13 @@ export default function NotificationBell()
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
                 <h4>Notifications</h4>
+                {error && (
+                    <p role="alert" className="text-sm text-red-500">{error}</p>
+                )}
                 <div className="max-h-96 overflow-y-auto">
-                    <NotificationList notifications={notifications} markAsRead={markAsRead} />
+                    {(!error || notifications.length > 0) && (
+                        <NotificationList notifications={notifications} markAsRead={markAsRead} />
+                    )}
                 </div>
             </DropdownMenuContent>
         </DropdownMenu>

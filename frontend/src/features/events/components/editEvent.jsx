@@ -36,7 +36,7 @@ export function EditEvent({ eventDetail, onClose }) {
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-5">
+         <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
 
             <div className="space-y-2">
                 <Label>Event Title</Label>
@@ -90,7 +90,7 @@ export function EditEvent({ eventDetail, onClose }) {
 
             <div className="min-w-0 space-y-2">
                 <Label>Services</Label>
-                <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid min-w-0 grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:grid-cols-3">
                     {[
                         "Photography",
                         "Videography",
@@ -119,7 +119,7 @@ export function EditEvent({ eventDetail, onClose }) {
                                         );
                                     setEventInfo({ ...eventInfo, services }); }}
                                 className="shrink-0 accent-primary" />
-                            <span className="break-words text-sm text-foreground">
+                             <span className="min-w-0 break-words text-sm text-foreground">
                                 {service}
                             </span>
                         </label>
@@ -163,7 +163,7 @@ export function EditEvent({ eventDetail, onClose }) {
                 <p className="text-sm text-danger">{error}</p>
             )}
 
-            <div className="flex justify-end gap-3 border-t border-border pt-5">
+             <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
                 <Button type="button" variant="outline" onClick={onClose}>
                     Cancel
                 </Button>

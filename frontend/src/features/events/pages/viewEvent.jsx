@@ -172,7 +172,7 @@ export function ViewEvent() {
             </div>
 
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
-                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+                <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Edit Event</DialogTitle>
                     </DialogHeader>

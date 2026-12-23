@@ -2,21 +2,60 @@
 
 # Event Meet · ft_transcendence
 
+> **Plan • Book • Celebrate.** One place where events find their professionals, and professionals find their events.
+
 ## Description
 
-Event Meet connects event organizers with local service providers. An organizer planning a wedding can publish the date, location, guest count and budget, then compare photographers by price and location. A photographer can also find the event and propose a service. Either way, the booking links one service to one event, so both people can follow the same request.
+### The problem
 
-Users can exchange messages, manage friendships and receive live updates. Administrators manage accounts from a separate view.
+Behind every wedding, birthday or conference there is a photographer, a caterer, a venue, a DJ. Finding them often means scattered recommendations, phone calls and message threads where prices, dates and answers get lost. Providers have the opposite problem: they have the talent, but they wait for clients to discover them.
+
+### Our idea
+
+**Event Meet is a two-way marketplace for events.** Most directories only let the client search. Here, both sides can make the first move:
+
+- **Organizers** publish an event with its date, location, guest count, budget and the services it needs. They compare providers by category, location and price, then **request** a service.
+- **Providers** showcase their services and photos. They browse published events by location, budget and requested service, then **offer** their own service for the ones that fit.
+
+Both paths lead to the same place: a **booking** that links one service to one event. Whoever receives the request accepts or rejects it, and the sender is notified live.
+
+```mermaid
+flowchart LR
+    O["Organizer<br/>publishes an event"] -- "requests a service" --> B(["Booking<br/>one event + one service"])
+    P["Provider<br/>publishes a service"] -- "offers a service" --> B
+    B -- "accepted or rejected" --> N["Live notification<br/>to the sender"]
+```
+
+### What makes it different
+
+- **Opportunity in both directions.** A provider is not just a listing waiting for a click, and an organizer can receive offers without searching.
+- **From discovery to conversation in one app.** Search, booking, friendships, private chat and notifications share one account and one interface.
+- **Trust before chat.** Private messaging opens only once a friend request between an organizer and a provider is accepted.
+- **Clear responsibilities.** You cannot answer your own request, act on someone else's event or service, or send a duplicate while a request is still active.
+- **Useful feedback.** Profiles turn booking history into insights: totals, acceptance rate and activity over the last six months.
+
+### Three roles
+
+| Role | Workspace |
+| --- | --- |
+| **Organizer** | Creates events, discovers services, sends requests and answers offers |
+| **Provider** | Manages a business profile and services, discovers events, sends offers and answers requests |
+| **Administrator** | Manages user accounts from a separate, restricted view |
 
 ## Instructions
 
 ### Prerequisites
 
-Install Git, GNU Make, Docker Engine with Docker Compose v2 (or Docker Desktop), and OpenSSL 1.1.1 or later with support for `-addext`. Start Docker and make sure host ports 4430, 8080 and 5433 are free. Docker supplies Node.js 22, PostgreSQL 17 and Nginx.
+- Git and GNU Make
+- Docker Engine with Docker Compose v2 (or Docker Desktop), running
+- OpenSSL 1.1.1 or later, used to generate the local HTTPS certificate
+- Free host ports **4430** (HTTPS) and **8080** (redirects to HTTPS)
 
-### Start a local instance
+Node.js 22, PostgreSQL 17 and Nginx run in containers, so you do not need to install them.
 
-1. Clone the repository and enter the directory containing the Makefile. Replace the URL below with your repository URL.
+### Start the application
+
+1. Clone the repository and create the environment file. Replace the URL with your repository URL.
 
    ```sh
    git clone <repository-url> transcendence
@@ -24,162 +63,254 @@ Install Git, GNU Make, Docker Engine with Docker Compose v2 (or Docker Desktop),
    cp .env.example .env
    ```
 
-2. Edit the root `.env` before starting the containers. Keep it out of Git.
+2. Edit `.env`. The example values are enough for a quick local trial, but replace the credentials and `JWT_SECRET` for anything else. Never commit this file.
 
-   | Setting | Local configuration |
+   | Setting | Value |
    | --- | --- |
-   | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Choose a PostgreSQL user, password and database name. A random hexadecimal password works directly in the connection URL. |
-   | `DATABASE_URL` | For host tools, use `postgresql://USER:PASSWORD@localhost:5433/DATABASE` with the values above. Compose builds the backend URL using `database:5432`. |
-   | `JWT_SECRET` | Generate a separate secret with `openssl rand -hex 32`. |
-   | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Set a name, a valid unused email and a unique password of at least eight characters for the initial administrator. |
-   | `FRONTEND_URL` | Use `https://localhost:4430`. |
-   | `PORT`, `NODE_ENV` | Keep the example defaults. Compose sets the internal API port to 3000 and runs in development mode. |
+   | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | PostgreSQL credentials. Use letters and digits only, because they are inserted into a connection URL. `openssl rand -hex 16` generates a suitable password. |
+   | `JWT_SECRET` | Secret that signs sessions. Generate it with `openssl rand -hex 32`. |
+   | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator account. The password needs at least eight characters. |
+   | `FRONTEND_URL` | Keep `https://localhost:4430`. |
+   | `DATABASE_URL`, `PORT`, `NODE_ENV` | Keep the example values. Compose overrides them inside the backend container. |
 
-3. From the repository root, run the full startup sequence.
+3. Start everything with a single command.
 
    ```sh
-   make dev
+   make
    ```
 
-   Make generates a self-signed localhost certificate, builds the images, waits for PostgreSQL, applies migrations and starts the stack in the foreground. The backend seeds service categories and creates the administrator if absent.
+   This generates the certificate, builds the images, waits for PostgreSQL, applies the migrations and starts the four services in the background. The backend then creates the administrator and the 12 service categories.
 
-4. Open [Event Meet](https://localhost:4430). A browser warning is expected for the locally generated certificate. Verify that the address is your local instance. In another terminal, run `make ps` and `make db-status`. Check that database, backend, frontend and nginx are running and migrations are current.
+4. Open **[https://localhost:4430](https://localhost:4430)**. The browser warns about the self-signed certificate, which is expected locally. If the page returns a 502 error, wait a few seconds for the services to finish starting.
+
+> **`.env` must exist before you run `make`.** Without it, PostgreSQL has no password and cannot start, and the command keeps printing `Waiting for PostgreSQL...`. Press `Ctrl+C`, create the file, then run `make` again.
 
 ### Try a booking
 
-Use two separate browser profiles so the accounts have independent sessions.
+Use two browser profiles so that each account keeps its own session.
 
-1. Register a provider at [Sign up](https://localhost:4430/profile/signup). Open **My provider profile** at `/providers/me`, add business details and create an active service with a category and price.
-2. Register an organizer in the other profile. Create an event at `/create-event`, then find the service at `/services`. Filter by category or location and request it for the event.
-3. Open `/bookings` as the provider and respond. Check the updated status and notification in the organizer session. For the reverse flow, a provider can browse `/events` and propose a service.
-4. Send a friend request, accept it from the other account and exchange messages in `/chat`. Sign in as the seeded administrator separately to inspect `/admin/users`.
+1. **Provider:** [sign up](https://localhost:4430/profile/signup), open **Profile**, complete the business details and add a service with a category and a price.
+2. **Organizer:** sign up in the other profile and create an event at `/create-event`. Find the service at `/services` with the filters, then request it for the event.
+3. **Provider:** open `/bookings` and accept or reject the request. The organizer receives a live notification.
+4. **Reverse the flow:** as the provider, open an event from `/events` and offer a service. This time the organizer decides.
+5. **Chat:** send a friend request from the other user's profile, accept it at `/friends`, then start a conversation from `/friends/list`.
+6. **Administrator:** sign in with the `ADMIN_*` credentials to manage accounts at `/admin/users`.
 
 The [Privacy Policy](https://localhost:4430/privacy-policy) and [Terms of Service](https://localhost:4430/terms-of-service) are public.
 
-### Maintenance
+### Useful commands
 
 | Command | Purpose |
 | --- | --- |
-| `make logs` | Follow service logs. For a 502 response, check whether the backend and frontend have finished starting. |
-| `make db-migrate` | Apply pending database migrations. |
-| `make db-emit` | Regenerate Prisma contract files after schema changes. |
-| `make down` | Stop and remove containers and local certificates. Named database and upload volumes persist. |
+| `make` or `make up` | Build, migrate and start everything in the background |
+| `make dev` | Same, with logs in the foreground |
+| `make ps` / `make logs` | Show service status / follow logs |
+| `make stop` / `make start` | Pause / resume the existing containers |
+| `make down` | Remove the containers and keep the data |
+| `make clean` | `make down`, and also delete the local certificate |
+| `make fclean` | Remove containers, locally built images and the certificate. Data volumes are kept. |
+| `make re` | `make fclean`, then a full rebuild and start |
+| `make db-status` / `make db-migrate` | Check / apply database migrations |
+| `make db-emit` | Regenerate the Prisma contract after a schema change |
+| `make db-shell` | Open `psql` in the running database container |
+| `make db-reset` | **Delete all data and uploads**, then recreate an empty database. Run `make` afterwards. |
 
-If the admin account is missing, check the backend logs for seed validation errors. Changing the seed password in `.env` leaves an existing administrator’s password unchanged.
+### Troubleshooting
+
+- **Database authentication fails after editing `.env`:** PostgreSQL keeps the credentials from its first start. Restore the old values, or run `make db-reset` if you can lose the data.
+- **The administrator is missing:** run `make logs` and look for a `[seed]` message explaining which `ADMIN_*` value is invalid.
+- **The administrator password did not change:** `ADMIN_PASSWORD` is only used when the account is first created.
+- **`no config file was found` during migration:** Docker cannot see the project folder. With the Snap version of Docker, clone the project inside your home directory, not in `/tmp`.
 
 ## Team Information
 
 | 42 login | Role | Main responsibilities |
 | --- | --- | --- |
 | mbouyi | Technical Lead & Full-stack Developer | Provider profiles, services, landing page and analytics |
-| fbenjama | Product Manager & Full-stack Developer | Organizer profiles and events |
+| fbenjama | Full-stack Developer | Organizer profiles and events |
 | hes-saou | Product Owner & Full-stack Developer | Authentication, friendships and initial admin seeding |
 | bessabri | Product Manager & Full-stack Developer | Booking workflow and user administration |
-| nbenhssi | Technical Lead & Full-stack Developer | Chat, presence and notifications |
+| nbenhssi | Full-stack Developer | Chat, presence and notifications |
+
 
 ## Project Management
+We used **Discord**, **Notion** and **WhatsApp** to organize our work and communicate.
 
-We used **Discord** and **WhatsApp** to coordinate meetings, share progress and discuss technical issues. We used **Notion** to assign tasks and track their status.
+- **Discord:** Our team had its own server, with a dedicated channel for each topic, such as pull requests, fixes and reports, diagrams and more. This kept discussions organized and easy to find.
+- **Notion:** We used it to split roles, assign tasks, track their status and keep the project organized.
+- **WhatsApp:** We had a group reserved for urgent issues that needed a quick response.
 
-Work was divided by feature across the React frontend and Express backend. Git branches such as `feature/provider-profiles`, `event`, `auth`, `booking_branch` and `feature/chat` separated development work. The team integrated changes into `main` and used commit history to track changes across shared routes, database models and UI components.
+### Git Workflow
+
+We organized development **by feature**, across both the React frontend and the Express backend.
+
+**Each feature had its own branch**, so we could work in parallel without disturbing each other's code:
+
+| Branch | Purpose |
+|---|---|
+| `auth` | Authentication |
+| `feature/provider-profiles` | Provider profiles |
+| `event` | Events |
+| `booking_branch` | Bookings |
+| `feature/chat` | Chat |
+
+Once ready, each feature was **merged into `main`**. The **commit history** helped us track changes to the parts we shared: routes, database models and UI components.
+
 
 ## Technical Stack
 
-| Layer | Technology and rationale |
-| --- | --- |
-| Frontend | React and JSX compose pages from reusable components. React Router separates public and role-specific views. Vite runs the development server. Tailwind CSS and Lucide icons keep controls visually consistent. |
-| Backend | Node.js 22 and Express group REST endpoints by feature. Middleware checks authentication and permissions before controllers handle requests. |
-| Live updates | Socket.IO delivers messages, presence changes and notifications while users keep the page open. |
-| Data | PostgreSQL 17 supports foreign keys, unique constraints and decimal prices. Prisma provides a shared schema, migrations and a database client. |
-| Deployment | Nginx exposes the UI, API and socket traffic through one HTTPS origin. Docker Compose (`compose.yaml`) connects the four services and preserves database and upload data in named volumes. |
+| Layer | Technology | Why we chose it |
+| --- | --- | --- |
+| Frontend | React 19, React Router 7, Vite 8 | Reusable components, and routes separated by role |
+| Interface | Tailwind CSS 4, Radix UI and shadcn components, Lucide icons | Accessible building blocks styled by one shared theme |
+| Backend | Node.js 22, Express 5 | One module per feature, with middleware for authentication, roles and validation... |
+| Real time | Socket.IO 4 | One authenticated connection for messages, presence and notifications |
+| Database | PostgreSQL 17 | The data is relational: foreign keys, unique constraints |
+| ORM | Prisma 8  | One schema for the models, versioned migrations and the database client |
+| Security | bcrypt, JSON Web Tokens | Hashed passwords, and sessions stored in cookies |
+| Infrastructure | Docker Compose, Nginx | Four services behind a single HTTPS origin, with named volumes for data and uploads |
+
+### Architecture
+
+```mermaid
+flowchart LR
+    Browser -- "HTTPS / WSS :4430" --> Nginx
+    Nginx -- "/" --> Frontend["React + Vite"]
+    Nginx -- "/auth, /api, /uploads" --> API["Express API"]
+    Nginx -- "/socket.io" --> IO["Socket.IO"]
+    subgraph Backend
+        API
+        IO
+    end
+    Backend --> DB[("PostgreSQL 17")]
+    API --> Uploads[("Uploads volume")]
+```
+
+Only Nginx is exposed to the host. The database is reachable only from the Docker network.
+
+```text
+.
+├── backend/
+│   ├── migrations/        Versioned database migrations
+│   └── src/
+│       ├── modules/       auth, admin, bookings, chat, events, friendship,
+│       │                  notifications, organisers, presence, providers
+│       ├── middleware/    Authentication, roles, validation, uploads, errors
+│       └── prisma/        Schema and database client
+├── frontend/src/
+│   ├── app/               Routes and access guards
+│   ├── components/        Layout and shared UI
+│   └── features/          One folder per feature
+├── nginx/file.conf        HTTPS reverse proxy
+├── compose.yaml
+└── Makefile
+```
 
 ## Database Schema
 
-The [Prisma contract](backend/src/prisma/contract.prisma) defines ten models. Each uses a UUID stored as a `String` primary key. The diagram shows the main relationships. A conversation references two users, and a friendship records the direction of the request.
+The [Prisma schema](backend/src/prisma/contract.prisma) defines ten models, each with a UUID primary key stored as a `String`.
 
-[![Event Meet database schema showing ten models and their relationships](docs/database-schema.webp)](docs/database-schema.webp)
-
-Select the diagram to view it at full size. **PK** means primary key, **FK** means foreign key and **UK** means unique key.
+```mermaid
+erDiagram
+    User ||--o| ProviderProfile : "has (provider)"
+    User ||--o{ Event : "organizes"
+    User ||--o{ Friendship : "sends / receives"
+    User ||--o{ Conversation : "takes part in"
+    User ||--o{ Message : "sends"
+    User ||--o{ Notification : "receives"
+    ProviderProfile ||--o{ ProviderService : "offers"
+    ServiceCategory ||--o{ ProviderService : "classifies"
+    Event ||--o{ Booking : "receives"
+    ProviderService ||--o{ Booking : "is booked in"
+    Conversation ||--o{ Message : "contains"
+```
 
 | Model | Key fields and relationships |
 | --- | --- |
-| User | Unique `email String`, `password String` (hash), `role Role`, `isActive Boolean` |
-| ProviderProfile | Unique `userId String` links one account to its business name, location, logo and cover |
-| ServiceCategory | Unique `name String` shared by multiple services |
-| ProviderService | `providerId String` references the profile, `categoryId String` references the category, `price Decimal`, `pricingType PricingType`, `isActive Boolean` |
-| Event | `organizerId String` references User, `eventDate DateTime`, `guestCount Int`, `budget Decimal`, `images String[]`, `services String[]` |
-| Booking | `eventId String`, `providerServiceId String`, `initiatedBy BookingInitiator`, `status BookingStatus`|
-| Conversation | `userLowId String` and `userHighId String` identify the two participants in a consistent order |
-| Message | `conversationId String`, `senderId String`, `content String`, `isRead Boolean`, `createdAt DateTime` |
-| Friendship | `senderId String` and `receiverId String` reference users, `status FriendshipStatus` tracks the request |
-| Notification | `recipientId String`, `actorId String`, `action NotificationAction`, `entityType String`, `entityId String`, `isRead Boolean` |
+| User | Unique `email String`, `password String` (hash), `role Role` (`ORGANIZER`, `PROVIDER`, `ADMIN`), `isActive Boolean` |
+| ProviderProfile | Unique `userId String` references User, `businessName String`, `location String`, optional logo, cover and website |
+| ServiceCategory | Unique `name String`, shared by many services |
+| ProviderService | `providerId String` and `categoryId String` references, `price Decimal`, `pricingType PricingType` (fixed, per hour, per guest or custom), `isActive Boolean` |
+| Event | `organizerId String` references User, `eventDate DateTime`, `location String`, `guestCount Int`, `budget Decimal`, `images String[]`, `services String[]` (requested categories) |
+| Booking | `eventId String` and `providerServiceId String` references, `initiatedBy BookingInitiator`, `status BookingStatus`, one optional message from each side |
+| Conversation | `userLowId String` and `userHighId String`, unique together. These are logical references without a foreign key. |
+| Message | `conversationId String` and `senderId String` references, `content String`, `createdAt DateTime` |
+| Friendship | `senderId String` and `receiverId String` reference User, `status FriendshipStatus`, plus a unique ordered pair of users |
+| Notification | `recipientId String` references User, `actorId String`, `action NotificationAction`, `entityType String`, `entityId String`, `message String`, `isRead Boolean` |
+
 
 ## Features List
 
 | Feature | What users can do | Contributors |
 | --- | --- | --- |
-| Landing and navigation | Explore both roles, sign up, log in and reach the relevant workspace | mbouyi, hes-saou |
-| Accounts and friendships | Maintain account details and avatars, view profiles, manage friend requests and see online friends | hes-saou, nbenhssi |
-| Provider workspace | Edit a business profile, upload a logo and cover, manage services, categories and service photos | mbouyi |
-| Organizer workspace | Edit an organizer profile and create, view, update or delete events with dates, budgets, guest counts and images | fbenjama |
-| Discovery | Browse services or events, search, filter, sort and move between pages | mbouyi, fbenjama |
-| Bookings | Request or offer a service, review pending requests and track accepted, rejected bookings | bessabri |
-| Real-time messaging | Exchange private messages and track read status | nbenhssi |
-| Notifications | Receive live alerts, review earlier notifications and mark them as read | nbenhssi |
-| Activity insights | Review booking counts and the acceptance rate on profile pages | mbouyi |
-| Administration | List, create, inspect, edit, deactivate and delete user accounts | bessabri |
-| Admin initialization | Create the initial administrator from environment variables on startup | hes-saou |
+| Landing and navigation | Discover both roles, sign up, log in and reach the right workspace | mbouyi, hes-saou |
+| Accounts | Register as an organizer or provider, log in and log out | hes-saou |
+| Friendships and presence | Send, accept, decline or remove friendships between organizers and providers, and see which friends are online | hes-saou, nbenhssi |
+| Provider workspace | Edit a business profile, upload a logo and cover, and manage services with a category, price and photo | mbouyi |
+| Organizer workspace | Edit a profile with an avatar and cover, and create, view, update or delete events | fbenjama |
+| Discovery | Search, filter, sort and page through services (organizers) or events (providers) | mbouyi |
+| Bookings | Request or offer a service, and accept or reject with a message | bessabri |
+| Real-time chat | Exchange private messages with friends and reopen earlier conversations | nbenhssi |
+| Notifications | Custom notification system built around our business logic: live alerts for the actions that matter to organizers and providers, with history and read status | nbenhssi |
+| Activity insights | See total, accepted and pending bookings, the acceptance rate and six months of activity | mbouyi |
+| Administration | List, create, edit, deactivate and delete accounts | bessabri |
+| Admin initialization | Create the first administrator from environment variables at startup | hes-saou |
+| Legal pages | Read the Privacy Policy and Terms of Service without an account | bessabri |
+
 
 ## Modules
 
-The team selected **five major modules and five minor modules** for a potential **15 points** (5 × 2 + 5 × 1). At least 14 points must be validated during evaluation.
+We selected **five major and five minor modules**, for a total of **15 points** (5 × 2 + 5 × 1). The project requires 14.
 
-| Module | Points | Implementation and purpose | Contributors |
+| Module | Points | Why and how | Contributors |
 | --- | ---: | --- | --- |
-| Major · Frontend and backend frameworks | 2 | React renders role-specific pages. Express handles API requests from those pages, from submitting a form to retrieving the saved record. | All five |
-| Major · Real-time features | 2 | Socket.IO delivers messages and updates online status as users connect and disconnect. | nbenhssi |
-| Major · User interaction | 2 | Users can visit profiles, send friend requests and discuss a booking in a private conversation. | hes-saou, nbenhssi, mbouyi, fbenjama |
-| Major · Standard user management and authentication | 2 | Registration, login and logout control account access. Users can edit profiles, update avatars and see which friends are online. | hes-saou, nbenhssi, mbouyi, fbenjama |
-| Major · Advanced permissions | 2 | Role checks restrict user management to administrators. bessabri implemented account CRUD and hes-saou seeded the first administrator. | bessabri, hes-saou |
-| Minor · ORM | 1 | Prisma defines relationships and provides a shared database client. Migrations keep the database structure consistent across installations. | All five |
-| Minor · Notifications | 1 | Stored alerts identify who created, updated or deleted a record. Read status lets users catch up on missed activity. | nbenhssi |
-| Minor · Design system | 1 | The [shared UI](frontend/src/components/ui) uses a [common theme](frontend/src/index.css) for buttons, inputs, labels, cards, avatars, badges, dialogs, selects, tabs and text areas. | All five |
-| Minor · Advanced search | 1 | Users combine keywords, location, category and price filters, then sort and page through matching services. | mbouyi, bessabri |
-| Minor · Activity analytics | 1 | The dashboard shows booking totals and the percentage of accepted requests among accepted and rejected requests. It displays N/A until the first decision. | mbouyi |
+| Major · Frontend and backend frameworks | 2 | React builds the role-specific pages and Express serves the API, with matching feature folders on both sides. | All five |
+| Major · Real-time features | 2 | A booking answer or message loses value if it arrives late. Socket.IO delivers messages, notifications and presence, and handles connections and disconnections. | nbenhssi |
+| Major · User interaction | 2 | A booking starts with trust. Users visit profiles, become friends and chat privately. | hes-saou, nbenhssi, mbouyi, fbenjama |
+| Major · Standard user management and authentication | 2 | Users register, log in, edit their profile, upload an avatar or logo, and see which friends are online. | hes-saou, nbenhssi, mbouyi, fbenjama |
+| Major · Advanced permissions | 2 | Three roles (organizer, provider, administrator), each with its own views and actions. The backend verifies the user's role on every protected request, and only administrators can manage accounts. | bessabri, hes-saou |
+| Minor · ORM | 1 | Prisma defines the relationships, and its migrations give every installation the same database. | All five |
+| Minor · Notifications | 1 | Users are alerted when friends create, update or delete events and services, and about booking and friendship activity. Alerts are stored, so nothing is missed offline. | nbenhssi |
+| Minor · Design system | 1 | The [shared components](frontend/src/components/ui) (buttons, inputs, cards, dialogs, tabs and more) use one [theme](frontend/src/index.css) for colors and typography. | All five |
+| Minor · Advanced search | 1 | Services can be filtered by keyword, location, category and price range, then sorted by price and paginated. | mbouyi |
+| Minor · Activity analytics | 1 | Both roles see their booking totals, acceptance rate, six-month chart and requests from the last seven days. | mbouyi |
 
 ## Individual Contributions
 
-- **mbouyi** implemented the provider models, API, profile forms, service management, image handling, discovery pages and landing page. Shared insights handle an empty booking history.
-- **fbenjama** built organizer profiles, event forms and event CRUD endpoints. Ownership checks keep edits tied to the organizer who created the event.
-- **hes-saou** implemented initial admin seeding, account access, authentication middleware and friendship workflows. 
-- **bessabri** built booking requests, status handling and the admin user interface and API. Recording who initiated a booking lets the same model represent an organizer’s request and a provider’s offer.
-- **nbenhssi** implemented conversations, live messages, presence and notifications. Storing messages and read states alongside socket delivery lets users return to earlier conversations after reconnecting.
+- **mbouyi** built the provider side: profiles, service management, image handling, discovery pages, activity insights and the landing page. *Challenge:* combining several filters with pagination. The API applies every filter in the database query and fetches one extra row to know whether another page exists.
+- **fbenjama** built the complete organizer experience, the organizer profile, event forms, event images and all event actions (create, view, update and delete). *Challenge:* protecting booked events during deletion. She handled and verified this case, so an event with bookings cannot be deleted, and every change checks ownership and validates inputs.
+- **hes-saou** built registration, login, sessions, the authentication middleware, friendships and the first administrator setup. *Challenge:* splitting the application into roles. Organizers, providers and administrators each have their own views and actions.
+- **bessabri** built the booking workflow, the administration interface, and the legal pages. *Challenge:* supporting requests from both sides. Recording the initiator lets one model handle both, and a decision only applies while the booking is still pending.
+- **nbenhssi** built conversations, live messages, presence and notifications. *Challenge:* The server checks the session when a socket connects, and checks the friendship and account again for every message.
 
 ## Resources
 
-- [42 project subject](https://cdn.intra.42.fr/pdf/pdf/199868/en.subject.pdf) — module criteria and evaluation requirements.
-- [React](https://react.dev/learn), [Vite](https://vite.dev/guide/) and [Tailwind CSS](https://tailwindcss.com/docs) — components, development tooling and styling.
-- [Express](https://expressjs.com/en/guide/routing.html) and [Socket.IO](https://socket.io/docs/v4/) — HTTP routing and real-time communication.
-- [PostgreSQL 17](https://www.postgresql.org/docs/17/) and [Prisma](https://www.prisma.io/docs/) — relational modeling and database access.
-- [Docker Compose](https://docs.docker.com/compose/) and [Nginx](https://nginx.org/en/docs/) — container networking and reverse proxy configuration.
+### Frontend
+- [React](https://react.dev/learn), [Vite](https://vite.dev/guide/) and [Tailwind CSS](https://tailwindcss.com/docs): components, development tooling and styling.
 
-## Use of AI
+### Backend and real-time
+- [Node.js](https://nodejs.org/docs/latest/api/): JavaScript runtime.
+- [Express](https://expressjs.com/en/guide/routing.html): HTTP routing and middleware.
+- [Socket.IO](https://socket.io/docs/v4/): live chat, presence and notifications.
+- [WebSocket API (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API): how persistent connections work.
 
-We used AI tools to support development, testing, documentation and content creation.
+### Database
+- [PostgreSQL 17](https://www.postgresql.org/docs/17/) and [Prisma](https://www.prisma.io/docs/): relational modeling and database access.
 
-**ChatGPT**
+### Deployment and collaboration
+- [Docker Compose](https://docs.docker.com/compose/) and [Nginx](https://nginx.org/en/docs/): containers, HTTPS and reverse proxy.
+- [Git](https://git-scm.com/doc): branches and merging.
 
-- Understanding technical concepts and troubleshooting errors.
-- Structuring the documentation and improving explanations.
+## AI Usage
 
-**Claude**
+We used AI tools to help us build, test and document the project. **We reviewed all results and remain responsible for them.**
 
-- **Testing support** included identifying test scenarios, edge cases and validation strategies.
-- **Security analysis** included reviewing potential vulnerabilities and security best practices.
+| Tool | What we used it for |
+| --- | --- |
+| **ChatGPT** | Explaining technical concepts, organizing the documentation and making explanations clearer |
+| **Claude** | Finding test cases and edge cases, reviewing  code quality, and checking this README to match the code |
 
-**AI-generated content**
+We also used AI to create some of the app's content:
 
-AI tools were also used to support content creation:
-
-- **Text generation:** producing and refining text, descriptions and informational material.
-- **Image generation:** creating visual assets and illustrative images used in the application.
+- **Text:** writing and improving descriptions and informational content instead of a Loream.
+- **Images:** creating visuals and illustrations.

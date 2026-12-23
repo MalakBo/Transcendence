@@ -35,7 +35,6 @@ export default function ProviderInsights({ bookings = [] }) {
         (booking) => booking.status === "REJECTED"
     ).length;
 
-    //acceptance rate
     const decided = accepted + rejected;
     
     let acceptanceRate = "N/A";
@@ -44,7 +43,6 @@ export default function ProviderInsights({ bookings = [] }) {
         acceptanceRate = Math.round(accepted / decided * 100) + "%";
     }
 
-    //incoming requests during the last seven days
     const now = Date.now();
     const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000;
 
@@ -58,7 +56,6 @@ export default function ProviderInsights({ bookings = [] }) {
         );
     }).length;
 
-    //monthly activity
     const today = new Date();
     const activity = [];
     let maximum = 1;
